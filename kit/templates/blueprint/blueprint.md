@@ -26,8 +26,8 @@ no `tasks.json` and no `epics/`.
 - **Vision** — what this is and what breaks if it does not exist.
 - **Users** — who they are and roughly how many.
 - **Goals (v1)** — the observable outcomes this version must produce.
-- **Non-Goals** — at least five rows; the scope fence. Each row names what is
-  out of v1 and when, if ever, it comes back.
+- **Non-Goals** — the scope fence: a table or a nested list of at least five
+  rows. Each row names what is out of v1 and when, if ever, it comes back.
 - **Success metrics** — the numbers that say v1 worked.
 - **Current state / Target state** *(brownfield only)* — the repo map and the
   delta the change produces.

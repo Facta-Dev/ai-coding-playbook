@@ -226,3 +226,6 @@ delegation is not.
 - Invent a task field, re-rank `tasks.json`, or start a second task while one
   is `in_progress`.
 - Write inside an installed kit or plugin cache; output goes to the user's cwd.
+
+Attribution: this skill is adapted from an MIT-licensed work; see `CREDITS.md`
+beside this file for the notice and the original author.

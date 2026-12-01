@@ -146,6 +146,10 @@ for d in "$KIT_DIR"/skills/*/; do
   [[ -d "$d" ]] || continue
   name="$(basename "$d")"
   install_file "$d/SKILL.md" "skills/$name/SKILL.md"
+  # Adapted MIT skills ship their notice beside the skill.
+  if [[ -f "$d/CREDITS.md" ]]; then
+    install_file "$d/CREDITS.md" "skills/$name/CREDITS.md"
+  fi
 done
 
 # Every template directory ships into ~/.claude/templates/<dir>/ (sdd,

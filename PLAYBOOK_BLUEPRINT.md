@@ -156,7 +156,7 @@ skill and the agent reference this list; neither restates it.
 | 13 | Two emitted artifacts disagreeing about a shared value, a tree-walking config that does not exclude the bundle path, or a resolution convention with no reconciliation | validator |
 | 14 | A check the medium cannot observe — a runtime assertion over types, a static parse over a runtime value, a type check over I/O | validator |
 | 15 | A known-bad role combination from §9 shipped into the design | validator |
-| 16 | A mis-sized step — more than six criteria or more than five files | validator |
+| 16 | A step touching more than five files (`tasks.json` warns at M7; the blueprint step itself is judgment) | validator |
 
 Findings are BLOCKER, MAJOR or MINOR. PASS requires zero BLOCKER and zero
 MAJOR. The bar never moves.

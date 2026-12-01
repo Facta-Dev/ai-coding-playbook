@@ -34,10 +34,7 @@ BANNED = re.compile(
     re.I,
 )
 MARKER = re.compile(r"\[NEEDS CLARIFICATION|\bTODO\b|\bTBD\b")
-TOKEN = re.compile(
-    r"\{(PROJECT_NAME|project-slug|slug|NN|N|trigger|observable response|"
-    r"files|one-line reason|the assertion|date)\}"
-)
+BRACE = re.compile(r"(?<!\$)\{([^{}\n]{1,80})\}")
 FENCE = re.compile(r"```(?:sh|bash)\b(.*?)```", re.S)
 PATH_TOKEN = re.compile(
     r"(?<![\w:/.])"
@@ -123,33 +120,83 @@ def check_steps(section_nine: str) -> None:
 
 
 def check_non_goals(section_one: str) -> None:
-    match = re.search(r"Non-Goals.*", section_one, re.I)
-    if not match:
-        err("M8", "section 1 has no Non-Goals")
+    lines = section_one.splitlines()
+    fence_index = None
+    for index, line in enumerate(lines):
+        if index == 0 and line.lstrip().startswith("#"):
+            continue  # the section heading itself contains "Non-Goals"
+        if re.search(r"non-goals", line, re.I) and not line.lstrip().startswith("#"):
+            fence_index = index
+    if fence_index is None:
+        err("M8", "section 1 has no Non-Goals fence")
         return
-    tail = section_one[match.start():]
+    tail = lines[fence_index + 1:]
     rows = 0
-    table_rows = [line for line in tail.splitlines() if line.strip().startswith("|")]
-    if len(table_rows) > 2:
-        rows = len(table_rows) - 2  # drop header and separator
+    table: list[str] = []
+    for line in tail:
+        if line.strip().startswith("|"):
+            table.append(line)
+        elif table:
+            break
+    if table:
+        separator = len(table) > 1 and re.fullmatch(r"\|[\s:|-]+\|", table[1].strip())
+        rows = max(len(table) - (2 if separator else 1), 0)
     else:
-        rows = len([line for line in tail.splitlines() if re.match(r"^\s*-\s+\S", line)]) - 1
+        fence_indent = len(lines[fence_index]) - len(lines[fence_index].lstrip())
+        labelled = bool(re.match(r"^\s*[-*]\s+\*\*", lines[fence_index]))
+        for line in tail:
+            match = re.match(r"^(\s*)[-*]\s+\S", line)
+            if match:
+                indent = len(match.group(1))
+                if labelled:
+                    if indent > fence_indent:
+                        rows += 1
+                    elif indent == fence_indent:
+                        break
+                    continue
+                rows += 1
+            elif line.strip():
+                break
     if rows < 5:
         err("M8", f"Non-Goals has {rows} rows (minimum 5)")
+
+
+def is_placeholder(content: str) -> bool:
+    text = content.strip()
+    if not re.search(r"[A-Za-z]", text):
+        return False
+    if text.startswith(("'", '"', "$")):
+        return False  # JSON bodies and shell expansions are not placeholders
+    if " " in text:
+        return True  # natural-language instruction, e.g. {literal command}
+    if re.fullmatch(r"[A-Z][A-Z0-9_]*", text):
+        return True  # {PROJECT_NAME}, {N}, {NN}
+    return bool(re.fullmatch(r"[a-z][a-z0-9-]{1,30}", text))  # {slug}, {trigger}
 
 
 def check_markers(text: str) -> None:
     for match in MARKER.finditer(text):
         line = text.count("\n", 0, match.start()) + 1
         err("M5", f"line {line}: surviving marker `{match.group(0)}`")
-    for match in TOKEN.finditer(text):
-        line = text.count("\n", 0, match.start()) + 1
-        err("M5", f"line {line}: surviving template token `{match.group(0)}`")
+    for match in BRACE.finditer(text):
+        if is_placeholder(match.group(1)):
+            line = text.count("\n", 0, match.start()) + 1
+            err("M5", f"line {line}: surviving template token `{match.group(0)}`")
 
 
 def check_migration(spans: dict[int, str], full_text: str) -> None:
     trigger_text = spans.get(1, "") + spans.get(9, "")
-    if re.search(r"\bmigrat|cutover", trigger_text, re.I) and "### 9.1" not in full_text:
+    needed = False
+    for line in trigger_text.splitlines():
+        if not re.search(r"migrat|cutover", line, re.I):
+            continue
+        if re.search(r"\b(no|not|never|without)\b[^.]*\b(migrat|cutover)", line, re.I):
+            continue  # a negation is not a migration
+        if "NOT APPLICABLE" in line:
+            continue
+        needed = True
+        break
+    if needed and "### 9.1" not in full_text:
         err("M9", "migration described but section 9.1 is missing")
 
 
@@ -166,7 +213,16 @@ def read_tasks(bundle: Path) -> list[dict]:
     if not isinstance(data, list):
         err("M7", "tasks.json is not a JSON array")
         return []
-    return [task for task in data if isinstance(task, dict)]
+    if not data:
+        err("M7", "tasks.json is empty")
+        return []
+    tasks: list[dict] = []
+    for item in data:
+        if not isinstance(item, dict):
+            err("M7", "tasks.json contains a non-object entry")
+        else:
+            tasks.append(item)
+    return tasks
 
 
 def check_tasks(tasks: list[dict], bundle: Path) -> None:
@@ -190,6 +246,13 @@ def check_tasks(tasks: list[dict], bundle: Path) -> None:
             err("M7", f"task {tid}: acceptance must be a non-empty array")
         elif len(task["acceptance"]) > 6:
             err("M7", f"task {tid}: {len(task['acceptance'])} acceptance criteria (max 6)")
+        else:
+            for criterion in task["acceptance"]:
+                text = str(criterion)
+                if not EARS.search(text):
+                    err("M3", f"task {tid}: acceptance is not EARS: {text[:60]}")
+                if BANNED.search(text):
+                    err("M4", f"task {tid}: banned vague term: {text[:60]}")
         for dep in task["dependencies"]:
             if dep not in ids:
                 err("M7", f"task {tid}: dependency {dep} does not exist")
@@ -351,15 +414,26 @@ def make_blueprint(
     step: str = VALID_STEP,
     extra: str = "",
     migration: bool = False,
+    migration_text: str = "This is a database migration.",
     parity: bool = False,
+    non_goals_style: str = "table",
 ) -> str:
     parts = ["# Demo — Blueprint\n"]
     parts.append("## 1. Project Overview & Non-Goals\n")
     if migration:
-        parts.append("This is a database migration.\n")
-    parts.append("Non-Goals:\n\n| # | Out of scope |\n|---|---|\n")
-    for index in range(non_goals):
-        parts.append(f"| {index + 1} | Non-goal {index + 1} |\n")
+        parts.append(migration_text + "\n")
+    if non_goals_style == "nested":
+        parts.append("- **Non-Goals** — the scope fence.\n")
+        for index in range(non_goals):
+            parts.append(f"  - Non-goal {index + 1}\n")
+    elif non_goals_style == "flat":
+        parts.append("Non-Goals:\n")
+        for index in range(non_goals):
+            parts.append(f"- Non-goal {index + 1}\n")
+    else:
+        parts.append("Non-Goals:\n\n| # | Out of scope |\n|---|---|\n")
+        for index in range(non_goals):
+            parts.append(f"| {index + 1} | Non-goal {index + 1} |\n")
     parts.append("\n")
     for number in range(2, sections + 1):
         parts.append(f"## {number}. Section {number}\n\nContent.\n\n")
@@ -442,6 +516,18 @@ def self_test() -> int:
         short.write_text(make_blueprint(non_goals=2))
         cases.append(("short Non-Goals", short, 2))
 
+        nested_short = root / "nested-short.md"
+        nested_short.write_text(make_blueprint(non_goals=3, non_goals_style="nested"))
+        cases.append(("short nested Non-Goals", nested_short, 2))
+
+        nested_ok = root / "nested-ok.md"
+        nested_ok.write_text(make_blueprint(non_goals=5, non_goals_style="nested"))
+        cases.append(("valid nested Non-Goals", nested_ok, 0))
+
+        flat_ok = root / "flat-ok.md"
+        flat_ok.write_text(make_blueprint(non_goals=5, non_goals_style="flat"))
+        cases.append(("valid flat Non-Goals", flat_ok, 0))
+
         tagless = root / "tagless.md"
         tagless.write_text(make_blueprint(step=VALID_STEP.replace("git tag step-01-scaffold", "git tag first")))
         cases.append(("bad checkpoint tag", tagless, 2))
@@ -453,6 +539,11 @@ def self_test() -> int:
         migration_ok = root / "migration-ok.md"
         migration_ok.write_text(make_blueprint(migration=True, parity=True))
         cases.append(("migration with 9.1", migration_ok, 0))
+
+        negated = root / "negated-migration.md"
+        negated.write_text(make_blueprint(
+            migration=True, migration_text="No database migration is in scope."))
+        cases.append(("negated migration", negated, 0))
 
         bundle = make_bundle(root / "bundles")
         cases.append(("valid bundle", bundle, 0))
@@ -477,6 +568,12 @@ def self_test() -> int:
         (bad_closure / "workspace" / "AGENTS.md").write_text("# Project\n")
         (bad_closure / "workspace" / ".claude" / "settings.json").write_text("{}\n")
         cases.append(("verify path authored nowhere", bad_closure, 2))
+
+        non_ears = make_bundle(root / "non-ears")
+        tasks = json.loads((non_ears / "tasks.json").read_text())
+        tasks[0]["acceptance"] = ["The install works."]
+        (non_ears / "tasks.json").write_text(json.dumps(tasks))
+        cases.append(("tasks acceptance not EARS", non_ears, 2))
 
         for name, path, expected in cases:
             code = run(path)
