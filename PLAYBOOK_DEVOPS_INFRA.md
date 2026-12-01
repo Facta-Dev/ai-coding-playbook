@@ -420,8 +420,10 @@ spec:
           mutateDigest: true
           verifyDigest: true
           attestors:
-            - entries: [{ keyless: { issuer: "https://token.actions.githubusercontent.com", subject: "https://github.com/heimdall/*/.github/workflows/release.yml@refs/tags/*" } }]
+            - entries: [{ keyless: { issuer: "https://token.actions.githubusercontent.com", subject: "https://github.com/heimdall/*/.github/workflows/release.yml@refs/tags/*", rekor: { url: "https://rekor.sigstore.dev" } } }]
 ```
+
+A keyless attestor without `rekor.url` is skipped by Kyverno rather than enforced, so the policy must set it. The API group moved to `policies.kyverno.io/v1` in Kyverno 1.20 (verify against the installed version before copying the sketch), and the rule's `match` kind must agree with the path the pattern inspects (`Pod`, not `spec.template.spec`, unless the rule targets the workload object).
 
 ## Appendix D — OIDC trust for CI (Terraform sketch, AWS shown; equivalent on GCP/Azure)
 
