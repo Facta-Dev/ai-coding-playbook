@@ -14,6 +14,24 @@ knowledge-sync hook keeps both fresh after edits.
 
 ## Decisions
 
+- Blueprint is a **pre-repo design artifact** (`./blueprints/`); the SDD flow
+  (`spec-new` → `spec-verify`, `specs/<slug>/`) owns changes made inside an
+  existing repo. Blueprint `tasks.json` and SDD `tasks.md` are different files
+  and must never share a name or a directory.
+
 ## Constraints
 
+- `blueprint-lint.py` enforces the machine subset of `PLAYBOOK_BLUEPRINT.md`
+  §5 (M1–M9); the `blueprint-validator` agent owns the judgment rows. Do not
+  add a machine check without a self-test case.
+- The blueprint flow never hardcodes a version: `stack-researcher` resolves
+  live and every pin carries source URL + date.
+
 ## Pointers
+
+- Kit surface: `kit/skills/blueprint/`, `kit/agents/blueprint-validator.md`,
+  `kit/agents/stack-researcher.md`, `kit/templates/blueprint/`.
+- Control: `scripts/claude-kit/blueprint-lint.py` (`--self-test` covers 14
+  cases; a broken bundle exits 2).
+- Attribution: `kit/skills/blueprint/CREDITS.md`; provenance row
+  `V-BLUEPRINT-1`.

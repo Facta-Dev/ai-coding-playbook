@@ -148,9 +148,12 @@ for d in "$KIT_DIR"/skills/*/; do
   install_file "$d/SKILL.md" "skills/$name/SKILL.md"
 done
 
-for f in "$KIT_DIR"/templates/sdd/*.md; do
+# Every template directory ships into ~/.claude/templates/<dir>/ (sdd,
+# blueprint, ...); skills resolve them by directory name.
+for f in "$KIT_DIR"/templates/*/*.md; do
   [[ -e "$f" ]] || continue
-  install_file "$f" "templates/sdd/$(basename "$f")"
+  template_dir="$(basename "$(dirname "$f")")"
+  install_file "$f" "templates/$template_dir/$(basename "$f")"
 done
 
 # Always-loaded rules shipped by the kit (e.g. memory-ops: memory-first
@@ -171,6 +174,10 @@ done
 
 # The kit-audit skill and the kit-curator agent invoke this validator by path.
 install_file "$SCRIPT_DIR/kit_check.py" "scripts/kit_check.py"
+
+# The blueprint skill runs this structural checker before handing a blueprint
+# to a builder.
+install_file "$SCRIPT_DIR/blueprint-lint.py" "scripts/blueprint-lint.py"
 
 # --- merge the settings fragments into settings.json --------------------------
 if [[ "$MERGE_SETTINGS" -eq 1 ]]; then

@@ -1,7 +1,7 @@
 ---
 id: BLUEPRINT
-version: 0.1.0
-status: draft
+version: 1.0.0
+status: active
 last_reviewed: 2026-11-30
 review_cadence_days: 60
 owner: architecture

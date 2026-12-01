@@ -131,6 +131,7 @@ Run the five reviewers **in parallel with clean contexts**; vary model tier for 
 | **Infra/CI/CD change** | SECURITY (Infrastructure, Supply chain, Secrets) → AUDIT (Operational controls) → CLAUDE_CODE (control plane) | Human review; signing isolation |
 | **Audit/evidence/compliance** | AUDIT → TESTS §10 | Control mapping, evidence retention |
 | **Kit/agents/skills/hooks change** | CLAUDE_CODE → MASTER_PART2 §4–§5 | Registry validation, evals, CODEOWNERS |
+| **Blueprint design** | BLUEPRINT → CLAUDE_CODE (kit) → the stack playbooks and Beautiful repository the design cites | `blueprint-lint` on the bundle, validator PASS, live pin provenance |
 | **Playbook change** | MASTER_PART3 §9 | `playbook-lint`, owner review, changelog |
 
 ---

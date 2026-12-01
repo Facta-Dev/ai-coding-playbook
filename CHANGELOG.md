@@ -3,6 +3,32 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-11-30 — 1.4.0
+
+### Added
+- `PLAYBOOK_BLUEPRINT.md` (BLUEPRINT): the pre-repo design contract — six
+  modes (full, quick, brownfield, audit, refresh, next), the discovery →
+  deep-dive → architecture → generate state machine, both confirmation gates,
+  the per-step `Do` / `Done when` (EARS) / `Verify` / `Checkpoint` contract,
+  the `tasks.json` DAG and resume protocol, role-based stack-compatibility
+  traps, and a single fail list tagged `machine` (lint M1–M9) or `judgment`
+  (validator). It sits before the SDD flow and hands off to it.
+- `kit/skills/blueprint/` — the six-mode design skill plus `CREDITS.md`
+  (adapted from the-architect, MIT, with the notice preserved).
+- `kit/agents/blueprint-validator.md` (judgment audit) and
+  `kit/agents/stack-researcher.md` (live pin resolution).
+- `kit/templates/blueprint/` — the 20-section blueprint skeleton and the
+  `tasks.json` schema.
+- `scripts/claude-kit/blueprint-lint.py` — structural checks for an emitted
+  blueprint or bundle (checks M1–M9, exit 0/1/2, `--self-test`).
+
+### Changed
+- `install-user-kit.sh` ships every `kit/templates/<dir>/*.md` (not only
+  `sdd/`) and installs `blueprint-lint.py` to `~/.claude/scripts/` beside
+  `kit_check.py`.
+- README, MASTER §1.1, PART3 §7, `kit/README.md` and `verify-register.md`
+  register the new playbook and surface.
+
 ## 2026-11-23 — 1.3.7
 
 ### Changed

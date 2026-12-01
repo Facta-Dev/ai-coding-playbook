@@ -84,6 +84,7 @@ The rules that carry the whole file:
 | **TESTS** | `PLAYBOOK_TESTS.md` | Test pyramid per slice, authz/tenant suites, environments, SOC 2/ISO evidence | foundation | slow | Every spec (test strategy) and every release |
 | **AUDIT** | `PLAYBOOK_AUDIT.md` | SOC 2, ISO 27001/9001, control library, evidence, audits, vendors, privacy, certifications | foundation | medium | Controls, evidence, vendors, privacy, certifications, audits |
 | **CLAUDE_CODE** | `PLAYBOOK_CLAUDE_CODE.md` | The Claude Code kit: memory, agents, skills, hooks, switches, multi-session, SDD/TDD, learning loop | process | fast | Setting up or changing the kit; multi-session work |
+| **BLUEPRINT** | `PLAYBOOK_BLUEPRINT.md` | Pre-repo design: blueprint skill (six modes), validator + stack-researcher agents, blueprint/tasks templates, structural lint | process | fast | Designing a system or a change before code |
 | **FRONTEND** | `PLAYBOOK_FRONTEND.md` | React web/RN/extension MVVM + SDK, guards, layouts | client | medium | Web UI, shared ViewModels/SDK |
 | **FRONTEND_MOBILE** | `PLAYBOOK_FRONTEND_MOBILE.md` | React Native / Expo: Game · Market · Avatar variants, auth, push, device tiers | client | fast | RN mobile |
 | **MOBILE_ANDROID_KOTLIN** | `PLAYBOOK_MOBILE_ANDROID_KOTLIN.md` | Native Android, Kotlin/Compose, same variants | client | fast | Android native |

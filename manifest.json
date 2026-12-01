@@ -376,7 +376,7 @@
     {
       "id": "BLUEPRINT",
       "file": "PLAYBOOK_BLUEPRINT.md",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "layer": "process",
       "volatility": "fast",
       "owner": "architecture",
