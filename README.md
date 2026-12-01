@@ -103,7 +103,7 @@ a plugin component into `~/.claude`: it shadows the plugin agent by name and
 bills its description every turn.
 
 Stack and craft skill packs install on top of the baseline through
-[`scripts/claude-kit/install-skill-packs.sh`](scripts/claude-kit/install-skill-packs.sh): the thirteen
+[`scripts/claude-kit/install-skill-packs.sh`](scripts/claude-kit/install-skill-packs.sh): the fourteen
 [Beautiful-series packs](#34-the-beautiful-series),
 [`mattpocock-skills`](https://github.com/mattpocock/skills),
 `motionsites-web-builder`, the six

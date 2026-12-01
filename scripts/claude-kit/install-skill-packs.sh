@@ -65,6 +65,7 @@ PACKS=(
   "beautifulios|beautiful-ios|beautiful-ios"
   "beautifulreact|beautiful-react|beautiful-react"
   "beautifulcli|beautiful-cli|beautiful-cli"
+  "beautifulmcp|beautiful-mcp|beautiful-mcp"
   "skills|mattpocock|mattpocock-skills"
   "claude-skill|motionsites|motionsites-web-builder"
   "garden-skills|garden-skills|presentation-skills,web-design-skills,knowledge-base-skills,image-generation-skills,motion-showreel-skills,beautiful-article-skills"
