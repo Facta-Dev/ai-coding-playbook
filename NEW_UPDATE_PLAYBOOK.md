@@ -250,6 +250,12 @@ python3 scripts/check-examples.py
 Then run the skill on a small real project, not only on the fixtures. A skill
 that passes the checker but cannot review a real diff is not done.
 
+The series registry is checked too: the implementation count, the `## Siblings`
+list and the kit list in every Beautiful README, and the 1:n counts in every
+`.claude/rules/playbooks.md`, must match `PLAYBOOK_MASTER_PART3.md` §12.3 in
+the same change. A new Beautiful repository is added to all implementations
+here, not only to the playbook indexes.
+
 ### 4.6 Definition of done — Beautiful
 
 - [ ] Three skills, linter config, tests and examples.

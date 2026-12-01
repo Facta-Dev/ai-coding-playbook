@@ -1,8 +1,8 @@
 ---
 id: BLUEPRINT
-version: 1.0.0
+version: 1.1.0
 status: active
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 review_cadence_days: 60
 owner: architecture
 depends_on: [MASTER, CLAUDE_CODE]
@@ -75,7 +75,7 @@ a substitute for a stack playbook.
 |---|---|---|---|
 | **full** | Greenfield, nothing locked | Bundle or single file | Gate A + Gate B + validator PASS |
 | **quick** | Greenfield, stack known or build small | Same artifact, smart defaults stated out loud | Same gates; three questions total |
-| **brownfield** | Existing repo in the cwd | Change blueprint with Repo Map, Delta and, for a migration, §9.1 | Gate A + Gate B + validator PASS |
+| **brownfield** | Existing repo in the cwd; a binary, bundle or captured traffic is mapped with REA ([`PLAYBOOK_REA.md`](PLAYBOOK_REA.md)) | Change blueprint with Repo Map, Delta and, for a migration, §9.1 | Gate A + Gate B + validator PASS |
 | **audit** | Existing blueprint or bundle | Findings table, PASS or FAIL, coverage count | Validator verdict |
 | **refresh** | Existing blueprint with pins | Drift table: pinned vs live, with actions | Every pin re-resolved live |
 | **next** | Bundle with `tasks.json` | One task card: what to do next and how it is proven done | Every `verify` command printed |
@@ -119,6 +119,11 @@ Standing invariants — they apply on every turn of the design session:
 12. **The repo's conventions beat this playbook's defaults** in brownfield
     work, always. Record a disagreement in the Decision log; never silently
     introduce a second style.
+13. **In brownfield work, pins come from the repository's lockfile.** The
+    lockfile is what runs today, and it is read, not recalled — invariant 5
+    still applies before any bump. An upgrade never rides along unless the
+    change requires it; a required upgrade is verified live and carries its
+    source URL and date.
 
 **Gate A — zero markers.** Scan the draft for underspecified decisions: scope
 boundaries, delete semantics, who can see whose data, account and key
@@ -131,11 +136,53 @@ six-months-out obituary, blind spot. Keep the three to seven findings that
 survive their own rebuttal; each becomes a Risk Register row, a Non-Goal, or a
 redesign. The gate is mandatory; the tooling is not.
 
+### 4.1 The Facta tooling map
+
+The design phase has more than this playbook. These are the Facta repositories
+that serve it, by phase. The map is a pointer table, not a second registry: the
+working-set inventory is `install/repos.txt`, and the thirteen kit→Beautiful
+pairs are the `KITS` map in `scripts/claude-kit/generate-playbook-rules.py` and
+[`PLAYBOOK_MASTER_PART3.md`](PLAYBOOK_MASTER_PART3.md) §12.3.
+
+| Phase | Repository | What it contributes |
+|---|---|---|
+| Discovery | `work/skills` | research against primary sources, grilling interviews, domain modeling, to-spec |
+| Discovery | `work/marketingskills` | customer research, competitor profiling, positioning, ICP — the market half of a brief |
+| Brownfield map | `work/terrain` | C4 architecture docs plus an agent-context pack, refreshed from the code |
+| Brownfield map | `work/codebase-memory-mcp` | persistent code/doc graph: architecture, call paths, blast radius, ADR CRUD |
+| Brownfield map | `work/project-to-markdown`, `work/repomix` | repo → one markdown or packed file for analysis, with token counts and secret scanning |
+| Brownfield map | `work/claudectx` | context-cost analysis: CLAUDE.md, ignore file, prompt-cache and drift |
+| Brownfield, no source tree | `work/REA-Prompts` + [`PLAYBOOK_REA.md`](PLAYBOOK_REA.md) | feature tracing and binary/bundle exploration when the target is an artifact |
+| Deep dive | `work/skills`, `work/craft-anything` | primary-source research; clean-room study of an existing target |
+| Architecture | `work/archify` | architecture, workflow, sequence, data-flow and lifecycle diagrams as standalone HTML |
+| Architecture | `work/ui-ux-pro-max-skill`, `work/garden-skills` | design system (palette, type, components) and browser-rendered visual deliverables |
+| Version research | `stack-researcher`; `work/cc-skills-golang` (godig); `work/OmniRoute` | live registry pins; Go package truth; model/provider catalog |
+| Generate | `work/awesome-claude-skills`, `work/garden-skills`, `work/skills-images-video-audio-3d` | skill authoring, visual deliverables, media capability skills |
+| Build loops | `work/superpowers`, `work/ponytail` | chunked build methodology; minimal-diff discipline for brownfield changes |
+| Cost | `work/claude-code-cli-cost-tracker`, `work/claudectx` | per-repository token spend and context cost |
+
+The skill's DISCOVERY shape table is the design-time view of the same
+kit→Beautiful pairs; it is not a second registry either.
+
+### 4.2 Model tiers for the design session
+
+The aliases resolve through `ANTHROPIC_DEFAULT_*` — their mapping lives in
+[`CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md`](CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md),
+never here.
+
+| Work | Tier | How |
+|---|---|---|
+| DISCOVERY, DEEP DIVE, composition | `sonnet` | the session default |
+| ARCHITECTURE message, Gate B pre-mortem | `opus` | ask the user to run `/model opus` before the message, or dispatch the pre-mortem to an `opus` subagent — a session cannot switch its own model |
+| `blueprint-validator` | `opus` | pinned in the agent frontmatter |
+| `stack-researcher` | `sonnet` | pinned in the agent frontmatter |
+| Mechanical work (repo map, lint runs, greps) | `haiku` | only where a subagent or command accepts a model override |
+
 ## 5. The fail list — written once
 
 This is the single source of truth for what an unacceptable blueprint is.
 Rows tagged **lint** are enforced mechanically by
-`scripts/claude-kit/blueprint-lint.py` (check ids M1–M9); rows tagged
+`scripts/claude-kit/blueprint-lint.py` (check ids M1–M10); rows tagged
 **validator** are enforced by the `blueprint-validator` agent's judgment. The
 skill and the agent reference this list; neither restates it.
 
@@ -157,6 +204,8 @@ skill and the agent reference this list; neither restates it.
 | 14 | A check the medium cannot observe — a runtime assertion over types, a static parse over a runtime value, a type check over I/O | validator |
 | 15 | A known-bad role combination from §9 shipped into the design | validator |
 | 16 | A step touching more than five files (`tasks.json` warns at M7; the blueprint step itself is judgment) | validator |
+| 17 | A §2 `Series fit` line that is absent (warning), names neither a kit nor a Beautiful repository, names one without its counterpart or a mismatched pair, or states an `EXCEPTION` without a reason | lint M10 |
+| 18 | A §2 series citation that does not match the stack the table actually describes | validator |
 
 Findings are BLOCKER, MAJOR or MINOR. PASS requires zero BLOCKER and zero
 MAJOR. The bar never moves.
@@ -194,6 +243,13 @@ explicit user preference wins silently.
   in `.claude/skills/`.
 - Single-file mode inlines §19 as fenced blocks, has no `tasks.json` and no
   `epics/`; resume is manual.
+
+**Handoff pointers.** Once the validator passes, name the optional
+Facta-native next steps with their fallbacks: `package_builder` (pb.facta.dev)
+instantiates the scaffold and its spec gate decides the merge; `ei2` runs the
+bounded build loop; `claude-code-cli-cost-tracker` (`cccost`) reports the
+build's token spend. Each is a pointer with a manual fallback — never a
+dependency.
 
 ## 7. The step contract
 
@@ -287,7 +343,7 @@ Versions never appear here; `stack-researcher` resolves them live.
 | `kit/agents/blueprint-validator.md` | Read-only adversarial auditor | Judgment: zero BLOCKER/MAJOR before handoff |
 | `kit/agents/stack-researcher.md` | Live pin resolution | Every version has a source and a date |
 | `kit/templates/blueprint/*.md` | Document and task-manifest skeletons | Emission shape |
-| `scripts/claude-kit/blueprint-lint.py` | Deterministic structural checks M1–M9, exit 0/1/2, `--self-test` | The machine subset of §5 |
+| `scripts/claude-kit/blueprint-lint.py` | Deterministic structural checks M1–M10, exit 0/1/2, `--self-test` | The machine subset of §5 |
 
 **Fallbacks, stated in one line when used:** if the linter is absent, run the
 manual §5 checklist; if the templates are absent, use the skeleton embedded in
@@ -299,17 +355,22 @@ delegation is not.
 
 - [ ] Zero `[NEEDS CLARIFICATION]` markers and zero template placeholders.
 - [ ] Every section 1–20 present; Non-Goals has at least five rows.
+- [ ] §2 carries the `Series fit` line: a kit and its Beautiful repository, or
+      an `EXCEPTION` with a reason.
 - [ ] Every step has the four fields; every criterion is EARS and observable.
 - [ ] Every `Verify` exits 0 on a correct step; error paths are wrapped.
 - [ ] Every Checkpoint carries a `step-NN-slug` tag.
 - [ ] Every pin has package, version, source URL and date; no pin from memory.
+- [ ] Brownfield: pins come from the repository's lockfile, and an upgrade
+      appears only when the change requires it.
 - [ ] Path closure holds in every `tasks.json` task.
 - [ ] Migrations carry §9.1 with all six parts.
 - [ ] Known-bad combinations checked; no hit unaddressed.
 - [ ] `blueprint-lint` exits 0 (or the manual §5 pass is recorded).
 - [ ] The validator returned PASS with zero BLOCKER and zero MAJOR.
 - [ ] Handoff names the absolute bundle path, the stack in one table, the task
-      count, and the first command to run.
+      count, the first command to run, and the optional handoff pointers with
+      their fallbacks.
 
 ## 12. References
 
@@ -324,3 +385,7 @@ delegation is not.
   build must satisfy.
 - [`PLAYBOOK_MASTER_PART3.md`](PLAYBOOK_MASTER_PART3.md) — the 1:n series:
   every stack recommendation cites its playbook and its Beautiful repository.
+- [`PLAYBOOK_REA.md`](PLAYBOOK_REA.md) — mapping an artifact when there is no
+  source tree to read.
+- [`CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md`](CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md)
+  — what the tier aliases resolve to.

@@ -15,6 +15,7 @@ always-on instruction set stays inside the harness budget.
   - `PLAYBOOK_MOBILE_IOS_SWIFT_PART2.md` — part of `PLAYBOOK_MOBILE_IOS_SWIFT.md`.
   - `PLAYBOOK_MOBILE_IOS_SWIFT_PART3.md` — part of `PLAYBOOK_MOBILE_IOS_SWIFT.md`.
 - `PLAYBOOK_FRONTEND.md` — the shared architecture contract.
+- `PLAYBOOK_BLUEPRINT.md` — the pre-code design contract.
 - `PLAYBOOK_SECURITY.md` — shared contract.
   - `PLAYBOOK_SECURITY_PART2.md` — part of `PLAYBOOK_SECURITY.md`.
 - `PLAYBOOK_TESTS.md` — shared contract.

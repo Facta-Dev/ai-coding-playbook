@@ -81,21 +81,21 @@ Ask 2–3 of: what are you building (and what breaks without it); who uses it
 hard tech constraints; timeline. Classify one shape, then read the matching
 stack playbook and Beautiful repository:
 
-| Shape | Signals | Default stack | Playbooks / implementation |
+| Shape | Signals | Default stack (kit) | Playbooks · Beautiful |
 |---|---|---|---|
 | SaaS web app | sign up, subscriptions, teams | `frontend` + `nodejs` | FRONTEND, NODEJS · beautifulreact, beautifulnodejs |
 | Marketing site | landing, waitlist, content | `frontend` | FRONTEND · beautifulreact |
-| Mobile app | iOS/Android store, push | `mobile-ios` / `mobile-android` / `frontend-mobile` | MOBILE_IOS_SWIFT / MOBILE_ANDROID_KOTLIN / FRONTEND_MOBILE |
-| API / backend | endpoints, no UI | `golang` (reference) or `nodejs`/`python`/`rust`/`java` | BACKEND + stack playbook |
-| Internal tool | admin panel, ops team | `frontend` + `nodejs` | FRONTEND, NODEJS |
-| Content / community | posts, members, feed | `frontend` + `nodejs` | FRONTEND, NODEJS |
-| Agent app | LLM loop is the product | backend kit + AI contract | BACKEND, SECURITY (AI features playbook is a known gap in the set) |
-| Generative media | credits, async renders | backend kit + worker | BACKEND, SECURITY |
-| E-commerce | cart, checkout, shipping | `frontend` + `nodejs` | FRONTEND, NODEJS, SECURITY |
+| Mobile app | iOS/Android store, push | `mobile-ios` / `mobile-android` / `frontend-mobile` | MOBILE_IOS_SWIFT, MOBILE_ANDROID_KOTLIN, FRONTEND_MOBILE · beautifulios, beautifulandroid, beautifulreactnative |
+| API / backend | endpoints, no UI | `golang` (reference) or `nodejs`/`python`/`rust`/`java` | BACKEND + stack playbook · beautifulgo, beautifulnodejs, beautifulpython, beautifulrust, beautiful-j2ee |
+| Internal tool | admin panel, ops team | `frontend` + `nodejs` | FRONTEND, NODEJS · beautifulreact, beautifulnodejs |
+| Content / community | posts, members, feed | `frontend` + `nodejs` | FRONTEND, NODEJS · beautifulreact, beautifulnodejs |
+| Agent app | LLM loop is the product | `golang` reference + AI contract | BACKEND, SECURITY · beautifulgo (AI features playbook is a known gap) |
+| Generative media | credits, async renders | `golang` reference + worker | BACKEND, SECURITY · beautifulgo |
+| E-commerce | cart, checkout, shipping | `frontend` + `nodejs` | FRONTEND, NODEJS, SECURITY · beautifulreact, beautifulnodejs |
 | CLI / library / MCP | developers consume it | `cli` | CLI · beautifulcli |
 | Browser extension | lives in someone's page | `extension` | CHROME_EXTENSION · beautifulextension |
-| Desktop app | installed binary, filesystem | `desktop` or `desktop-electron` | DESKTOP_QT / DESKTOP_ELECTRON |
-| Automation / bot | trigger, work, result | `nodejs` | NODEJS |
+| Desktop app | installed binary, filesystem | `desktop` or `desktop-electron` | DESKTOP_QT, DESKTOP_ELECTRON · beautifulqt, beautifulelectron |
+| Automation / bot | trigger, work, result | `nodejs` | NODEJS · beautifulnodejs |
 | Data pipeline | ETL, warehouse, reporting | `python` | PYTHON · beautifulpython |
 
 Ambiguous? Name the two candidates, say which you would pick and why, and ask
@@ -113,6 +113,9 @@ Ask 3–5 shape-specific questions. Lock:
   of the stack, security and test playbooks; do not invent a second corpus.
 - **Compatibility** — check `PLAYBOOK_BLUEPRINT.md` §9 known-bad role
   combinations before locking. A hit is a design error, not a risk.
+- **Series fit** — record the kit and its Beautiful repository as a pair. The
+  blueprint's §2 carries them on one `Series fit` line. A stack outside the
+  thirteen kits writes `EXCEPTION: <reason>` instead of inventing a pair.
 - **Build skills** — the project-level skills the builder will need.
 
 Gate: stack locked, every capability decided, compatibility checked.
@@ -147,7 +150,8 @@ confirmation. Adjustments loop back to DEEP DIVE.
    Bundle mode also emits `epics/NN-<name>.md` (5–9 steps each) and
    `workspace/` (CLAUDE.md ≤200 lines, AGENTS.md, `.claude/settings.json`
    whose allowlist covers every verify command, project skills, rules, and the
-   verify-critical configs). **Never emit `.claude/commands/`.**
+   verify-critical configs). §2 carries the `Series fit` line recorded in DEEP
+   DIVE. **Never emit `.claude/commands/`.**
 4. **Validate.** Run `blueprint-lint.py <path>` when present
    (`~/.claude/scripts/blueprint-lint.py` or the repo path), then dispatch
    `blueprint-validator` and loop until PASS with zero BLOCKER and zero MAJOR.
@@ -155,7 +159,27 @@ confirmation. Adjustments loop back to DEEP DIVE.
    say the audit was self-run.
 5. **Hand off**: the absolute path, the stack in one table, the task count,
    any `verify before install` flags, and the first command. For a bundle:
-   `blueprint next <bundle>` starts the build.
+   `blueprint next <bundle>` starts the build. Name the optional Facta-native
+   next steps with their fallbacks: `package_builder` (scaffold), `ei2` (build
+   loop), `claude-code-cli-cost-tracker` (`cccost`, spend). Pointers, never
+   dependencies.
+
+## Facta tooling (compact)
+
+The long form, with what each repository contributes, is `PLAYBOOK_BLUEPRINT.md`
+§4.1. Use only what is installed; a missing tool is a one-line fallback, never a
+blocker.
+
+| Phase | Use |
+|---|---|
+| Discovery | `work/skills` (research, grilling, domain modeling), `work/marketingskills` |
+| Brownfield map | `work/terrain`, `work/codebase-memory-mcp`, `work/project-to-markdown` or `work/repomix`, `work/claudectx` |
+| No source tree | `work/REA-Prompts` + `PLAYBOOK_REA.md` |
+| Architecture | `work/archify` diagrams; `work/ui-ux-pro-max-skill` design system |
+| Version pins | `stack-researcher`; Go: `work/cc-skills-golang` (godig); models/providers: `work/OmniRoute` |
+| Generate | `work/garden-skills`, `work/skills-images-video-audio-3d`, `work/awesome-claude-skills` |
+| Build loops | `work/superpowers`, `work/ponytail` |
+| Cost | `work/claude-code-cli-cost-tracker`, `work/claudectx` |
 
 ## Brownfield
 
@@ -171,6 +195,19 @@ command, deploy target, and the 3–5 conventions the change must respect — an
 ask the user to correct it. Then ask only the delta: what must be true after
 this change that is not true now; what must keep working exactly; what is
 off-limits (files, data, downtime).
+
+**Pins come from the repository's lockfile** — it is what runs today, and it is
+read, not recalled. An upgrade is out of scope unless the change requires it;
+a required upgrade is verified live with `stack-researcher` and carries its
+source URL and date.
+
+**No source tree?** A binary, an installed app, a shipped bundle or captured
+traffic is mapped with REA ([`PLAYBOOK_REA.md`] and `work/REA-Prompts`). The
+Repo Map then cites REA evidence — functions, strings, offsets, requests — and
+§1's Current state is written from it. If REA is unavailable, say so in one
+line and fall back to the question-based path.
+
+[`PLAYBOOK_REA.md`]: https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_REA.md
 
 Brownfield keeps the fixed 20 sections: current state and target state in §1;
 Delta subsections in §3/§4/§5; Interfaces held constant in §5 (mirrored as

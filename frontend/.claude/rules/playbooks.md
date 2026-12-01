@@ -11,6 +11,7 @@ it. Do not `@`-import a playbook: this rule is the routing entry and the
 always-on instruction set stays inside the harness budget.
 
 - `PLAYBOOK_FRONTEND.md` — the shared architecture contract.
+- `PLAYBOOK_BLUEPRINT.md` — the pre-code design contract.
 - `PLAYBOOK_SECURITY.md` — shared contract.
   - `PLAYBOOK_SECURITY_PART2.md` — part of `PLAYBOOK_SECURITY.md`.
 - `PLAYBOOK_TESTS.md` — shared contract.

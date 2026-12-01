@@ -22,8 +22,9 @@ knowledge-sync hook keeps both fresh after edits.
 ## Constraints
 
 - `blueprint-lint.py` enforces the machine subset of `PLAYBOOK_BLUEPRINT.md`
-  §5 (M1–M9); the `blueprint-validator` agent owns the judgment rows. Do not
-  add a machine check without a self-test case.
+  §5 (M1–M10); the `blueprint-validator` agent owns the judgment rows. Do not
+  add a machine check without a self-test case; the self-test also asserts the
+  hardcoded kit→Beautiful pairs match the `KITS` map, and CI runs it.
 - The blueprint flow never hardcodes a version: `stack-researcher` resolves
   live and every pin carries source URL + date.
 

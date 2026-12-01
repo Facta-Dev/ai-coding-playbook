@@ -3,6 +3,29 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-01 — 1.5.0
+
+### Added
+- `PLAYBOOK_BLUEPRINT.md` §4.1: the Facta tooling map — which working-set
+  repository serves each design phase (discovery, brownfield map, diagrams,
+  version research, generation, build loops, cost).
+- §4.2: model tiers for the design session, pointing at the routing runbook
+  instead of restating the aliases.
+- Blueprint `Series fit` (lint M10): §2 of every emitted blueprint names the
+  kit and its Beautiful repository as a pair, or an `EXCEPTION` with a reason;
+  the fail list gains rows 17–18 and the validator a ninth category.
+- Brownfield rules: pins come from the repository's lockfile, and an artifact
+  target with no source tree is mapped with REA.
+- Handoff pointers to `package_builder`, `ei2` and the cost tracker, each with
+  a manual fallback — pointers, not dependencies.
+- CI runs `blueprint-lint.py --self-test`; the self-test asserts the hardcoded
+  kit→Beautiful pairs match the `KITS` generator map.
+
+### Changed
+- Every kit's generated `.claude/rules/playbooks.md` links the pre-code design
+  contract.
+- `blueprint-lint.py` covers M1–M10 (26 self-test cases).
+
 ## 2026-11-30 — 1.4.0
 
 ### Added

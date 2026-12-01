@@ -30,7 +30,9 @@ no `tasks.json` and no `epics/`.
   rows. Each row names what is out of v1 and when, if ever, it comes back.
 - **Success metrics** — the numbers that say v1 worked.
 - **Current state / Target state** *(brownfield only)* — the repo map and the
-  delta the change produces.
+  delta the change produces. For a non-source target (binary, bundle, captured
+  traffic), the map cites REA evidence — functions, strings, offsets, requests —
+  instead of file paths.
 - **Interfaces held constant** *(brownfield only)* — public contracts that must
   not move; mirror each as a Non-Goals row.
 
@@ -40,6 +42,10 @@ One table: layer, choice, one-line rationale. Then the compatibility check:
 `Checked against the role-based traps in PLAYBOOK_BLUEPRINT.md §9 — none of
 the rows apply`, or the conflict and its resolution. No version numbers here;
 they live only in §11.
+
+**Series fit:** kit `nodejs` · beautiful `beautifulnodejs` — one kit and its
+Beautiful repository per stack used. A stack outside the thirteen kits writes
+`EXCEPTION: <reason>` instead of inventing a pair.
 
 ## 3. Directory Structure
 
@@ -119,7 +125,9 @@ Bootstrap block that exits 0 on a second run.
 
 Runtime and development tables. Every row carries package, version, source URL,
 date checked, and the step that installs it. Services get
-`N/A — hosted service`. Nothing here came from memory.
+`N/A — hosted service`. Nothing here came from memory. Brownfield: the version
+column is the repository's current lockfile entry; a bumped version appears
+only when the change requires it, and carries its source URL and date.
 
 ## 12. Deployment Strategy
 
@@ -147,13 +155,17 @@ at 1x and 10x.
 
 ## 17. Model Routing
 
-Which model tier does what in the build, and where a stronger model is required
-(architecture, review) versus cheap (search, mechanical edits).
+Which model tier does what in the build, expressed with the repository's own
+tier aliases (`opus`, `sonnet`, `haiku`) and pointing at the target repository's
+`model-routing` block in its `CLAUDE.md` as the authority. State where a
+stronger model is required (architecture, review) versus cheap (search,
+mechanical edits); do not restate what the aliases resolve to.
 
 ## 18. Skills to Use During Build
 
-Skills the builder should use, each named with its install command or a stated
-fallback. Never hard-depend on a third-party skill.
+Skills the builder should use, each named with its install command or a stable
+pointer to it (the repository's own README or marketplace). Never invent an
+install command; never hard-depend on a third-party skill.
 
 ## 19. Agent Workspace
 

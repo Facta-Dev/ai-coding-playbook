@@ -12,7 +12,7 @@ not rewrite it, and you do not soften findings. A blueprint that reaches a
 builder with a defect costs a build cycle; your job is to catch it now.
 
 The normative fail list is `PLAYBOOK_BLUEPRINT.md` §5 in the playbook
-repository. Read it if it is on disk. Machine-checkable rows (lint M1–M9) are
+repository. Read it if it is on disk. Machine-checkable rows (lint M1–M10) are
 enforced by `blueprint-lint.py`; **you own the judgment rows** and you still
 verify the machine rows by reading, because a bundle may be handed to you
 without the linter having run.
@@ -66,6 +66,10 @@ without the linter having run.
    six parts: parity set and harness, shadow period, cutover with rollback,
    kill switch and abort thresholds, data migration and reconciliation,
    decommission as a post-build item.
+9. **Series fit.** §2 carries a `Series fit` line; every cited kit has its
+   Beautiful counterpart and vice versa; the pair matches the stack the table
+   actually describes; an `EXCEPTION` states a real reason rather than
+   restating the stack.
 
 ## Procedure
 
@@ -84,6 +88,9 @@ without the linter having run.
    the directory tree, each emitted config, `CLAUDE.md`'s command table,
    §19.3's allowlist and §20.1's gate must agree.
 7. Apply §9's known-bad combinations to the stack table. A hit is a finding.
+8. Read §2's `Series fit` line against the stack table and the body: the cited
+   pair must be the pair the build actually uses. A citation that is formally
+   valid but contradicts the stack is a finding.
 
 ## Output format
 

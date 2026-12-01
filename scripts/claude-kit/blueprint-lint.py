@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Deterministic structural checks for an emitted blueprint.
 
-Enforces the machine subset of PLAYBOOK_BLUEPRINT.md §5 (checks M1-M9):
+Enforces the machine subset of PLAYBOOK_BLUEPRINT.md §5 (checks M1-M10):
 section inventory, the per-step field contract, EARS criteria, banned vague
 terms, surviving placeholders, Verify/Checkpoint blocks, bundle integrity and
-verify path closure, the Non-Goals fence, and the migration-parity trigger.
+verify path closure, the Non-Goals fence, the migration-parity trigger, and the
+§2 series-fit citation (kit and Beautiful repository as a pair, or EXCEPTION).
 Judgment checks stay with the `blueprint-validator` agent.
 
 Usage:
@@ -16,6 +17,7 @@ Exit codes: 0 = clean, 1 = warnings only, 2 = errors present.
 from __future__ import annotations
 
 import argparse
+import ast
 import fnmatch
 import json
 import re
@@ -49,6 +51,24 @@ TASK_FIELDS = {
     "verify", "checkpoint", "files", "status",
 }
 STATUSES = {"pending", "in_progress", "done"}
+SERIES_PAIRS = {
+    "golang": "beautifulgo",
+    "rust": "beautifulrust",
+    "nodejs": "beautifulnodejs",
+    "python": "beautifulpython",
+    "java": "beautiful-j2ee",
+    "extension": "beautifulextension",
+    "desktop": "beautifulqt",
+    "desktop-electron": "beautifulelectron",
+    "frontend-mobile": "beautifulreactnative",
+    "mobile-android": "beautifulandroid",
+    "mobile-ios": "beautifulios",
+    "frontend": "beautifulreact",
+    "cli": "beautifulcli",
+}
+SERIES_BY_BEAUTIFUL = {value: key for key, value in SERIES_PAIRS.items()}
+SERIES_LINE = re.compile(r"\*\*Series fit:\*\*\s*(.+)")
+EXCEPTION = re.compile(r"\bEXCEPTION\b\s*[:\-—]?\s*(.*)")
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -182,6 +202,35 @@ def check_markers(text: str) -> None:
         if is_placeholder(match.group(1)):
             line = text.count("\n", 0, match.start()) + 1
             err("M5", f"line {line}: surviving template token `{match.group(0)}`")
+
+
+def check_series_fit(section_two: str) -> None:
+    match = SERIES_LINE.search(section_two)
+    if not match:
+        warn("M10", "section 2 has no **Series fit:** line")
+        return
+    line = match.group(1).strip()
+    exception = EXCEPTION.search(line)
+    if exception:
+        reason = exception.group(1).strip()
+        if len(re.sub(r"\s+", "", reason)) < 20:
+            err("M10", "Series fit EXCEPTION has no reason")
+        return
+    tokens = re.findall(r"`([^`]+)`", line)
+    kits = [token for token in tokens if token in SERIES_PAIRS]
+    beauties = [token for token in tokens if token in SERIES_BY_BEAUTIFUL]
+    for token in tokens:
+        if token not in SERIES_PAIRS and token not in SERIES_BY_BEAUTIFUL:
+            warn("M10", f"unrecognized series token `{token}`")
+    if not kits and not beauties:
+        err("M10", "Series fit names no kit and no Beautiful repository and states no EXCEPTION")
+        return
+    for kit in kits:
+        if SERIES_PAIRS[kit] not in beauties:
+            err("M10", f"kit `{kit}` cited without `{SERIES_PAIRS[kit]}`")
+    for beauty in beauties:
+        if SERIES_BY_BEAUTIFUL[beauty] not in kits:
+            err("M10", f"`{beauty}` cited without its kit `{SERIES_BY_BEAUTIFUL[beauty]}`")
 
 
 def check_migration(spans: dict[int, str], full_text: str) -> None:
@@ -345,6 +394,8 @@ def check_text(text: str) -> dict[int, str]:
     check_steps(spans.get(9, ""))
     if 1 in spans:
         check_non_goals(spans[1])
+    if 2 in spans:
+        check_series_fit(spans[2])
     check_markers(text)
     check_migration(spans, text)
     return spans
@@ -417,6 +468,7 @@ def make_blueprint(
     migration_text: str = "This is a database migration.",
     parity: bool = False,
     non_goals_style: str = "table",
+    series_fit: str | None = "kit `nodejs` · beautiful `beautifulnodejs`",
 ) -> str:
     parts = ["# Demo — Blueprint\n"]
     parts.append("## 1. Project Overview & Non-Goals\n")
@@ -437,6 +489,8 @@ def make_blueprint(
     parts.append("\n")
     for number in range(2, sections + 1):
         parts.append(f"## {number}. Section {number}\n\nContent.\n\n")
+        if number == 2 and series_fit is not None:
+            parts.append(f"**Series fit:** {series_fit}\n\n")
         if number == 9:
             parts.append(step + "\n")
             if parity:
@@ -575,13 +629,75 @@ def self_test() -> int:
         (non_ears / "tasks.json").write_text(json.dumps(tasks))
         cases.append(("tasks acceptance not EARS", non_ears, 2))
 
+        no_series = root / "no-series.md"
+        no_series.write_text(make_blueprint(series_fit=None))
+        cases.append(("series line missing", no_series, 1))
+
+        no_citation = root / "no-citation.md"
+        no_citation.write_text(make_blueprint(series_fit="none"))
+        cases.append(("series without citation", no_citation, 2))
+
+        kit_only = root / "kit-only.md"
+        kit_only.write_text(make_blueprint(series_fit="kit `nodejs`"))
+        cases.append(("kit without beautiful", kit_only, 2))
+
+        mismatched = root / "mismatched-series.md"
+        mismatched.write_text(make_blueprint(
+            series_fit="kit `nodejs` · beautiful `beautifulreact`"))
+        cases.append(("mismatched series pair", mismatched, 2))
+
+        excepted = root / "series-exception.md"
+        excepted.write_text(make_blueprint(
+            series_fit="EXCEPTION: an internal platform outside the series"))
+        cases.append(("series exception with reason", excepted, 0))
+
+        bare_exception = root / "series-exception-bare.md"
+        bare_exception.write_text(make_blueprint(series_fit="EXCEPTION"))
+        cases.append(("series exception without reason", bare_exception, 2))
+
         for name, path, expected in cases:
             code = run(path)
             state = "ok" if code == expected else f"FAIL (wanted {expected})"
             print(f"self-test: {name}: exit {code} — {state}")
             failures += 0 if code == expected else 1
+    drift = check_registry_drift()
+    if drift:
+        print(f"self-test: registry drift — {drift}")
+        failures += 1
+    else:
+        print("self-test: registry drift — none (SERIES_PAIRS matches the KITS map)")
     print(f"self-test: {len(cases) - failures}/{len(cases)} passed")
     return 0 if failures == 0 else 2
+
+
+def check_registry_drift() -> str | None:
+    """Compare the hardcoded series pairs with the kit generator's KITS map.
+
+    Runs only where both files are adjacent (the playbook repository, or CI); an
+    installed copy under ~/.claude/scripts/ has no generator and skips.
+    """
+    generator = Path(__file__).resolve().parent / "generate-playbook-rules.py"
+    if not generator.is_file():
+        return None
+    tree = ast.parse(generator.read_text(encoding="utf-8"))
+    kits = None
+    for node in tree.body:
+        target_names: list[str] = []
+        if isinstance(node, ast.Assign):
+            target_names = [target.id for target in node.targets if isinstance(target, ast.Name)]
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            target_names = [node.target.id]
+        if "KITS" in target_names and node.value is not None:
+            kits = ast.literal_eval(node.value)
+    if not isinstance(kits, dict):
+        return "KITS map not found in generate-playbook-rules.py"
+    pairs = {str(name): str(spec.get("implementation")) for name, spec in kits.items()}
+    if pairs != SERIES_PAIRS:
+        differing = {name: pairs.get(name) for name in SERIES_PAIRS
+                     if pairs.get(name) != SERIES_PAIRS[name]}
+        extra = sorted(set(pairs) - set(SERIES_PAIRS))
+        return f"SERIES_PAIRS differs from KITS: differing={differing} extra={extra}"
+    return None
 
 
 def main() -> int:

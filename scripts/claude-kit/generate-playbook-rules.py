@@ -130,6 +130,7 @@ def render(kit: str, spec: dict[str, object]) -> str:
     if stack:
         files.append((str(stack), "the stack contract for this kit."))
     files.append((arch, "the shared architecture contract."))
+    files.append(("PLAYBOOK_BLUEPRINT.md", "the pre-code design contract."))
     files.extend((name, "shared contract.") for name in SHARED)
 
     seen: set[str] = set()
