@@ -36,3 +36,7 @@ knowledge-sync hook keeps both fresh after edits.
   cases; a broken bundle exits 2).
 - Attribution: `kit/skills/blueprint/CREDITS.md`; provenance row
   `V-BLUEPRINT-1`.
+- Series registry: **fourteen implementations, thirteen kits**. `beautifulmcp`
+  implements `PLAYBOOK_MCP_CODE_MODE_RUST.md` (split into `_PART2`) and has no
+  kit; `KITS` and `SERIES_PAIRS` stay at thirteen, and the pack is registered
+  in `install-skill-packs.sh` as `beautifulmcp|beautiful-mcp|beautiful-mcp`.
