@@ -112,7 +112,7 @@ entry per part.
                  ┌───────────────────┼─────────────────────────────┐
                  ▼                   ▼                             ▼
         FOUNDATION (always)     PROCESS (how we work)        CLIENT / STACK PLAYBOOKS
-   URLS ── BACKEND ── SECURITY      CLAUDE_CODE                     FRONTEND ─► FRONTEND_MOBILE ─► ANDROID, IOS
+   URLS ── BACKEND ── SECURITY      BLUEPRINT ─► CLAUDE_CODE        FRONTEND ─► FRONTEND_MOBILE ─► ANDROID, IOS
         ╲     │      ╱                │                                  DESKTOP_QT · DESKTOP_ELECTRON · CHROME_EXTENSION · CLI
          TESTS ── AUDIT ◄────────── evidence                             JAVA_J2EE (backend stack)
 ```

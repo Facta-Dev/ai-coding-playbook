@@ -24,8 +24,8 @@ the set uses semantic versioning per playbook and a dated entry per change.
 
 ### Changed
 - `install-user-kit.sh` ships every `kit/templates/<dir>/*.md` (not only
-  `sdd/`) and installs `blueprint-lint.py` to `~/.claude/scripts/` beside
-  `kit_check.py`.
+  `sdd/`) and each adapted skill's `CREDITS.md` beside it, and installs
+  `blueprint-lint.py` to `~/.claude/scripts/` beside `kit_check.py`.
 - README, MASTER §1.1, PART3 §7, `kit/README.md` and `verify-register.md`
   register the new playbook and surface.
 

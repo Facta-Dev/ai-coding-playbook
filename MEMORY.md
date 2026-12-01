@@ -31,7 +31,7 @@ knowledge-sync hook keeps both fresh after edits.
 
 - Kit surface: `kit/skills/blueprint/`, `kit/agents/blueprint-validator.md`,
   `kit/agents/stack-researcher.md`, `kit/templates/blueprint/`.
-- Control: `scripts/claude-kit/blueprint-lint.py` (`--self-test` covers 14
+- Control: `scripts/claude-kit/blueprint-lint.py` (`--self-test` covers 19
   cases; a broken bundle exits 2).
 - Attribution: `kit/skills/blueprint/CREDITS.md`; provenance row
   `V-BLUEPRINT-1`.

@@ -64,7 +64,9 @@ Flags, groups, verification and rollback: [PLAYBOOK_INSTALL.md](PLAYBOOK_INSTALL
 ## 1. Working model
 
 - **Spec-driven + test-driven.** Nothing ships without an approved spec; the
-  gate is fail-closed ([`package_builder`](https://github.com/Facta-Dev/package_builder) at [`pb.facta.dev`](https://pb.facta.dev) instantiates the
+  gate is fail-closed. A system or feature with no repo yet is designed first,
+  as a blueprint ([`PLAYBOOK_BLUEPRINT.md`](PLAYBOOK_BLUEPRINT.md)), before
+  the spec flow starts ([`package_builder`](https://github.com/Facta-Dev/package_builder) at [`pb.facta.dev`](https://pb.facta.dev) instantiates the
   scaffold, the spec gate decides whether it may merge).
 - **Architecture is a contract, not a preference.** Backend = hexagonal
   (ports & adapters) organized by vertical slices; frontend = MVVM with a
