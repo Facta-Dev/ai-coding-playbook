@@ -3,6 +3,19 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-01 — 1.8.0
+
+### Added
+- `beautifuldevops`: the fifteenth Beautiful implementation — a three-skill
+  pack (`devops-best-practices`, `devops-review`, `devops-port`) for
+  `PLAYBOOK_DEVOPS_INFRA.md`, plus a stdlib policy pack of ten proven rules
+  (mutable tags, registry allowlist, resources, pod security, host access,
+  default-deny NetworkPolicy, wildcard IAM, pinned IaC, inline secrets,
+  signed-image admission), each with failing and passing fixtures and a
+  documented Conftest/Kyverno portability path.
+- The pack registry, README §3/§3.4/§4.1, MASTER_PART3 §12.3, install/repos.txt
+  and MEMORY now carry fifteen implementations (the kit count stays thirteen).
+
 ## 2026-12-01 — 1.7.0
 
 ### Added

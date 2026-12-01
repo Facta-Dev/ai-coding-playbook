@@ -103,7 +103,7 @@ a plugin component into `~/.claude`: it shadows the plugin agent by name and
 bills its description every turn.
 
 Stack and craft skill packs install on top of the baseline through
-[`scripts/claude-kit/install-skill-packs.sh`](scripts/claude-kit/install-skill-packs.sh): the fourteen
+[`scripts/claude-kit/install-skill-packs.sh`](scripts/claude-kit/install-skill-packs.sh): the fifteen
 [Beautiful-series packs](#34-the-beautiful-series),
 [`mattpocock-skills`](https://github.com/mattpocock/skills),
 `motionsites-web-builder`, the six
@@ -282,7 +282,7 @@ equivalent). The playbooks are the contract; these repositories are the
 enforcement and the worked examples for frontier models.
 
 The relationship is **1:n and bidirectional**: this repository is the single
-normative source (the 1), and these fourteen repositories are the implementations
+normative source (the 1), and these fifteen repositories are the implementations
 (the n). The playbook governs each implementation; a gap found in an
 implementation is reported back into the playbook. The normative rule, the two
 directions and the registry are in
@@ -301,6 +301,7 @@ directions and the registry are in
 | [`PLAYBOOK_MOBILE_IOS_SWIFT.md`](PLAYBOOK_MOBILE_IOS_SWIFT.md) | [beautifulios](https://github.com/Facta-Dev/beautifulios) | Swift 6 + SwiftUI |
 | [`PLAYBOOK_CLI.md`](PLAYBOOK_CLI.md) | [beautifulcli](https://github.com/Facta-Dev/beautifulcli) | TypeScript CLI/TUI |
 | [`PLAYBOOK_MCP_CODE_MODE_RUST.md`](PLAYBOOK_MCP_CODE_MODE_RUST.md) | [beautifulmcp](https://github.com/Facta-Dev/beautifulmcp) | Rust MCP + Code Mode (implementation; no kit) |
+| [`PLAYBOOK_DEVOPS_INFRA.md`](PLAYBOOK_DEVOPS_INFRA.md) | [beautifuldevops](https://github.com/Facta-Dev/beautifuldevops) | Platform and infrastructure (implementation; no kit) |
 
 The shared contracts — [`PLAYBOOK_URLS.md`](PLAYBOOK_URLS.md), [`PLAYBOOK_TESTS.md`](PLAYBOOK_TESTS.md),
 [`PLAYBOOK_SECURITY.md`](PLAYBOOK_SECURITY.md), [`PLAYBOOK_AUDIT.md`](PLAYBOOK_AUDIT.md) and [`PLAYBOOK_CLAUDE_CODE.md`](PLAYBOOK_CLAUDE_CODE.md) —
@@ -309,7 +310,7 @@ shape, the same "unbreakable contract" wording, and a CI workflow, and every
 rule it enforces cites the playbook it comes from. All repositories are public
 under <https://github.com/Facta-Dev> and link to each other as the 1:n series
 described in [`PLAYBOOK_MASTER_PART3.md` §12](PLAYBOOK_MASTER_PART3.md). The
-fourteen companion repositories are also listed under skills in [§4.1](#41-skills-and-factory-packs).
+fifteen companion repositories are also listed under skills in [§4.1](#41-skills-and-factory-packs).
 
 
 ## 4. Skills, tooling and references
@@ -327,7 +328,7 @@ use, not authored here.
 | [Facta-Dev/skills](https://github.com/Facta-Dev/skills) | Engineering skill pack ("skills for real engineers") |
 | [Facta-Dev/skills-images-video-audio-3d](https://github.com/Facta-Dev/skills-images-video-audio-3d) | Image, video, audio and 3D generation skills (84 skills) |
 | [Facta-Dev/garden-skills](https://github.com/Facta-Dev/garden-skills) | Web design, knowledge retrieval, video presentation skill pack |
-| [beautifulgo](https://github.com/Facta-Dev/beautifulgo), [beautifulnodejs](https://github.com/Facta-Dev/beautifulnodejs), [beautifulpython](https://github.com/Facta-Dev/beautifulpython), [beautifulrust](https://github.com/Facta-Dev/beautifulrust), [beautiful-j2ee](https://github.com/Facta-Dev/beautiful-j2ee), [beautifulreact](https://github.com/Facta-Dev/beautifulreact), [beautifulextension](https://github.com/Facta-Dev/beautifulextension), [beautifulcli](https://github.com/Facta-Dev/beautifulcli), [beautifulreactnative](https://github.com/Facta-Dev/beautifulreactnative), [beautifulqt](https://github.com/Facta-Dev/beautifulqt), [beautifulelectron](https://github.com/Facta-Dev/beautifulelectron), [beautifulandroid](https://github.com/Facta-Dev/beautifulandroid), [beautifulios](https://github.com/Facta-Dev/beautifulios), [beautifulmcp](https://github.com/Facta-Dev/beautifulmcp) | The fourteen Beautiful-series skill packs (see [§3.4](#34-the-beautiful-series)) |
+| [beautifulgo](https://github.com/Facta-Dev/beautifulgo), [beautifulnodejs](https://github.com/Facta-Dev/beautifulnodejs), [beautifulpython](https://github.com/Facta-Dev/beautifulpython), [beautifulrust](https://github.com/Facta-Dev/beautifulrust), [beautiful-j2ee](https://github.com/Facta-Dev/beautiful-j2ee), [beautifulreact](https://github.com/Facta-Dev/beautifulreact), [beautifulextension](https://github.com/Facta-Dev/beautifulextension), [beautifulcli](https://github.com/Facta-Dev/beautifulcli), [beautifulreactnative](https://github.com/Facta-Dev/beautifulreactnative), [beautifulqt](https://github.com/Facta-Dev/beautifulqt), [beautifulelectron](https://github.com/Facta-Dev/beautifulelectron), [beautifulandroid](https://github.com/Facta-Dev/beautifulandroid), [beautifulios](https://github.com/Facta-Dev/beautifulios), [beautifulmcp](https://github.com/Facta-Dev/beautifulmcp), [beautifuldevops](https://github.com/Facta-Dev/beautifuldevops) | The fifteen Beautiful-series skill packs (see [§3.4](#34-the-beautiful-series)) |
 | [Facta-Dev/archify](https://github.com/Facta-Dev/archify) | Architecture / workflow / sequence diagram skill |
 | [Facta-Dev/ponytail](https://github.com/Facta-Dev/ponytail) | Fork of the lazy-senior-dev skill behind the `ponytail` plugin |
 | [Facta-Dev/superpowers](https://github.com/Facta-Dev/superpowers), [Facta-Dev/frontend-slides](https://github.com/Facta-Dev/frontend-slides), [Facta-Dev/marketingskills](https://github.com/Facta-Dev/marketingskills), [Facta-Dev/ui-ux-pro-max-skill](https://github.com/Facta-Dev/ui-ux-pro-max-skill), [Facta-Dev/awesome-claude-skills](https://github.com/Facta-Dev/awesome-claude-skills), [Facta-Dev/awesome-claude-*](https://github.com/orgs/Facta-Dev/repositories?q=awesome-claude) | Vendored skill/framework collections |

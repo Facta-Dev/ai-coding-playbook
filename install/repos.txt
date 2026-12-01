@@ -11,6 +11,7 @@
 selected|Facta-Dev/beautifulpython|Python backend skill pack
 selected|Facta-Dev/beautifulrust|Rust skill pack
 selected|Facta-Dev/beautifulmcp|MCP + Code Mode skill pack
+selected|Facta-Dev/beautifuldevops|Platform and infrastructure skill pack
 selected|Facta-Dev/beautifulgo|Go skill pack
 selected|Facta-Dev/beautifulnodejs|Node.js skill pack
 selected|Facta-Dev/beautiful-j2ee|Java/J2EE backend skill pack

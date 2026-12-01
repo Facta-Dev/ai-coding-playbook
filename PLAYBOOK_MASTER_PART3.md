@@ -267,7 +267,7 @@ The project is one set with two roles:
 - **1** — this repository, `ai-coding-playbook`. It owns the normative
   contract: the master, the platform playbooks, the shared contracts, the
   kits and the reference implementations.
-- **n** — the fourteen `Beautiful*` repositories. Each is one stack-specific
+- **n** — the fifteen `Beautiful*` repositories. Each is one stack-specific
   implementation: the skills, lints, tests and examples that make the
   contract executable.
 
@@ -318,6 +318,7 @@ courtesies.
 | [`beautifulandroid`](https://github.com/Facta-Dev/beautifulandroid) | Kotlin + Jetpack Compose | `PLAYBOOK_MOBILE_ANDROID_KOTLIN.md` |
 | [`beautifulios`](https://github.com/Facta-Dev/beautifulios) | Swift 6 + SwiftUI | `PLAYBOOK_MOBILE_IOS_SWIFT.md` |
 | [`beautifulmcp`](https://github.com/Facta-Dev/beautifulmcp) | Rust MCP + Code Mode (implementation; no kit) | `PLAYBOOK_MCP_CODE_MODE_RUST.md` |
+| [`beautifuldevops`](https://github.com/Facta-Dev/beautifuldevops) | Platform and infrastructure (implementation; no kit) | `PLAYBOOK_DEVOPS_INFRA.md` |
 
 A row without a live repository is a broken link and fails the master
 checklist. A repository that is not in the table is not an implementation.
