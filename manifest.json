@@ -374,6 +374,35 @@
       }
     },
     {
+      "id": "BLUEPRINT",
+      "file": "PLAYBOOK_BLUEPRINT.md",
+      "version": "0.1.0",
+      "layer": "process",
+      "volatility": "fast",
+      "owner": "architecture",
+      "depends_on": [
+        "MASTER",
+        "CLAUDE_CODE"
+      ],
+      "appliesTo": {
+        "paths": [
+          "blueprints/**",
+          "kit/skills/blueprint/**",
+          "kit/agents/blueprint-validator.md",
+          "kit/agents/stack-researcher.md",
+          "kit/templates/blueprint/**",
+          "scripts/claude-kit/blueprint-lint.py"
+        ],
+        "keywords": [
+          "blueprint",
+          "design",
+          "architecture",
+          "task dag",
+          "pin"
+        ]
+      }
+    },
+    {
       "id": "FRONTEND",
       "file": "PLAYBOOK_FRONTEND.md",
       "version": "1.0.0",
