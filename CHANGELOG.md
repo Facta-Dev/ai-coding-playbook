@@ -3,6 +3,18 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-01 — 1.7.0
+
+### Added
+- `PLAYBOOK_DEVOPS_INFRA.md` (DEVOPS_INFRA): the platform contract — landing
+  zone and identity, infrastructure as code, the Kubernetes baseline, data
+  services, networking and edge, observability, reliability and DR, isolated
+  pools for untrusted workloads, FinOps. Registered in the manifest, README
+  §3, MASTER §1.1 and the PART3 §7 routing matrix; front matter and internal
+  references repaired to existing playbooks.
+- `V-INFRA-1` in the verify register for the dated Kubernetes/Gateway API
+  claims.
+
 ## 2026-12-01 — 1.6.0
 
 ### Added

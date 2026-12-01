@@ -67,6 +67,8 @@ PACKS=(
   "beautifulcli|beautiful-cli|beautiful-cli"
   "beautifulmcp|beautiful-mcp|beautiful-mcp"
   "skills|mattpocock|mattpocock-skills"
+  "marketingskills|marketingskills|marketing-skills"
+  "frontend-slides|frontend-slides|frontend-slides"
   "claude-skill|motionsites|motionsites-web-builder"
   "garden-skills|garden-skills|presentation-skills,web-design-skills,knowledge-base-skills,image-generation-skills,motion-showreel-skills,beautiful-article-skills"
   "ui-ux-pro-max-skill|ui-ux-pro-max-skill|ui-ux-pro-max"
@@ -95,7 +97,11 @@ for row in rows:
             bad = 1
 
 # Reverse drift: a cloned inventory repo shipping a marketplace manifest must
-# have a row. `ponytail` is the documented exception (baseline enables it).
+# have a row. Documented exceptions: `ponytail` is enabled by the baseline;
+# `repomix` and `codebase-memory-mcp` are tool clones (MCP servers + commands),
+# not skills packs; the scenario media collection is installed on demand and
+# ships 23 plugins.
+UNPACKED = {"ponytail", "repomix", "codebase-memory-mcp", "skills-images-video-audio-3d"}
 listed = {row.split("|")[0] for row in rows}
 inventory_repos = set()
 try:
@@ -108,7 +114,7 @@ except OSError:
     pass
 for repo in sorted(inventory_repos):
     path = os.path.join(root, repo, ".claude-plugin", "marketplace.json")
-    if not os.path.isfile(path) or repo in listed or repo == "ponytail":
+    if not os.path.isfile(path) or repo in listed or repo in UNPACKED:
         continue
     print(f"FAIL {repo}: marketplace.json present but no PACKS row")
     bad = missing = 1

@@ -129,7 +129,7 @@ Run the five reviewers **in parallel with clean contexts**; vary model tier for 
 | **Payments/marketplace** | FRONTEND_MOBILE_PART2 §11 → SECURITY → AUDIT (vendors, PCI scope) | Server-authoritative pricing, idempotent checkout |
 | **Avatar/voice/3D** | FRONTEND_MOBILE_PART2 §12–§13 → AUDIT (Privacy) → SECURITY | Consent, retention, AI disclosure, asset budgets |
 | **Game/location** | FRONTEND_MOBILE_PART2 §10 → AUDIT (Privacy) → SECURITY | Server authority, anti-cheat signals, battery budgets |
-| **Infra/CI/CD change** | SECURITY (Infrastructure, Supply chain, Secrets) → AUDIT (Operational controls) → CLAUDE_CODE (control plane) | Human review; signing isolation |
+| **Infra/CI/CD change** | DEVOPS_INFRA → SECURITY (Infrastructure, Supply chain, Secrets) → AUDIT (Operational controls) → CLAUDE_CODE (control plane) | Plan review, human review, signing isolation, DR drill evidence |
 | **Audit/evidence/compliance** | AUDIT → TESTS §10 | Control mapping, evidence retention |
 | **Kit/agents/skills/hooks change** | CLAUDE_CODE → MASTER_PART2 §4–§5 | Registry validation, evals, CODEOWNERS |
 | **Blueprint design** | BLUEPRINT → CLAUDE_CODE (kit) → the stack playbooks and Beautiful repository the design cites | `blueprint-lint` on the bundle, validator PASS, live pin provenance |

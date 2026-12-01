@@ -1045,6 +1045,37 @@
       }
     },
     {
+      "id": "DEVOPS_INFRA",
+      "file": "PLAYBOOK_DEVOPS_INFRA.md",
+      "version": "1.0.0",
+      "layer": "platform",
+      "volatility": "medium",
+      "owner": "backend-platform",
+      "depends_on": [
+        "MASTER",
+        "BACKEND",
+        "SECURITY",
+        "TESTS",
+        "AUDIT",
+        "CLAUDE_CODE"
+      ],
+      "appliesTo": {
+        "paths": [
+          "infra/**",
+          "**/*.tf",
+          "**/Dockerfile*",
+          "docs/adr/**"
+        ],
+        "keywords": [
+          "infrastructure",
+          "kubernetes",
+          "terraform",
+          "opentofu",
+          "disaster recovery"
+        ]
+      }
+    },
+    {
       "id": "JAVA_J2EE",
       "file": "PLAYBOOK_JAVA_J2EE.md",
       "version": "1.0.0",

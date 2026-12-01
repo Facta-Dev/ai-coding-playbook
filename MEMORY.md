@@ -40,3 +40,7 @@ knowledge-sync hook keeps both fresh after edits.
   implements `PLAYBOOK_MCP_CODE_MODE_RUST.md` (split into `_PART2`) and has no
   kit; `KITS` and `SERIES_PAIRS` stay at thirteen, and the pack is registered
   in `install-skill-packs.sh` as `beautifulmcp|beautiful-mcp|beautiful-mcp`.
+- `DEVOPS_INFRA` is a root-only platform contract (no kit, no Beautiful repo);
+  the pack self-test's `UNPACKED` set lists tool clones that ship a marketplace
+  but are not skills packs (`repomix`, `codebase-memory-mcp`, the scenario
+  media collection, `ponytail`).

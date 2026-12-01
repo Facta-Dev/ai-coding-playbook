@@ -135,6 +135,7 @@ never duplicate a baseline plugin in a project file.
 | [`PLAYBOOK_PYTHON.md`](PLAYBOOK_PYTHON.md) | Python backend architecture: FastAPI + pydantic v2, SQLAlchemy 2 async, Alembic, outbox, import-linter boundaries. | Any Python backend |
 | [`PLAYBOOK_RUST.md`](PLAYBOOK_RUST.md) | Rust backend architecture: crate-per-capability, dependencies point inward, axum + sqlx, outbox worker, clippy pedantic. | Any Rust backend |
 | [`PLAYBOOK_MCP_CODE_MODE_RUST.md`](PLAYBOOK_MCP_CODE_MODE_RUST.md) | MCP servers and Code Mode tool surfaces in Rust: tools as inbound adapters, meta-tools, sandboxed scripts, plan-bound approvals, journaled calls | Agent-facing tool surfaces, MCP servers |
+| [`PLAYBOOK_DEVOPS_INFRA.md`](PLAYBOOK_DEVOPS_INFRA.md) | Platform and infrastructure: landing zone, IaC, Kubernetes baseline, data services, observability, DR, isolated pools | Any deployed service; infra/CI/CD changes |
 | [`PLAYBOOK_JAVA_J2EE.md`](PLAYBOOK_JAVA_J2EE.md) | Java enterprise (J2EE / Jakarta EE 11): Maven modules, CDI, JPA/JTA, JMS/outbox, JAX-RS, app-server deployment | Any Java enterprise backend |
 | [`PLAYBOOK_FRONTEND.md`](PLAYBOOK_FRONTEND.md) | Frontend on React: SPA, MVVM + shared SDK (the client playbooks specialize it) | Any web client |
 | [`PLAYBOOK_CHROME_EXTENSION.md`](PLAYBOOK_CHROME_EXTENSION.md) | Chrome MV3 extension: service worker, messaging, permissions, store review | Any extension |
