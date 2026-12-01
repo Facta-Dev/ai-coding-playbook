@@ -187,6 +187,10 @@ def is_placeholder(content: str) -> bool:
         return False
     if text.startswith(("'", '"', "$")):
         return False  # JSON bodies and shell expansions are not placeholders
+    if "," in text and re.fullmatch(
+        r"[A-Za-z_?][\w?.]*(?:\s*,\s*[A-Za-z_?][\w?.]*)+", text
+    ):
+        return False  # an inline object shape, e.g. { code, message } or {tenantId, roles}
     if " " in text:
         return True  # natural-language instruction, e.g. {literal command}
     if re.fullmatch(r"[A-Z][A-Z0-9_]*", text):
@@ -628,6 +632,16 @@ def self_test() -> int:
         tasks[0]["acceptance"] = ["The install works."]
         (non_ears / "tasks.json").write_text(json.dumps(tasks))
         cases.append(("tasks acceptance not EARS", non_ears, 2))
+
+        object_shapes = root / "object-shapes.md"
+        object_shapes.write_text(make_blueprint(
+            extra="Errors use { code, message } and context { tenantId, roles }.\n"))
+        cases.append(("inline object shapes are not placeholders", object_shapes, 0))
+
+        real_placeholder = root / "real-placeholder.md"
+        real_placeholder.write_text(make_blueprint(
+            extra="Fill {Short imperative title} before emitting.\n"))
+        cases.append(("real instruction placeholder", real_placeholder, 2))
 
         no_series = root / "no-series.md"
         no_series.write_text(make_blueprint(series_fit=None))

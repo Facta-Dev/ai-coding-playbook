@@ -3,6 +3,13 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-01 — 1.8.1
+
+### Fixed
+- `blueprint-lint.py` M5 no longer flags inline object shapes written in prose (an error
+  envelope listing its fields) as template placeholders; the self-test gains the
+  object-shape and real-placeholder cases (27 cases).
+
 ## 2026-12-01 — 1.8.0
 
 ### Added
