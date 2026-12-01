@@ -123,6 +123,7 @@ Run the five reviewers **in parallel with clean contexts**; vary model tier for 
 | **Chrome extension** | CHROME_EXTENSION → FRONTEND | Permission diff, SW lifecycle tests |
 | **CLI/TUI** | CLI | stdout/stderr + exit-code contract, PTY e2e, 3-OS matrix |
 | **Java backend** | JAVA_J2EE → BACKEND → SECURITY | ArchUnit/Enforcer, Testcontainers, JFR |
+| **MCP server / Code Mode tool surface** | MCP_CODE_MODE_RUST → BACKEND → SECURITY → TESTS | Tool catalog + authz matrix, sandbox limits, plan-hash approvals, token/accuracy benchmark |
 | **Auth/onboarding/forgot password** | FRONTEND_MOBILE §7 (+ platform §7) → SECURITY (Authentication) → URLS | Uniform responses, single-use tokens, MFA/step-up, deletion |
 | **Push notifications** | FRONTEND_MOBILE_PART2 §8 (+ platform §8) → SECURITY | Payload schema, channels, token lifecycle, deep-link allowlist |
 | **Payments/marketplace** | FRONTEND_MOBILE_PART2 §11 → SECURITY → AUDIT (vendors, PCI scope) | Server-authoritative pricing, idempotent checkout |
@@ -266,7 +267,7 @@ The project is one set with two roles:
 - **1** — this repository, `ai-coding-playbook`. It owns the normative
   contract: the master, the platform playbooks, the shared contracts, the
   kits and the reference implementations.
-- **n** — the thirteen `Beautiful*` repositories. Each is one stack-specific
+- **n** — the fourteen `Beautiful*` repositories. Each is one stack-specific
   implementation: the skills, lints, tests and examples that make the
   contract executable.
 
@@ -316,6 +317,7 @@ courtesies.
 | [`beautifulelectron`](https://github.com/Facta-Dev/beautifulelectron) | Electron 45 + TypeScript | `PLAYBOOK_DESKTOP_ELECTRON.md` |
 | [`beautifulandroid`](https://github.com/Facta-Dev/beautifulandroid) | Kotlin + Jetpack Compose | `PLAYBOOK_MOBILE_ANDROID_KOTLIN.md` |
 | [`beautifulios`](https://github.com/Facta-Dev/beautifulios) | Swift 6 + SwiftUI | `PLAYBOOK_MOBILE_IOS_SWIFT.md` |
+| [`beautifulmcp`](https://github.com/Facta-Dev/beautifulmcp) | Rust MCP + Code Mode (implementation; no kit) | `PLAYBOOK_MCP_CODE_MODE_RUST.md` |
 
 A row without a live repository is a broken link and fails the master
 checklist. A repository that is not in the table is not an implementation.

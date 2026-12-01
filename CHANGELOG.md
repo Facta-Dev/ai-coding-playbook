@@ -3,6 +3,26 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-01 — 1.6.0
+
+### Added
+- `PLAYBOOK_MCP_CODE_MODE_RUST.md` (MCP_CODE_MODE_RUST), split into a
+  `_PART2` companion: the Rust MCP + Code Mode contract — tools as inbound
+  adapters, meta-tools for progressive discovery, sandboxed script execution
+  with no ambient authority, plan-bound approvals, journaled/idempotent calls,
+  layered authorization and the release gates. Front matter repaired
+  (`CLAUDE` → `CLAUDE_CODE`), internal name contradictions unified
+  (`mcp-contracts`, `effect_class`) and part-crossing refs rewritten.
+- `beautifulmcp`: the fourteenth Beautiful implementation — a three-skill pack
+  (`mcp-best-practices`, `mcp-review`, `mcp-port`) that teaches and enforces
+  the MCP contract, plus a drop-in clippy config.
+- `V-MCP-1` and `V-MCP-2` in the verify register for the dated protocol claims.
+
+### Changed
+- The series is fourteen implementations; the kit count stays thirteen —
+  `beautifulmcp` implements the MCP platform contract and has no kit of its
+  own.
+
 ## 2026-12-01 — 1.5.0
 
 ### Added

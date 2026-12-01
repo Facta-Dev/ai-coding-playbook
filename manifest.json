@@ -987,6 +987,64 @@
       }
     },
     {
+      "id": "MCP_CODE_MODE_RUST",
+      "file": "PLAYBOOK_MCP_CODE_MODE_RUST.md",
+      "version": "1.0.0",
+      "layer": "backend stack",
+      "volatility": "fast",
+      "owner": "backend-platform",
+      "depends_on": [
+        "MASTER",
+        "BACKEND",
+        "URLS",
+        "SECURITY",
+        "TESTS",
+        "AUDIT",
+        "CLAUDE_CODE"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "apps/**",
+          "migrations/**",
+          "specs/**"
+        ],
+        "keywords": [
+          "mcp",
+          "code mode",
+          "tool catalog",
+          "sandbox",
+          "rmcp"
+        ]
+      }
+    },
+    {
+      "id": "MCP_CODE_MODE_RUST_PART2",
+      "file": "PLAYBOOK_MCP_CODE_MODE_RUST_PART2.md",
+      "version": "1.0.0",
+      "layer": "backend stack",
+      "volatility": "fast",
+      "owner": "backend-platform",
+      "depends_on": [
+        "MCP_CODE_MODE_RUST"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "apps/**",
+          "migrations/**",
+          "specs/**"
+        ],
+        "keywords": [
+          "mcp",
+          "code mode",
+          "tool catalog",
+          "sandbox",
+          "rmcp"
+        ]
+      }
+    },
+    {
       "id": "JAVA_J2EE",
       "file": "PLAYBOOK_JAVA_J2EE.md",
       "version": "1.0.0",

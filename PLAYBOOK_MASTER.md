@@ -102,6 +102,7 @@ entry per part.
 | **NODEJS** | `PLAYBOOK_NODEJS.md` | Node.js backend: Fastify 5, Kysely, migrations, outbox, realtime | backend stack | medium | Node.js backends |
 | **PYTHON** | `PLAYBOOK_PYTHON.md` | Python backend: FastAPI, pydantic v2, SQLAlchemy 2 async, Alembic | backend stack | medium | Python backends |
 | **RUST** | `PLAYBOOK_RUST.md` | Rust backend: crate graph, axum, sqlx, outbox worker, clippy | backend stack | medium | Rust backends |
+| **MCP_CODE_MODE_RUST** | `PLAYBOOK_MCP_CODE_MODE_RUST.md` | MCP servers + Code Mode: tools as inbound adapters, meta-tools, sandbox, approvals, journal, Rust gateway | backend stack | fast | Agent-facing tool surfaces, MCP servers, Code Mode |
 | **INSTALL** | `PLAYBOOK_INSTALL.md` | Machine bootstrap, kit install, working-set clone, verification | governance | fast | New machine, re-provisioning |
 | **REA** | `PLAYBOOK_REA.md` | Reverse-engineering MCP + skills for binaries, bundles and traffic | tooling | fast | Binary/bundle analysis |
 

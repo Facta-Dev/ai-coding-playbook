@@ -140,9 +140,12 @@ redesign. The gate is mandatory; the tooling is not.
 
 The design phase has more than this playbook. These are the Facta repositories
 that serve it, by phase. The map is a pointer table, not a second registry: the
-working-set inventory is `install/repos.txt`, and the thirteen kit→Beautiful
-pairs are the `KITS` map in `scripts/claude-kit/generate-playbook-rules.py` and
-[`PLAYBOOK_MASTER_PART3.md`](PLAYBOOK_MASTER_PART3.md) §12.3.
+working-set inventory is `install/repos.txt`; the thirteen kits and their
+Beautiful implementations are the `KITS` map in
+`scripts/claude-kit/generate-playbook-rules.py`, and
+[`PLAYBOOK_MASTER_PART3.md`](PLAYBOOK_MASTER_PART3.md) §12.3 is the full
+registry of fourteen implementations (it also lists `beautifulmcp`, the MCP +
+Code Mode implementation, which has no kit).
 
 | Phase | Repository | What it contributes |
 |---|---|---|

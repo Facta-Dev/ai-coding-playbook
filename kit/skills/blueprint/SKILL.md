@@ -92,7 +92,7 @@ stack playbook and Beautiful repository:
 | Agent app | LLM loop is the product | `golang` reference + AI contract | BACKEND, SECURITY · beautifulgo (AI features playbook is a known gap) |
 | Generative media | credits, async renders | `golang` reference + worker | BACKEND, SECURITY · beautifulgo |
 | E-commerce | cart, checkout, shipping | `frontend` + `nodejs` | FRONTEND, NODEJS, SECURITY · beautifulreact, beautifulnodejs |
-| CLI / library / MCP | developers consume it | `cli` | CLI · beautifulcli |
+| CLI / library / MCP | developers consume it | `cli` | CLI · beautifulcli; an MCP server in Rust adds PLAYBOOK_MCP_CODE_MODE_RUST.md and beautifulmcp |
 | Browser extension | lives in someone's page | `extension` | CHROME_EXTENSION · beautifulextension |
 | Desktop app | installed binary, filesystem | `desktop` or `desktop-electron` | DESKTOP_QT, DESKTOP_ELECTRON · beautifulqt, beautifulelectron |
 | Automation / bot | trigger, work, result | `nodejs` | NODEJS · beautifulnodejs |

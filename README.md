@@ -134,6 +134,7 @@ never duplicate a baseline plugin in a project file.
 | [`PLAYBOOK_NODEJS.md`](PLAYBOOK_NODEJS.md) | Node.js backend architecture: Fastify 5, pg + Kysely, migrations, email outbox, realtime hub, ESLint layer walls. | Any Node.js/TypeScript backend |
 | [`PLAYBOOK_PYTHON.md`](PLAYBOOK_PYTHON.md) | Python backend architecture: FastAPI + pydantic v2, SQLAlchemy 2 async, Alembic, outbox, import-linter boundaries. | Any Python backend |
 | [`PLAYBOOK_RUST.md`](PLAYBOOK_RUST.md) | Rust backend architecture: crate-per-capability, dependencies point inward, axum + sqlx, outbox worker, clippy pedantic. | Any Rust backend |
+| [`PLAYBOOK_MCP_CODE_MODE_RUST.md`](PLAYBOOK_MCP_CODE_MODE_RUST.md) | MCP servers and Code Mode tool surfaces in Rust: tools as inbound adapters, meta-tools, sandboxed scripts, plan-bound approvals, journaled calls | Agent-facing tool surfaces, MCP servers |
 | [`PLAYBOOK_JAVA_J2EE.md`](PLAYBOOK_JAVA_J2EE.md) | Java enterprise (J2EE / Jakarta EE 11): Maven modules, CDI, JPA/JTA, JMS/outbox, JAX-RS, app-server deployment | Any Java enterprise backend |
 | [`PLAYBOOK_FRONTEND.md`](PLAYBOOK_FRONTEND.md) | Frontend on React: SPA, MVVM + shared SDK (the client playbooks specialize it) | Any web client |
 | [`PLAYBOOK_CHROME_EXTENSION.md`](PLAYBOOK_CHROME_EXTENSION.md) | Chrome MV3 extension: service worker, messaging, permissions, store review | Any extension |
@@ -280,7 +281,7 @@ equivalent). The playbooks are the contract; these repositories are the
 enforcement and the worked examples for frontier models.
 
 The relationship is **1:n and bidirectional**: this repository is the single
-normative source (the 1), and these thirteen repositories are the implementations
+normative source (the 1), and these fourteen repositories are the implementations
 (the n). The playbook governs each implementation; a gap found in an
 implementation is reported back into the playbook. The normative rule, the two
 directions and the registry are in
@@ -298,6 +299,7 @@ directions and the registry are in
 | [`PLAYBOOK_MOBILE_ANDROID_KOTLIN.md`](PLAYBOOK_MOBILE_ANDROID_KOTLIN.md) | [beautifulandroid](https://github.com/Facta-Dev/beautifulandroid) | Kotlin + Compose |
 | [`PLAYBOOK_MOBILE_IOS_SWIFT.md`](PLAYBOOK_MOBILE_IOS_SWIFT.md) | [beautifulios](https://github.com/Facta-Dev/beautifulios) | Swift 6 + SwiftUI |
 | [`PLAYBOOK_CLI.md`](PLAYBOOK_CLI.md) | [beautifulcli](https://github.com/Facta-Dev/beautifulcli) | TypeScript CLI/TUI |
+| [`PLAYBOOK_MCP_CODE_MODE_RUST.md`](PLAYBOOK_MCP_CODE_MODE_RUST.md) | [beautifulmcp](https://github.com/Facta-Dev/beautifulmcp) | Rust MCP + Code Mode (implementation; no kit) |
 
 The shared contracts — [`PLAYBOOK_URLS.md`](PLAYBOOK_URLS.md), [`PLAYBOOK_TESTS.md`](PLAYBOOK_TESTS.md),
 [`PLAYBOOK_SECURITY.md`](PLAYBOOK_SECURITY.md), [`PLAYBOOK_AUDIT.md`](PLAYBOOK_AUDIT.md) and [`PLAYBOOK_CLAUDE_CODE.md`](PLAYBOOK_CLAUDE_CODE.md) —
@@ -306,7 +308,7 @@ shape, the same "unbreakable contract" wording, and a CI workflow, and every
 rule it enforces cites the playbook it comes from. All repositories are public
 under <https://github.com/Facta-Dev> and link to each other as the 1:n series
 described in [`PLAYBOOK_MASTER_PART3.md` §12](PLAYBOOK_MASTER_PART3.md). The
-thirteen companion repositories are also listed under skills in [§4.1](#41-skills-and-factory-packs).
+fourteen companion repositories are also listed under skills in [§4.1](#41-skills-and-factory-packs).
 
 
 ## 4. Skills, tooling and references
@@ -324,7 +326,7 @@ use, not authored here.
 | [Facta-Dev/skills](https://github.com/Facta-Dev/skills) | Engineering skill pack ("skills for real engineers") |
 | [Facta-Dev/skills-images-video-audio-3d](https://github.com/Facta-Dev/skills-images-video-audio-3d) | Image, video, audio and 3D generation skills (84 skills) |
 | [Facta-Dev/garden-skills](https://github.com/Facta-Dev/garden-skills) | Web design, knowledge retrieval, video presentation skill pack |
-| [beautifulgo](https://github.com/Facta-Dev/beautifulgo), [beautifulnodejs](https://github.com/Facta-Dev/beautifulnodejs), [beautifulpython](https://github.com/Facta-Dev/beautifulpython), [beautifulrust](https://github.com/Facta-Dev/beautifulrust), [beautiful-j2ee](https://github.com/Facta-Dev/beautiful-j2ee), [beautifulreact](https://github.com/Facta-Dev/beautifulreact), [beautifulextension](https://github.com/Facta-Dev/beautifulextension), [beautifulcli](https://github.com/Facta-Dev/beautifulcli), [beautifulreactnative](https://github.com/Facta-Dev/beautifulreactnative), [beautifulqt](https://github.com/Facta-Dev/beautifulqt), [beautifulelectron](https://github.com/Facta-Dev/beautifulelectron), [beautifulandroid](https://github.com/Facta-Dev/beautifulandroid), [beautifulios](https://github.com/Facta-Dev/beautifulios) | The thirteen Beautiful-series skill packs (see [§3.4](#34-the-beautiful-series)) |
+| [beautifulgo](https://github.com/Facta-Dev/beautifulgo), [beautifulnodejs](https://github.com/Facta-Dev/beautifulnodejs), [beautifulpython](https://github.com/Facta-Dev/beautifulpython), [beautifulrust](https://github.com/Facta-Dev/beautifulrust), [beautiful-j2ee](https://github.com/Facta-Dev/beautiful-j2ee), [beautifulreact](https://github.com/Facta-Dev/beautifulreact), [beautifulextension](https://github.com/Facta-Dev/beautifulextension), [beautifulcli](https://github.com/Facta-Dev/beautifulcli), [beautifulreactnative](https://github.com/Facta-Dev/beautifulreactnative), [beautifulqt](https://github.com/Facta-Dev/beautifulqt), [beautifulelectron](https://github.com/Facta-Dev/beautifulelectron), [beautifulandroid](https://github.com/Facta-Dev/beautifulandroid), [beautifulios](https://github.com/Facta-Dev/beautifulios), [beautifulmcp](https://github.com/Facta-Dev/beautifulmcp) | The fourteen Beautiful-series skill packs (see [§3.4](#34-the-beautiful-series)) |
 | [Facta-Dev/archify](https://github.com/Facta-Dev/archify) | Architecture / workflow / sequence diagram skill |
 | [Facta-Dev/ponytail](https://github.com/Facta-Dev/ponytail) | Fork of the lazy-senior-dev skill behind the `ponytail` plugin |
 | [Facta-Dev/superpowers](https://github.com/Facta-Dev/superpowers), [Facta-Dev/frontend-slides](https://github.com/Facta-Dev/frontend-slides), [Facta-Dev/marketingskills](https://github.com/Facta-Dev/marketingskills), [Facta-Dev/ui-ux-pro-max-skill](https://github.com/Facta-Dev/ui-ux-pro-max-skill), [Facta-Dev/awesome-claude-skills](https://github.com/Facta-Dev/awesome-claude-skills), [Facta-Dev/awesome-claude-*](https://github.com/orgs/Facta-Dev/repositories?q=awesome-claude) | Vendored skill/framework collections |
