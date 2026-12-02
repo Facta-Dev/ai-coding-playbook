@@ -184,7 +184,7 @@ validate the tree against `.claude/schemas/`.
 
 Skills: **`/add-slice`** (scaffold a slice), **`/add-port`** (declare a port
 and its adapter), **`/add-route`** (a row of the route table plus its test),
-**`/review`**, **`/spec`**, **`/plan`**, **`/learn`**, **`/ship`** (release;
+**`/review`**, **`/spec`**, **`/plan`**, **`/learn`**, **`/release-prep`** (release;
 user-invoked only).
 
 ## Playbooks

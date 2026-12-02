@@ -186,7 +186,7 @@ Skills: **`/add-slice`** (scaffold a slice across four packages),
 **`/add-package`** (a new Swift package with its layer rules),
 **`/add-route`** (typed case + destination + deep link),
 **`/add-port`** (domain port + adapter + stub + test), **`/review`**,
-**`/spec`**, **`/plan`**, **`/learn`**, **`/ship`** (release; user-invoked
+**`/spec`**, **`/plan`**, **`/learn`**, **`/release-prep`** (release; user-invoked
 only).
 
 ## Playbooks

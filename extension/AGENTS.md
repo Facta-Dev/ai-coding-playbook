@@ -171,7 +171,7 @@ Skills: **`/add-slice`** (scaffold a slice), **`/add-message`** (schema +
 sender class + handler + contract test), **`/permission-change`** (register
 entry + justification + test), **`/storage-migration`** (version bump +
 migration + fixture), **`/review`**, **`/spec`**, **`/plan`**, **`/learn`**,
-**`/ship`** (release PR; user-invoked only).
+**`/release-prep`** (release PR; user-invoked only).
 
 ## Playbooks
 

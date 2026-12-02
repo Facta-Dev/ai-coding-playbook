@@ -128,7 +128,7 @@ The `.claude/` layer ships **11 agents** across four divisions (`core`,
 `client`, `security`, `testing`), **21 skills** with 1:1 slash commands
 (`/add-slice`, `/new-ipc-channel`, `/new-policy-key`,
 `/electron-security-check`, `/electron-upgrade`, `/perf-regression`, plus the
-adopted generic set `/plan`, `/spec`, `/review`, `/ship`, `/tdd`, `/learn`),
+adopted generic set `/plan`, `/spec`, `/review`, `/release-prep`, `/tdd`, `/learn`),
 schema-driven linters in `scripts/`, a `PreToolUse` Bash guard and a
 `manifest.json` target matrix for other runtimes.
 

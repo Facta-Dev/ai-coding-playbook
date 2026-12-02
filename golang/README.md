@@ -138,7 +138,7 @@ Six backend contracts ship next to this file:
 The `.claude/` layer ships 11 agents across four divisions (`core`, `backend`,
 `security`, `testing`), 18 skills with 1:1 slash commands (`/add-handler`,
 `/add-module`, `/ownership-author`, `/depguard-guard`, `/review`, `/spec`,
-`/plan`, `/learn`, `/ship`), schema-driven linters in `scripts/`, a
+`/plan`, `/learn`, `/release-prep`), schema-driven linters in `scripts/`, a
 `PreToolUse` Bash guard, and a `manifest.json` target matrix for installing the
 kit into other agent runtimes (`scripts/install-claude-runtime.sh`).
 

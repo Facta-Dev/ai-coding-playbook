@@ -181,7 +181,7 @@ zero-dependency contract suite.
 
 Skills: **`/add-handler`**, **`/add-module`** (scaffolding), **`/ownership-author`**
 (ports, adapters, async interleaving), **`/depguard-guard`** (import law and
-INV-T7), **`/review`**, **`/spec`**, **`/plan`**, **`/learn`**, **`/ship`**
+INV-T7), **`/review`**, **`/spec`**, **`/plan`**, **`/learn`**, **`/release-prep`**
 (release PR; user-invoked only).
 
 ## Playbooks

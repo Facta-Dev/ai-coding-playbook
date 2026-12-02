@@ -151,7 +151,7 @@ edit. `scripts/lint-agents.sh`, `lint-skills.sh` and `lint-commands.sh`
 validate the tree against `.claude/schemas/`.
 
 Skills: **`/spec`** (behaviour before plan), **`/plan`** (ordered steps ending
-at `make ci`), **`/review`** (the pre-landing checklist), **`/ship`** (release
+at `make ci`), **`/review`** (the pre-landing checklist), **`/release-prep`** (release
 preparation; user-invoked only), **`/learn`** (append one lesson),
 **`/add-command`** (scaffold a command), **`/exit-code-contract`** (change a
 stable contract with the version bump and fixtures), **`/tdd`** (the red-green

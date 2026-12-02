@@ -67,6 +67,6 @@ docs/                     the numbered guide set
 
 ## Workflow
 
-Spec → test → code. Use `/spec`, `/plan`, `/review` and `/ship` (or the matching
+Spec → test → code. Use `/spec`, `/plan`, `/review` and `/release-prep` (or the matching
 skills). Never code before a red test. Run `make ci` before declaring done; run
 `make verify` before a release.

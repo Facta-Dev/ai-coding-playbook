@@ -91,7 +91,7 @@ SDD + TDD loop, governance).
 The `.claude/` layer ships 11 agents across four divisions (`core`, `client`,
 `security`, `testing`), 19 skills with 1:1 slash commands (`/add-slice`,
 `/add-package`, `/add-route`, `/add-port`, `/review`, `/spec`, `/plan`,
-`/learn`, `/ship`), schema-driven linters in `scripts/`, a `PreToolUse` Bash
+`/learn`, `/release-prep`), schema-driven linters in `scripts/`, a `PreToolUse` Bash
 guard, and a `manifest.json` target matrix for installing the kit into other
 agent runtimes.
 

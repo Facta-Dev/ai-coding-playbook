@@ -182,7 +182,7 @@ Skills: **`/add-slice`** (scaffold a slice across four modules),
 **`/add-module`** (a new Gradle module with its layer rules),
 **`/add-route`** (typed `NavKey` + serializer registration + screen entry),
 **`/add-port`** (domain port + adapter + fake + test), **`/review`**,
-**`/spec`**, **`/plan`**, **`/learn`**, **`/ship`** (release PR; user-invoked
+**`/spec`**, **`/plan`**, **`/learn`**, **`/release-prep`** (release PR; user-invoked
 only).
 
 ## Playbooks

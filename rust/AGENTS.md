@@ -140,7 +140,7 @@ tree against `.claude/schemas/`.
 Skills: **`/add-handler`**, **`/add-module`** (scaffolding), **`/ownership-author`**
 (borrow/lifetime + `Arc<dyn Trait>` wiring), **`/unsafe-guard`** (soundness and
 the no-unsafe invariant), **`/review`**, **`/spec`**, **`/plan`**, **`/learn`**,
-**`/ship`** (release PR; user-invoked only).
+**`/release-prep`** (release PR; user-invoked only).
 
 ## Playbooks
 
