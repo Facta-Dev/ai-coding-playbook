@@ -43,7 +43,7 @@ One table: layer, choice, one-line rationale. Then the compatibility check:
 the rows apply`, or the conflict and its resolution. No version numbers here;
 they live only in §11.
 
-**Series fit:** kit `nodejs` · beautiful `beautifulnodejs` — one kit and its
+**Series fit:** kit `nodejs` · beautiful `beautiful-nodejs` — one kit and its
 Beautiful repository per stack used. A stack outside the thirteen kits writes
 `EXCEPTION: <reason>` instead of inventing a pair.
 

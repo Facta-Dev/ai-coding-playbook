@@ -119,7 +119,7 @@ The `PreToolUse` guard hook (`.claude/settings.json` +
 `scripts/hooks/guard-bash.sh`) intercepts every `Bash` tool call and flags
 high-risk shell patterns; it is not something you invoke.
 
-## Language rules (beautifulnodejs)
+## Language rules (beautiful-nodejs)
 
 The deep contract is `PLAYBOOK_BACKEND.md`; these are the non-negotiables:
 
@@ -223,7 +223,7 @@ logged pitfall.
   documented in `scripts/rename.sh` were replaced at instantiation time. If
   one survives verbatim outside `evals/fixtures/` or the linter/leak-guard
   scripts, it is a bug, not a template artifact.
-- Stack delta from beautifulnodejs's published digest: this skeleton uses
+- Stack delta from beautiful-nodejs's published digest: this skeleton uses
   Kysely (not Drizzle), a DB outbox (not BullMQ/Redis), constructor injection
   (not tsyringe), and Fastify's Pino logger. The dependency law, zero-I/O
   domain, error envelope and outbox contract are the same. Swap an adapter,

@@ -121,7 +121,7 @@ The `PreToolUse` guard hook (`.claude/settings.json` +
 `scripts/hooks/guard-bash.sh`) intercepts every `Bash` tool call and flags
 high-risk shell patterns; it is not something you invoke.
 
-## Language rules (beautifulpython)
+## Language rules (beautiful-python)
 
 The deep contract is `PLAYBOOK_BACKEND.md`; these are the non-negotiables:
 
@@ -231,7 +231,7 @@ logged pitfall.
   documented in `scripts/rename.sh` were replaced at instantiation time. If
   one survives verbatim outside `evals/fixtures/` or the linter/leak-guard
   scripts, it is a bug, not a template artifact.
-- Stack delta from beautifulpython's published digest: this skeleton uses
+- Stack delta from beautiful-python's published digest: this skeleton uses
   SQLAlchemy Core `text()` in `queries.py` (no ORM entities), a DB outbox
   (not Celery/Redis), constructor injection, stdlib `logging`, and
   argon2id. The dependency law, zero-I/O domain, error envelope and outbox

@@ -36,12 +36,12 @@ knowledge-sync hook keeps both fresh after edits.
   cases; a broken bundle exits 2).
 - Attribution: `kit/skills/blueprint/CREDITS.md`; provenance row
   `V-BLUEPRINT-1`.
-- Series registry: **fifteen implementations, thirteen kits**. `beautifulmcp`
+- Series registry: **fifteen implementations, thirteen kits**. `beautiful-mcp`
   implements `PLAYBOOK_MCP_CODE_MODE_RUST.md` (split into `_PART2`) and
-  `beautifuldevops` implements `PLAYBOOK_DEVOPS_INFRA.md`; neither has a kit,
+  `beautiful-devops` implements `PLAYBOOK_DEVOPS_INFRA.md`; neither has a kit,
   so `KITS` and `SERIES_PAIRS` stay at thirteen. Both packs are registered in
-  `install-skill-packs.sh` (`beautifulmcp|beautiful-mcp|beautiful-mcp`,
-  `beautifuldevops|beautiful-devops|beautiful-devops`).
+  `install-skill-packs.sh` (`beautiful-mcp|beautiful-mcp|beautiful-mcp`,
+  `beautiful-devops|beautiful-devops|beautiful-devops`).
 - `DEVOPS_INFRA` is a root-only platform contract (no kit, no Beautiful repo);
   the pack self-test's `UNPACKED` set lists tool clones that ship a marketplace
   but are not skills packs (`repomix`, `codebase-memory-mcp`, the scenario

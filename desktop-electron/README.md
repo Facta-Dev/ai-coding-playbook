@@ -1,6 +1,6 @@
 # `<app>` — Electron desktop client template
 
-> Companion repo: [beautifulelectron](https://github.com/Facta-Dev/beautifulelectron) — the
+> Companion repo: [beautiful-electron](https://github.com/Facta-Dev/beautiful-electron) — the
 > Agent Skills and linter config for this stack.
 
 A hexagonal, vertically-sliced **Electron 45 / TypeScript** desktop template:

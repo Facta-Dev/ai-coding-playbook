@@ -1,7 +1,7 @@
 # `<app>` — Chrome extension skeleton
 
 > Companion repo:
-> [beautifulextension](https://github.com/Facta-Dev/beautifulextension) — the
+> [beautiful-extension](https://github.com/Facta-Dev/beautiful-extension) — the
 > Agent Skills and linter config for this stack.
 
 A Manifest V3 Chrome extension template: TypeScript + React 19 side panel, a

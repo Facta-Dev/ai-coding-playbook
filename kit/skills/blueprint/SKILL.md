@@ -83,20 +83,20 @@ stack playbook and Beautiful repository:
 
 | Shape | Signals | Default stack (kit) | Playbooks · Beautiful |
 |---|---|---|---|
-| SaaS web app | sign up, subscriptions, teams | `frontend` + `nodejs` | FRONTEND, NODEJS · beautifulreact, beautifulnodejs |
-| Marketing site | landing, waitlist, content | `frontend` | FRONTEND · beautifulreact |
-| Mobile app | iOS/Android store, push | `mobile-ios` / `mobile-android` / `frontend-mobile` | MOBILE_IOS_SWIFT, MOBILE_ANDROID_KOTLIN, FRONTEND_MOBILE · beautifulios, beautifulandroid, beautifulreactnative |
-| API / backend | endpoints, no UI | `golang` (reference) or `nodejs`/`python`/`rust`/`java` | BACKEND + stack playbook · beautifulgo, beautifulnodejs, beautifulpython, beautifulrust, beautiful-j2ee |
-| Internal tool | admin panel, ops team | `frontend` + `nodejs` | FRONTEND, NODEJS · beautifulreact, beautifulnodejs |
-| Content / community | posts, members, feed | `frontend` + `nodejs` | FRONTEND, NODEJS · beautifulreact, beautifulnodejs |
-| Agent app | LLM loop is the product | `golang` reference + AI contract | BACKEND, SECURITY · beautifulgo (AI features playbook is a known gap) |
-| Generative media | credits, async renders | `golang` reference + worker | BACKEND, SECURITY · beautifulgo |
-| E-commerce | cart, checkout, shipping | `frontend` + `nodejs` | FRONTEND, NODEJS, SECURITY · beautifulreact, beautifulnodejs |
-| CLI / library / MCP | developers consume it | `cli` | CLI · beautifulcli; an MCP server in Rust adds PLAYBOOK_MCP_CODE_MODE_RUST.md and beautifulmcp |
-| Browser extension | lives in someone's page | `extension` | CHROME_EXTENSION · beautifulextension |
-| Desktop app | installed binary, filesystem | `desktop` or `desktop-electron` | DESKTOP_QT, DESKTOP_ELECTRON · beautifulqt, beautifulelectron |
-| Automation / bot | trigger, work, result | `nodejs` | NODEJS · beautifulnodejs |
-| Data pipeline | ETL, warehouse, reporting | `python` | PYTHON · beautifulpython |
+| SaaS web app | sign up, subscriptions, teams | `frontend` + `nodejs` | FRONTEND, NODEJS · beautiful-react, beautiful-nodejs |
+| Marketing site | landing, waitlist, content | `frontend` | FRONTEND · beautiful-react |
+| Mobile app | iOS/Android store, push | `mobile-ios` / `mobile-android` / `frontend-mobile` | MOBILE_IOS_SWIFT, MOBILE_ANDROID_KOTLIN, FRONTEND_MOBILE · beautiful-ios, beautiful-android, beautiful-react-native |
+| API / backend | endpoints, no UI | `golang` (reference) or `nodejs`/`python`/`rust`/`java` | BACKEND + stack playbook · beautiful-go, beautiful-nodejs, beautiful-python, beautiful-rust, beautiful-j2ee |
+| Internal tool | admin panel, ops team | `frontend` + `nodejs` | FRONTEND, NODEJS · beautiful-react, beautiful-nodejs |
+| Content / community | posts, members, feed | `frontend` + `nodejs` | FRONTEND, NODEJS · beautiful-react, beautiful-nodejs |
+| Agent app | LLM loop is the product | `golang` reference + AI contract | BACKEND, SECURITY · beautiful-go (AI features playbook is a known gap) |
+| Generative media | credits, async renders | `golang` reference + worker | BACKEND, SECURITY · beautiful-go |
+| E-commerce | cart, checkout, shipping | `frontend` + `nodejs` | FRONTEND, NODEJS, SECURITY · beautiful-react, beautiful-nodejs |
+| CLI / library / MCP | developers consume it | `cli` | CLI · beautiful-cli; an MCP server in Rust adds PLAYBOOK_MCP_CODE_MODE_RUST.md and beautiful-mcp |
+| Browser extension | lives in someone's page | `extension` | CHROME_EXTENSION · beautiful-extension |
+| Desktop app | installed binary, filesystem | `desktop` or `desktop-electron` | DESKTOP_QT, DESKTOP_ELECTRON · beautiful-qt, beautiful-electron |
+| Automation / bot | trigger, work, result | `nodejs` | NODEJS · beautiful-nodejs |
+| Data pipeline | ETL, warehouse, reporting | `python` | PYTHON · beautiful-python |
 
 Ambiguous? Name the two candidates, say which you would pick and why, and ask
 the one question that decides it. A payment feature is a capability, not an

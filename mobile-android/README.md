@@ -1,7 +1,7 @@
 # `<app>` — native Android skeleton
 
 > Companion repo:
-> [beautifulandroid](https://github.com/Facta-Dev/beautifulandroid) — the Agent
+> [beautiful-android](https://github.com/Facta-Dev/beautiful-android) — the Agent
 > Skills and linter config for this stack.
 
 A native Android template: Kotlin 2.4 + Jetpack Compose, Gradle 9.6 with AGP

@@ -52,19 +52,19 @@ TASK_FIELDS = {
 }
 STATUSES = {"pending", "in_progress", "done"}
 SERIES_PAIRS = {
-    "golang": "beautifulgo",
-    "rust": "beautifulrust",
-    "nodejs": "beautifulnodejs",
-    "python": "beautifulpython",
+    "golang": "beautiful-go",
+    "rust": "beautiful-rust",
+    "nodejs": "beautiful-nodejs",
+    "python": "beautiful-python",
     "java": "beautiful-j2ee",
-    "extension": "beautifulextension",
-    "desktop": "beautifulqt",
-    "desktop-electron": "beautifulelectron",
-    "frontend-mobile": "beautifulreactnative",
-    "mobile-android": "beautifulandroid",
-    "mobile-ios": "beautifulios",
-    "frontend": "beautifulreact",
-    "cli": "beautifulcli",
+    "extension": "beautiful-extension",
+    "desktop": "beautiful-qt",
+    "desktop-electron": "beautiful-electron",
+    "frontend-mobile": "beautiful-react-native",
+    "mobile-android": "beautiful-android",
+    "mobile-ios": "beautiful-ios",
+    "frontend": "beautiful-react",
+    "cli": "beautiful-cli",
 }
 SERIES_BY_BEAUTIFUL = {value: key for key, value in SERIES_PAIRS.items()}
 SERIES_LINE = re.compile(r"\*\*Series fit:\*\*\s*(.+)")
@@ -472,7 +472,7 @@ def make_blueprint(
     migration_text: str = "This is a database migration.",
     parity: bool = False,
     non_goals_style: str = "table",
-    series_fit: str | None = "kit `nodejs` · beautiful `beautifulnodejs`",
+    series_fit: str | None = "kit `nodejs` · beautiful `beautiful-nodejs`",
 ) -> str:
     parts = ["# Demo — Blueprint\n"]
     parts.append("## 1. Project Overview & Non-Goals\n")
@@ -657,7 +657,7 @@ def self_test() -> int:
 
         mismatched = root / "mismatched-series.md"
         mismatched.write_text(make_blueprint(
-            series_fit="kit `nodejs` · beautiful `beautifulreact`"))
+            series_fit="kit `nodejs` · beautiful `beautiful-react`"))
         cases.append(("mismatched series pair", mismatched, 2))
 
         excepted = root / "series-exception.md"

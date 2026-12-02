@@ -178,12 +178,12 @@ run "$SCRIPT_DIR/configure-repo.sh" "$PLAYBOOK_ROOT" --provider="$PROVIDER_FINAL
 # same wiring (memory-ops rule + knowledge-sync/rtk hooks + kit files). Product
 # repos resolve their language kit; skill packs get the generic wiring.
 declare -A KIT_MAP=(
-  [beautifulpython]=python [beautifulrust]=rust [beautifulgo]=golang
-  [beautifulnodejs]=nodejs [beautiful-j2ee]=java
-  [beautifulelectron]=desktop-electron [beautifulextension]=extension
-  [beautifulqt]=desktop [beautifulreactnative]=frontend-mobile
-  [beautifulandroid]=mobile-android [beautifulios]=mobile-ios
-  [beautifulreact]=frontend [beautifulcli]=cli
+  [beautiful-python]=python [beautiful-rust]=rust [beautiful-go]=golang
+  [beautiful-nodejs]=nodejs [beautiful-j2ee]=java
+  [beautiful-electron]=desktop-electron [beautiful-extension]=extension
+  [beautiful-qt]=desktop [beautiful-react-native]=frontend-mobile
+  [beautiful-android]=mobile-android [beautiful-ios]=mobile-ios
+  [beautiful-react]=frontend [beautiful-cli]=cli
 )
 for repopath in "$DIR"/*/; do
   repo="${repopath%/}"

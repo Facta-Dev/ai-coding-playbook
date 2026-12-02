@@ -304,21 +304,21 @@ courtesies.
 
 | Implementation | Stack | Stack playbook |
 |---|---|---|
-| [`beautifulgo`](https://github.com/Facta-Dev/beautifulgo) | Go | `PLAYBOOK_GOLANG.md` |
-| [`beautifulnodejs`](https://github.com/Facta-Dev/beautifulnodejs) | Node.js + TypeScript | `PLAYBOOK_NODEJS.md` |
-| [`beautifulpython`](https://github.com/Facta-Dev/beautifulpython) | Python | `PLAYBOOK_PYTHON.md` |
-| [`beautifulrust`](https://github.com/Facta-Dev/beautifulrust) | Rust | `PLAYBOOK_RUST.md` |
+| [`beautiful-go`](https://github.com/Facta-Dev/beautiful-go) | Go | `PLAYBOOK_GOLANG.md` |
+| [`beautiful-nodejs`](https://github.com/Facta-Dev/beautiful-nodejs) | Node.js + TypeScript | `PLAYBOOK_NODEJS.md` |
+| [`beautiful-python`](https://github.com/Facta-Dev/beautiful-python) | Python | `PLAYBOOK_PYTHON.md` |
+| [`beautiful-rust`](https://github.com/Facta-Dev/beautiful-rust) | Rust | `PLAYBOOK_RUST.md` |
 | [`beautiful-j2ee`](https://github.com/Facta-Dev/beautiful-j2ee) | Java / Jakarta EE 11 | `PLAYBOOK_JAVA_J2EE.md` |
-| [`beautifulreact`](https://github.com/Facta-Dev/beautifulreact) | React 19 + TypeScript | `PLAYBOOK_FRONTEND.md` |
-| [`beautifulextension`](https://github.com/Facta-Dev/beautifulextension) | Chrome MV3 + TypeScript | `PLAYBOOK_CHROME_EXTENSION.md` |
-| [`beautifulcli`](https://github.com/Facta-Dev/beautifulcli) | TypeScript CLI/TUI | `PLAYBOOK_CLI.md` |
-| [`beautifulreactnative`](https://github.com/Facta-Dev/beautifulreactnative) | React Native + Expo | `PLAYBOOK_FRONTEND_MOBILE.md` |
-| [`beautifulqt`](https://github.com/Facta-Dev/beautifulqt) | Qt 6 + C++20 | `PLAYBOOK_DESKTOP_QT.md` |
-| [`beautifulelectron`](https://github.com/Facta-Dev/beautifulelectron) | Electron 45 + TypeScript | `PLAYBOOK_DESKTOP_ELECTRON.md` |
-| [`beautifulandroid`](https://github.com/Facta-Dev/beautifulandroid) | Kotlin + Jetpack Compose | `PLAYBOOK_MOBILE_ANDROID_KOTLIN.md` |
-| [`beautifulios`](https://github.com/Facta-Dev/beautifulios) | Swift 6 + SwiftUI | `PLAYBOOK_MOBILE_IOS_SWIFT.md` |
-| [`beautifulmcp`](https://github.com/Facta-Dev/beautifulmcp) | Rust MCP + Code Mode (implementation; no kit) | `PLAYBOOK_MCP_CODE_MODE_RUST.md` |
-| [`beautifuldevops`](https://github.com/Facta-Dev/beautifuldevops) | Platform and infrastructure (implementation; no kit) | `PLAYBOOK_DEVOPS_INFRA.md` |
+| [`beautiful-react`](https://github.com/Facta-Dev/beautiful-react) | React 19 + TypeScript | `PLAYBOOK_FRONTEND.md` |
+| [`beautiful-extension`](https://github.com/Facta-Dev/beautiful-extension) | Chrome MV3 + TypeScript | `PLAYBOOK_CHROME_EXTENSION.md` |
+| [`beautiful-cli`](https://github.com/Facta-Dev/beautiful-cli) | TypeScript CLI/TUI | `PLAYBOOK_CLI.md` |
+| [`beautiful-react-native`](https://github.com/Facta-Dev/beautiful-react-native) | React Native + Expo | `PLAYBOOK_FRONTEND_MOBILE.md` |
+| [`beautiful-qt`](https://github.com/Facta-Dev/beautiful-qt) | Qt 6 + C++20 | `PLAYBOOK_DESKTOP_QT.md` |
+| [`beautiful-electron`](https://github.com/Facta-Dev/beautiful-electron) | Electron 45 + TypeScript | `PLAYBOOK_DESKTOP_ELECTRON.md` |
+| [`beautiful-android`](https://github.com/Facta-Dev/beautiful-android) | Kotlin + Jetpack Compose | `PLAYBOOK_MOBILE_ANDROID_KOTLIN.md` |
+| [`beautiful-ios`](https://github.com/Facta-Dev/beautiful-ios) | Swift 6 + SwiftUI | `PLAYBOOK_MOBILE_IOS_SWIFT.md` |
+| [`beautiful-mcp`](https://github.com/Facta-Dev/beautiful-mcp) | Rust MCP + Code Mode (implementation; no kit) | `PLAYBOOK_MCP_CODE_MODE_RUST.md` |
+| [`beautiful-devops`](https://github.com/Facta-Dev/beautiful-devops) | Platform and infrastructure (implementation; no kit) | `PLAYBOOK_DEVOPS_INFRA.md` |
 
 A row without a live repository is a broken link and fails the master
 checklist. A repository that is not in the table is not an implementation.

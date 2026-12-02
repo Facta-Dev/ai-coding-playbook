@@ -8,21 +8,21 @@
 # reference  §4.1 skill/factory packs + §4.3 read-only upstream clones
 
 # --- selected (the set a new machine installs) ----------------------------
-selected|Facta-Dev/beautifulpython|Python backend skill pack
-selected|Facta-Dev/beautifulrust|Rust skill pack
-selected|Facta-Dev/beautifulmcp|MCP + Code Mode skill pack
-selected|Facta-Dev/beautifuldevops|Platform and infrastructure skill pack
-selected|Facta-Dev/beautifulgo|Go skill pack
-selected|Facta-Dev/beautifulnodejs|Node.js skill pack
+selected|Facta-Dev/beautiful-python|Python backend skill pack
+selected|Facta-Dev/beautiful-rust|Rust skill pack
+selected|Facta-Dev/beautiful-mcp|MCP + Code Mode skill pack
+selected|Facta-Dev/beautiful-devops|Platform and infrastructure skill pack
+selected|Facta-Dev/beautiful-go|Go skill pack
+selected|Facta-Dev/beautiful-nodejs|Node.js skill pack
 selected|Facta-Dev/beautiful-j2ee|Java/J2EE backend skill pack
-selected|Facta-Dev/beautifulextension|Chrome extension skill pack
-selected|Facta-Dev/beautifulqt|Qt desktop skill pack
-selected|Facta-Dev/beautifulelectron|Electron desktop skill pack
-selected|Facta-Dev/beautifulreactnative|React Native skill pack
-selected|Facta-Dev/beautifulandroid|Android skill pack
-selected|Facta-Dev/beautifulios|iOS skill pack
-selected|Facta-Dev/beautifulreact|React skill pack
-selected|Facta-Dev/beautifulcli|CLI skill pack
+selected|Facta-Dev/beautiful-extension|Chrome extension skill pack
+selected|Facta-Dev/beautiful-qt|Qt desktop skill pack
+selected|Facta-Dev/beautiful-electron|Electron desktop skill pack
+selected|Facta-Dev/beautiful-react-native|React Native skill pack
+selected|Facta-Dev/beautiful-android|Android skill pack
+selected|Facta-Dev/beautiful-ios|iOS skill pack
+selected|Facta-Dev/beautiful-react|React skill pack
+selected|Facta-Dev/beautiful-cli|CLI skill pack
 selected|Facta-Dev/claude-code-cli-cost-tracker|Cost tracking for the claude CLI
 selected|Facta-Dev/skills|Engineering skill pack
 selected|Facta-Dev/claude-skill|Cinematic landing-page skill
@@ -51,10 +51,10 @@ tools|contextzero/repomix|Private working copy of yamadashy/repomix
 reference|Facta-Dev/skills|Engineering skill pack
 reference|Facta-Dev/skills-images-video-audio-3d|Image, video, audio and 3D generation skills
 reference|Facta-Dev/garden-skills|Web design, knowledge retrieval and video presentation skills
-reference|Facta-Dev/beautifulgo|Idiomatic Go skill pack
-reference|Facta-Dev/beautifulnodejs|Idiomatic Node.js skill pack
-reference|Facta-Dev/beautifulpython|Idiomatic Python skill pack
-reference|Facta-Dev/beautifulrust|Idiomatic Rust skill pack
+reference|Facta-Dev/beautiful-go|Idiomatic Go skill pack
+reference|Facta-Dev/beautiful-nodejs|Idiomatic Node.js skill pack
+reference|Facta-Dev/beautiful-python|Idiomatic Python skill pack
+reference|Facta-Dev/beautiful-rust|Idiomatic Rust skill pack
 reference|Facta-Dev/archify|Architecture, workflow and sequence diagram skill
 reference|Facta-Dev/ponytail|Lazy-senior-dev skill behind the ponytail plugin
 reference|Facta-Dev/superpowers|Vendored skill collection

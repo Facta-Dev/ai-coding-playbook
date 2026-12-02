@@ -24,8 +24,8 @@ After instantiation, every `<app>` / `<APP>` / `<scope>` token is replaced by
 `bash scripts/rename.sh <app-slug> <scope>`. The template ships them literally
 because the package name `<app>` is not installable.
 
-The language rules come from the **beautifulnodejs** skill pack
-(`Facta-Dev/beautifulnodejs`): strict TS, invalid states unrepresentable,
+The language rules come from the **beautiful-nodejs** skill pack
+(`Facta-Dev/beautiful-nodejs`): strict TS, invalid states unrepresentable,
 zero-I/O domain, one error envelope, durable side effects via an outbox,
 Pino-structured logging, table-driven tests. Its published stack digest names
 Drizzle + BullMQ + tsyringe; this runnable skeleton predates that digest and
@@ -181,7 +181,7 @@ CI (`.github/workflows/ci.yml`) runs `make ci`, then unit + acceptance,
   be removed after bootstrap.
 - The worker entrypoint uses `console.*` for its own loops (allowed: bounded
   entrypoint output); the request path must use the Fastify/Pino logger.
-- The stack differs from beautifulnodejs's published digest: Kysely instead
+- The stack differs from beautiful-nodejs's published digest: Kysely instead
   of Drizzle, a DB outbox instead of BullMQ/Redis, plain constructor
   injection instead of tsyringe. Swapping any of them is an adapter change;
   do not change the contract.

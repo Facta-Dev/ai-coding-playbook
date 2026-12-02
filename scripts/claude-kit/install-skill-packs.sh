@@ -52,21 +52,21 @@ done
 
 # repo|marketplace|comma-separated plugins (verified against marketplace.json)
 PACKS=(
-  "beautifulpython|beautiful-python|beautiful-python"
-  "beautifulrust|beautiful-rust|beautiful-rust"
-  "beautifulgo|beautiful-go|beautiful-go"
-  "beautifulnodejs|beautiful-nodejs|beautiful-nodejs"
+  "beautiful-python|beautiful-python|beautiful-python"
+  "beautiful-rust|beautiful-rust|beautiful-rust"
+  "beautiful-go|beautiful-go|beautiful-go"
+  "beautiful-nodejs|beautiful-nodejs|beautiful-nodejs"
   "beautiful-j2ee|beautiful-j2ee|beautiful-j2ee"
-  "beautifulextension|beautiful-extension|beautiful-extension"
-  "beautifulqt|beautiful-qt|beautiful-qt"
-  "beautifulelectron|beautiful-electron|beautiful-electron"
-  "beautifulreactnative|beautiful-reactnative|beautiful-reactnative"
-  "beautifulandroid|beautiful-android|beautiful-android"
-  "beautifulios|beautiful-ios|beautiful-ios"
-  "beautifulreact|beautiful-react|beautiful-react"
-  "beautifulcli|beautiful-cli|beautiful-cli"
-  "beautifulmcp|beautiful-mcp|beautiful-mcp"
-  "beautifuldevops|beautiful-devops|beautiful-devops"
+  "beautiful-extension|beautiful-extension|beautiful-extension"
+  "beautiful-qt|beautiful-qt|beautiful-qt"
+  "beautiful-electron|beautiful-electron|beautiful-electron"
+  "beautiful-react-native|beautiful-reactnative|beautiful-reactnative"
+  "beautiful-android|beautiful-android|beautiful-android"
+  "beautiful-ios|beautiful-ios|beautiful-ios"
+  "beautiful-react|beautiful-react|beautiful-react"
+  "beautiful-cli|beautiful-cli|beautiful-cli"
+  "beautiful-mcp|beautiful-mcp|beautiful-mcp"
+  "beautiful-devops|beautiful-devops|beautiful-devops"
   "skills|mattpocock|mattpocock-skills"
   "marketingskills|marketingskills|marketing-skills"
   "frontend-slides|frontend-slides|frontend-slides"
@@ -145,7 +145,7 @@ for row in "${PACKS[@]}"; do
   if [[ "$REMOTE" -eq 1 ]]; then src="$ORG/$repo"; fi
   if [[ "$REMOTE" -eq 0 && -d "$DIR/$repo/.claude-plugin" ]]; then src="$DIR/$repo"; fi
   # The marketplace name comes from the repo's marketplace.json, not the repo
-  # name (skills -> mattpocock, beautifulgo -> beautiful-go). Add the source
+  # name (skills -> mattpocock, beautiful-go -> beautiful-go). Add the source
   # once per row; the registration, not the install call, owns the source.
   if ! grep -qxE "$market" <<<"$MARKETS"; then
     add=(claude plugin marketplace add "$src")

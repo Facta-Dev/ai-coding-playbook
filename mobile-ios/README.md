@@ -1,6 +1,6 @@
 # `<app>` — native iOS skeleton
 
-> Companion repo: [beautifulios](https://github.com/Facta-Dev/beautifulios) —
+> Companion repo: [beautiful-ios](https://github.com/Facta-Dev/beautiful-ios) —
 > the Agent Skills and linter config for this stack.
 
 A native iOS template: Swift 6 with strict concurrency, SwiftUI, iOS 18, an

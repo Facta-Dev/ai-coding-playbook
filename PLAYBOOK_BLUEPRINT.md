@@ -144,8 +144,8 @@ working-set inventory is `install/repos.txt`; the thirteen kits and their
 Beautiful implementations are the `KITS` map in
 `scripts/claude-kit/generate-playbook-rules.py`, and
 [`PLAYBOOK_MASTER_PART3.md`](PLAYBOOK_MASTER_PART3.md) §12.3 is the full
-registry of fifteen implementations (it also lists `beautifulmcp` and
-`beautifuldevops`, the MCP + Code Mode and platform implementations, which have
+registry of fifteen implementations (it also lists `beautiful-mcp` and
+`beautiful-devops`, the MCP + Code Mode and platform implementations, which have
 no kit).
 
 | Phase | Repository | What it contributes |

@@ -31,7 +31,7 @@ change it in the same PR, then re-copy it into the kit.
 ## Cross-repo relationship (1:n)
 
 This kit is part of the **1** (`ai-coding-playbook`); its Beautiful
-counterpart is [`beautifulandroid`](https://github.com/Facta-Dev/beautifulandroid),
+counterpart is [`beautiful-android`](https://github.com/Facta-Dev/beautiful-android),
 one of the **n** implementations of the same contract.
 
 - **1 → n**: a contract change in this kit's playbooks requires an impact

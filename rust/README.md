@@ -1,6 +1,6 @@
 # `<app>` — Rust backend skeleton
 
-> Companion repo: [beautifulrust](https://github.com/Facta-Dev/beautifulrust) —
+> Companion repo: [beautiful-rust](https://github.com/Facta-Dev/beautiful-rust) —
 > the Agent Skills and linter config for this stack.
 
 An enterprise-grade axum 0.8 + sqlx 0.8 workspace template. Every `<app>` and

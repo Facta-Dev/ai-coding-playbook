@@ -1,7 +1,7 @@
 # `<app>` — Python backend skeleton
 
 > Companion repo:
-> [beautifulpython](https://github.com/Facta-Dev/beautifulpython) — the Agent
+> [beautiful-python](https://github.com/Facta-Dev/beautiful-python) — the Agent
 > Skills and linter config for this stack.
 
 A hexagonal, vertically-sliced Python 3.12 backend template: FastAPI,
@@ -215,13 +215,13 @@ fresh `.env` copy with dummy values plus `OFFLINE=true` boots a fully working
 stack. To exercise the SMTP path locally, point `<APP>_SMTP_HOST`/`_PORT` at a
 local sink with `<APP>_OFFLINE=false`.
 
-## Stack delta from beautifulpython
+## Stack delta from beautiful-python
 
-The published beautifulpython digest (FastAPI, TaskIQ + Dragonfly, SQLAlchemy
+The published beautiful-python digest (FastAPI, TaskIQ + Dragonfly, SQLAlchemy
 2.0 async) is the language guidance; this runnable skeleton makes four
 substitution decisions:
 
-| Concern              | beautifulpython digest        | This skeleton                                                     | Why                                                        |
+| Concern              | beautiful-python digest        | This skeleton                                                     | Why                                                        |
 | -------------------- | ----------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------- |
 | Query layer          | SQLAlchemy ORM entities       | SQLAlchemy Core `text()` in each `queries.py`                     | SQL stays in the slice's query file, no entity graph       |
 | Durable side effects | TaskIQ + Dragonfly (Redis)    | Postgres outbox (`email_jobs`)                                    | one datastore, no Redis dependency for the shipped stack   |

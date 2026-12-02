@@ -1,6 +1,6 @@
 # `<app>` — Qt 6 desktop client template
 
-> Companion repo: [beautifulqt](https://github.com/Facta-Dev/beautifulqt) — the
+> Companion repo: [beautiful-qt](https://github.com/Facta-Dev/beautiful-qt) — the
 > Agent Skills and linter config for this stack.
 
 A hexagonal, vertically-sliced **Qt 6 / C++20** desktop template: Qt Widgets

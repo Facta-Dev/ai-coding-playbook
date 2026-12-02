@@ -1,7 +1,7 @@
 # `<app>` — Node/TypeScript backend skeleton
 
 > Companion repo:
-> [beautifulnodejs](https://github.com/Facta-Dev/beautifulnodejs) — the Agent
+> [beautiful-nodejs](https://github.com/Facta-Dev/beautiful-nodejs) — the Agent
 > Skills and linter config for this stack.
 
 A hexagonal, vertically-sliced Node 24 + TypeScript 5.9 backend template:
@@ -211,12 +211,12 @@ realtime hub stays in-process. A fresh `.env` copy with dummy values plus
 `OFFLINE=true` boots a fully working stack. To exercise the SMTP path locally,
 point `<APP>_SMTP_HOST`/`_PORT` at a local sink with `<APP>_OFFLINE=false`.
 
-## Stack delta from beautifulnodejs
+## Stack delta from beautiful-nodejs
 
-The published beautifulnodejs digest (Drizzle, BullMQ/Redis, tsyringe) is the
+The published beautiful-nodejs digest (Drizzle, BullMQ/Redis, tsyringe) is the
 language guidance; this runnable skeleton makes three substitution decisions:
 
-| Concern              | beautifulnodejs digest | This skeleton                                 | Why                                                           |
+| Concern              | beautiful-nodejs digest | This skeleton                                 | Why                                                           |
 | -------------------- | ---------------------- | --------------------------------------------- | ------------------------------------------------------------- |
 | Query layer          | Drizzle ORM            | Kysely 0.29                                   | typed query builder, no schema DSL, SQL stays in `queries.ts` |
 | Durable side effects | BullMQ + Redis         | Postgres outbox (`email_jobs`)                | one datastore, no Redis dependency for the shipped stack      |

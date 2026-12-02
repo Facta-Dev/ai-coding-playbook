@@ -25,8 +25,8 @@ After instantiation, every `<app>` / `<APP>` / `<scope>` token is replaced by
 `bash scripts/rename.sh <app-slug> <scope>`. The template ships them literally
 because the env prefix and the distribution name are not usable as-is.
 
-The language rules come from the **beautifulpython** skill pack
-(`Facta-Dev/beautifulpython`): mypy strict, invalid states unrepresentable,
+The language rules come from the **beautiful-python** skill pack
+(`Facta-Dev/beautiful-python`): mypy strict, invalid states unrepresentable,
 zero-I/O domain, one error envelope, durable side effects via an outbox,
 structured logging, faked-port tests. Its published stack digest names
 TaskIQ + Dragonfly; this runnable skeleton uses a DB outbox and no Redis. The
@@ -183,7 +183,7 @@ actionlint.
   be removed after bootstrap.
 - The worker entrypoint owns its own loop output; the request path must log
   through `app/platform/logging.py`.
-- The stack differs from beautifulpython's published digest: SQLAlchemy Core
+- The stack differs from beautiful-python's published digest: SQLAlchemy Core
   `text()` instead of ORM entities, a DB outbox instead of TaskIQ/Dragonfly.
   Swapping either is an adapter change; do not change the contract.
 

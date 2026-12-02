@@ -290,18 +290,18 @@ directions and the registry are in
 
 | Playbook | Companion repo(s) | Stack |
 | --- | --- | --- |
-| [`PLAYBOOK_BACKEND.md`](PLAYBOOK_BACKEND.md) | [beautifulgo](https://github.com/Facta-Dev/beautifulgo), [beautifulnodejs](https://github.com/Facta-Dev/beautifulnodejs), [beautifulpython](https://github.com/Facta-Dev/beautifulpython), [beautifulrust](https://github.com/Facta-Dev/beautifulrust) | Go, Node.js/TypeScript, Python, Rust |
+| [`PLAYBOOK_BACKEND.md`](PLAYBOOK_BACKEND.md) | [beautiful-go](https://github.com/Facta-Dev/beautiful-go), [beautiful-nodejs](https://github.com/Facta-Dev/beautiful-nodejs), [beautiful-python](https://github.com/Facta-Dev/beautiful-python), [beautiful-rust](https://github.com/Facta-Dev/beautiful-rust) | Go, Node.js/TypeScript, Python, Rust |
 | [`PLAYBOOK_JAVA_J2EE.md`](PLAYBOOK_JAVA_J2EE.md) | [beautiful-j2ee](https://github.com/Facta-Dev/beautiful-j2ee) | Java enterprise (J2EE / Jakarta EE 11) |
-| [`PLAYBOOK_FRONTEND.md`](PLAYBOOK_FRONTEND.md) | [beautifulreact](https://github.com/Facta-Dev/beautifulreact) | React 19 + TypeScript |
-| [`PLAYBOOK_CHROME_EXTENSION.md`](PLAYBOOK_CHROME_EXTENSION.md) | [beautifulextension](https://github.com/Facta-Dev/beautifulextension) | Chrome MV3 + TypeScript |
-| [`PLAYBOOK_DESKTOP_QT.md`](PLAYBOOK_DESKTOP_QT.md) | [beautifulqt](https://github.com/Facta-Dev/beautifulqt) | Qt 6 + C++20 |
-| [`PLAYBOOK_DESKTOP_ELECTRON.md`](PLAYBOOK_DESKTOP_ELECTRON.md) | [beautifulelectron](https://github.com/Facta-Dev/beautifulelectron) | Electron 45 + TypeScript |
-| [`PLAYBOOK_FRONTEND_MOBILE.md`](PLAYBOOK_FRONTEND_MOBILE.md) | [beautifulreactnative](https://github.com/Facta-Dev/beautifulreactnative) | React Native + Expo |
-| [`PLAYBOOK_MOBILE_ANDROID_KOTLIN.md`](PLAYBOOK_MOBILE_ANDROID_KOTLIN.md) | [beautifulandroid](https://github.com/Facta-Dev/beautifulandroid) | Kotlin + Compose |
-| [`PLAYBOOK_MOBILE_IOS_SWIFT.md`](PLAYBOOK_MOBILE_IOS_SWIFT.md) | [beautifulios](https://github.com/Facta-Dev/beautifulios) | Swift 6 + SwiftUI |
-| [`PLAYBOOK_CLI.md`](PLAYBOOK_CLI.md) | [beautifulcli](https://github.com/Facta-Dev/beautifulcli) | TypeScript CLI/TUI |
-| [`PLAYBOOK_MCP_CODE_MODE_RUST.md`](PLAYBOOK_MCP_CODE_MODE_RUST.md) | [beautifulmcp](https://github.com/Facta-Dev/beautifulmcp) | Rust MCP + Code Mode (implementation; no kit) |
-| [`PLAYBOOK_DEVOPS_INFRA.md`](PLAYBOOK_DEVOPS_INFRA.md) | [beautifuldevops](https://github.com/Facta-Dev/beautifuldevops) | Platform and infrastructure (implementation; no kit) |
+| [`PLAYBOOK_FRONTEND.md`](PLAYBOOK_FRONTEND.md) | [beautiful-react](https://github.com/Facta-Dev/beautiful-react) | React 19 + TypeScript |
+| [`PLAYBOOK_CHROME_EXTENSION.md`](PLAYBOOK_CHROME_EXTENSION.md) | [beautiful-extension](https://github.com/Facta-Dev/beautiful-extension) | Chrome MV3 + TypeScript |
+| [`PLAYBOOK_DESKTOP_QT.md`](PLAYBOOK_DESKTOP_QT.md) | [beautiful-qt](https://github.com/Facta-Dev/beautiful-qt) | Qt 6 + C++20 |
+| [`PLAYBOOK_DESKTOP_ELECTRON.md`](PLAYBOOK_DESKTOP_ELECTRON.md) | [beautiful-electron](https://github.com/Facta-Dev/beautiful-electron) | Electron 45 + TypeScript |
+| [`PLAYBOOK_FRONTEND_MOBILE.md`](PLAYBOOK_FRONTEND_MOBILE.md) | [beautiful-react-native](https://github.com/Facta-Dev/beautiful-react-native) | React Native + Expo |
+| [`PLAYBOOK_MOBILE_ANDROID_KOTLIN.md`](PLAYBOOK_MOBILE_ANDROID_KOTLIN.md) | [beautiful-android](https://github.com/Facta-Dev/beautiful-android) | Kotlin + Compose |
+| [`PLAYBOOK_MOBILE_IOS_SWIFT.md`](PLAYBOOK_MOBILE_IOS_SWIFT.md) | [beautiful-ios](https://github.com/Facta-Dev/beautiful-ios) | Swift 6 + SwiftUI |
+| [`PLAYBOOK_CLI.md`](PLAYBOOK_CLI.md) | [beautiful-cli](https://github.com/Facta-Dev/beautiful-cli) | TypeScript CLI/TUI |
+| [`PLAYBOOK_MCP_CODE_MODE_RUST.md`](PLAYBOOK_MCP_CODE_MODE_RUST.md) | [beautiful-mcp](https://github.com/Facta-Dev/beautiful-mcp) | Rust MCP + Code Mode (implementation; no kit) |
+| [`PLAYBOOK_DEVOPS_INFRA.md`](PLAYBOOK_DEVOPS_INFRA.md) | [beautiful-devops](https://github.com/Facta-Dev/beautiful-devops) | Platform and infrastructure (implementation; no kit) |
 
 The shared contracts — [`PLAYBOOK_URLS.md`](PLAYBOOK_URLS.md), [`PLAYBOOK_TESTS.md`](PLAYBOOK_TESTS.md),
 [`PLAYBOOK_SECURITY.md`](PLAYBOOK_SECURITY.md), [`PLAYBOOK_AUDIT.md`](PLAYBOOK_AUDIT.md) and [`PLAYBOOK_CLAUDE_CODE.md`](PLAYBOOK_CLAUDE_CODE.md) —
@@ -328,7 +328,7 @@ use, not authored here.
 | [Facta-Dev/skills](https://github.com/Facta-Dev/skills) | Engineering skill pack ("skills for real engineers") |
 | [Facta-Dev/skills-images-video-audio-3d](https://github.com/Facta-Dev/skills-images-video-audio-3d) | Image, video, audio and 3D generation skills (84 skills) |
 | [Facta-Dev/garden-skills](https://github.com/Facta-Dev/garden-skills) | Web design, knowledge retrieval, video presentation skill pack |
-| [beautifulgo](https://github.com/Facta-Dev/beautifulgo), [beautifulnodejs](https://github.com/Facta-Dev/beautifulnodejs), [beautifulpython](https://github.com/Facta-Dev/beautifulpython), [beautifulrust](https://github.com/Facta-Dev/beautifulrust), [beautiful-j2ee](https://github.com/Facta-Dev/beautiful-j2ee), [beautifulreact](https://github.com/Facta-Dev/beautifulreact), [beautifulextension](https://github.com/Facta-Dev/beautifulextension), [beautifulcli](https://github.com/Facta-Dev/beautifulcli), [beautifulreactnative](https://github.com/Facta-Dev/beautifulreactnative), [beautifulqt](https://github.com/Facta-Dev/beautifulqt), [beautifulelectron](https://github.com/Facta-Dev/beautifulelectron), [beautifulandroid](https://github.com/Facta-Dev/beautifulandroid), [beautifulios](https://github.com/Facta-Dev/beautifulios), [beautifulmcp](https://github.com/Facta-Dev/beautifulmcp), [beautifuldevops](https://github.com/Facta-Dev/beautifuldevops) | The fifteen Beautiful-series skill packs (see [§3.4](#34-the-beautiful-series)) |
+| [beautiful-go](https://github.com/Facta-Dev/beautiful-go), [beautiful-nodejs](https://github.com/Facta-Dev/beautiful-nodejs), [beautiful-python](https://github.com/Facta-Dev/beautiful-python), [beautiful-rust](https://github.com/Facta-Dev/beautiful-rust), [beautiful-j2ee](https://github.com/Facta-Dev/beautiful-j2ee), [beautiful-react](https://github.com/Facta-Dev/beautiful-react), [beautiful-extension](https://github.com/Facta-Dev/beautiful-extension), [beautiful-cli](https://github.com/Facta-Dev/beautiful-cli), [beautiful-react-native](https://github.com/Facta-Dev/beautiful-react-native), [beautiful-qt](https://github.com/Facta-Dev/beautiful-qt), [beautiful-electron](https://github.com/Facta-Dev/beautiful-electron), [beautiful-android](https://github.com/Facta-Dev/beautiful-android), [beautiful-ios](https://github.com/Facta-Dev/beautiful-ios), [beautiful-mcp](https://github.com/Facta-Dev/beautiful-mcp), [beautiful-devops](https://github.com/Facta-Dev/beautiful-devops) | The fifteen Beautiful-series skill packs (see [§3.4](#34-the-beautiful-series)) |
 | [Facta-Dev/archify](https://github.com/Facta-Dev/archify) | Architecture / workflow / sequence diagram skill |
 | [Facta-Dev/ponytail](https://github.com/Facta-Dev/ponytail) | Fork of the lazy-senior-dev skill behind the `ponytail` plugin |
 | [Facta-Dev/superpowers](https://github.com/Facta-Dev/superpowers), [Facta-Dev/frontend-slides](https://github.com/Facta-Dev/frontend-slides), [Facta-Dev/marketingskills](https://github.com/Facta-Dev/marketingskills), [Facta-Dev/ui-ux-pro-max-skill](https://github.com/Facta-Dev/ui-ux-pro-max-skill), [Facta-Dev/awesome-claude-skills](https://github.com/Facta-Dev/awesome-claude-skills), [Facta-Dev/awesome-claude-*](https://github.com/orgs/Facta-Dev/repositories?q=awesome-claude) | Vendored skill/framework collections |

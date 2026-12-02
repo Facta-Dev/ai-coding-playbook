@@ -1,6 +1,6 @@
 # `<app>` — Go backend skeleton
 
-> Companion repo: [beautifulgo](https://github.com/Facta-Dev/beautifulgo) — the
+> Companion repo: [beautiful-go](https://github.com/Facta-Dev/beautiful-go) — the
 > Agent Skills and linter config for this stack.
 
 A hexagonal, vertically-sliced Go 1.27 backend template: stdlib `net/http`

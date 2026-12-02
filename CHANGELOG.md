@@ -13,7 +13,7 @@ the set uses semantic versioning per playbook and a dated entry per change.
 ## 2026-12-01 — 1.8.0
 
 ### Added
-- `beautifuldevops`: the fifteenth Beautiful implementation — a three-skill
+- `beautiful-devops`: the fifteenth Beautiful implementation — a three-skill
   pack (`devops-best-practices`, `devops-review`, `devops-port`) for
   `PLAYBOOK_DEVOPS_INFRA.md`, plus a stdlib policy pack of ten proven rules
   (mutable tags, registry allowlist, resources, pod security, host access,
@@ -45,14 +45,14 @@ the set uses semantic versioning per playbook and a dated entry per change.
   layered authorization and the release gates. Front matter repaired
   (`CLAUDE` → `CLAUDE_CODE`), internal name contradictions unified
   (`mcp-contracts`, `effect_class`) and part-crossing refs rewritten.
-- `beautifulmcp`: the fourteenth Beautiful implementation — a three-skill pack
+- `beautiful-mcp`: the fourteenth Beautiful implementation — a three-skill pack
   (`mcp-best-practices`, `mcp-review`, `mcp-port`) that teaches and enforces
   the MCP contract, plus a drop-in clippy config.
 - `V-MCP-1` and `V-MCP-2` in the verify register for the dated protocol claims.
 
 ### Changed
 - The series is fourteen implementations; the kit count stays thirteen —
-  `beautifulmcp` implements the MCP platform contract and has no kit of its
+  `beautiful-mcp` implements the MCP platform contract and has no kit of its
   own.
 
 ## 2026-12-01 — 1.5.0
@@ -243,7 +243,7 @@ the set uses semantic versioning per playbook and a dated entry per change.
 - The `desktop-electron` kit: a runnable Electron 45 + Vite + TypeScript
   template mirroring the `desktop` kit (main/core/preload/renderer, hexagonal
   slices, contracts, evals, `.claude` plane, verify pipeline).
-- The `beautifulelectron` Beautiful-series implementation: skills
+- The `beautiful-electron` Beautiful-series implementation: skills
   (`electron-best-practices`, `electron-review`, `electron-port`), the drop-in
   ESLint lint unit with the `lints/check/` violation harness, examples, tests
   and the five Beautiful gates.
