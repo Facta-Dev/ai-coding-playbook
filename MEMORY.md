@@ -18,6 +18,11 @@ knowledge-sync hook keeps both fresh after edits.
   (`spec-new` → `spec-verify`, `specs/<slug>/`) owns changes made inside an
   existing repo. Blueprint `tasks.json` and SDD `tasks.md` are different files
   and must never share a name or a directory.
+- Stack kits are **templates, not installers**: a new app is `cp -R <kit>/`
+  plus `scripts/rename.sh <slug> <scope>`; an existing repo gets
+  `configure-repo.sh` (generic wiring) plus its Beautiful skill pack.
+  `configure-repo.sh --kit` fails on purpose — never reintroduce kit installs
+  into existing repos (placeholders and duplicate agent names).
 
 ## Constraints
 

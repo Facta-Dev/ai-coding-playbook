@@ -42,7 +42,7 @@ bash ~/ai-coding-playbook/scripts/claude-kit/bootstrap.sh             # install
              ├─ working set   clone-repos.sh --group=selected --dir ~/work
              ├─ skill packs   install-skill-packs.sh --dir ~/work
              ├─ cost tracker  ~/work/claude-code-cli-cost-tracker/install.sh
-             └─ each repo     configure-repo.sh <repo> --kit=<golang|nodejs|python|rust|java|extension|desktop|desktop-electron|frontend-mobile|mobile-android|mobile-ios|frontend|cli>
+             └─ each repo     configure-repo.sh <repo> --provider=<ollama|anthropic>
 
 VERIFY: kit_check.py · deny probe (PLAYBOOK_INSTALL §5) · routing probes (§9)
         · /context · /doctor
@@ -56,6 +56,11 @@ The provider branch changes only which settings env lands in
 `~/.claude/settings.json`; everything downstream is identical shell work.
 [`bootstrap.sh`](scripts/claude-kit/bootstrap.sh) runs the four chain steps and prints the two judgment-call
 steps it does not automate (per-repo wiring and the tracker's own installer).
+
+Stack kits are **templates, not installs**: a new app is `cp -R <kit> <repo>`
+followed by the template's `scripts/rename.sh <slug> <scope>`; an existing
+repo gets the generic wiring plus its Beautiful skill pack, and
+`configure-repo.sh --kit` is rejected.
 
 Flags, groups, verification and rollback: [PLAYBOOK_INSTALL.md](PLAYBOOK_INSTALL.md).
 [`install-skill-packs.sh`](scripts/claude-kit/install-skill-packs.sh) registers the marketplaces from GitHub by default
@@ -366,9 +371,11 @@ A repo belongs here when it is actively worked on. To add one:
 3. Enable only the project-level plugins the baseline does not cover.
 4. Point the repo's [`CLAUDE.md`](CLAUDE.md) at the playbooks in [§3](#3-standard-playbooks) instead of restating
    them — through a path-scoped rule, never an `@`-import (§3.3).
-5. Configure it with [`scripts/claude-kit/configure-repo.sh`](scripts/claude-kit/configure-repo.sh) `<repo> --kit=<lang>`
+5. Configure it with [`scripts/claude-kit/configure-repo.sh`](scripts/claude-kit/configure-repo.sh) `<repo> --provider=ollama|anthropic`
    and confirm with `--check`; then run [`kit_check.py`](scripts/claude-kit/kit_check.py) and confirm the repo
-   carries no user-scope duplicate of a plugin command or agent.
+   carries no user-scope duplicate of a plugin command or agent. A stack kit
+   is a template, not an install: a new app copies `<kit>/` and runs its
+   `scripts/rename.sh <slug> <scope>`.
 
 The full runbook — add a playbook, add a kit, add a Beautiful repository, or
 refresh the series after an Anthropic change — is

@@ -3,6 +3,22 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-05 — 1.9.0
+
+### Changed
+- `configure-repo.sh` no longer installs a stack kit's `.claude` plane into an
+  existing repository. The kits are runnable template skeletons whose
+  `<app>`/`<APP>`/`<scope>` placeholders and template-specific architecture
+  paths would replace the target repo's own architecture, and the install
+  collided with existing agent names. `--kit` now fails with the two correct
+  flows: a new app is `cp -R <kit> <repo>` plus the template's
+  `scripts/rename.sh <slug> <scope>`; an existing repo gets the generic
+  wiring plus its Beautiful skill pack.
+- `bootstrap.sh` stops mapping cloned Beautiful repos to stack kits and
+  documents the template-vs-install split in its next-steps output.
+- `PLAYBOOK_INSTALL.md` §4 (1.1.0), `PLAYBOOK_CLAUDE_CODE_PART3.md` §20-21
+  (1.1.0), the root README and the install-tree diagram document the split.
+
 ## 2026-12-01 — 1.8.1
 
 ### Fixed

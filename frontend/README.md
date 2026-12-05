@@ -132,9 +132,11 @@ and never renames directories.
   ViewModel and SDK are platform-agnostic so they can be shared, but the
   native and extension kits are separate.
 
-Install the `.claude` plane into a target repository with
-`bash scripts/install-claude-runtime.sh --targets=claude,claude-project --dest=<repo>`,
-or via the root `scripts/claude-kit/configure-repo.sh --kit=frontend`.
+This directory is a template: its `.claude` plane travels with the renamed
+copy. To wire an **existing** repository, use the root
+`scripts/claude-kit/configure-repo.sh <repo> --provider=...` (generic wiring;
+it installs no kit content) and register the `beautiful-react` skill pack for
+the stack rules.
 
 A capture harness ships at `scripts/shoot.py` (Playwright, headless Chrome as
 fallback): desktop and mobile screenshots plus an early frame, with a JSON QA

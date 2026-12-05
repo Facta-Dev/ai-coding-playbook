@@ -1,8 +1,8 @@
 ---
 id: INSTALL
-version: 1.0.0
+version: 1.1.0
 status: active
-last_reviewed: 2026-11-17
+last_reviewed: 2026-12-05
 review_cadence_days: 60
 owner: engineering-productivity
 depends_on: [CLAUDE_CODE, MASTER]
@@ -204,19 +204,35 @@ this repository.
 
 ```bash
 bash ~/ai-coding-playbook/scripts/claude-kit/configure-repo.sh ~/work/my-app \
-  --provider=ollama --kit=golang --dry-run
-bash ~/ai-coding-playbook/scripts/claude-kit/configure-repo.sh ~/work/my-app --provider=ollama --kit=golang
+  --provider=ollama --dry-run
+bash ~/ai-coding-playbook/scripts/claude-kit/configure-repo.sh ~/work/my-app --provider=ollama
 ```
 
-`--kit=` is one of `golang`, `nodejs`, `python`, `rust`, `java`, `extension`,
-`desktop`, `desktop-electron`, `frontend-mobile`, `mobile-android`,
-`mobile-ios`, `frontend`, `cli`.
+`configure-repo.sh` wires an **existing** repository and never installs a
+stack kit. The kits are runnable template skeletons, not installers: their
+`.claude` plane carries literal `<app>`/`<APP>`/`<scope>` placeholders and
+template-specific architecture paths, so copying it into an existing repo
+would replace that repo's architecture with the template's. There are two
+separate flows:
 
-Every kit is a runnable template with the same gate surface: `make ci` (the
-working tree), `make evals` (the `.claude` contract harness) and `make verify`
-(a staged renamed copy in a temp dir, the working tree untouched). The kit
-contract is `PLAYBOOK_CLAUDE_CODE_PART3.md` §21; the gate meanings are
-`PLAYBOOK_TESTS.md` §12.
+- **New app from a template** — copy the kit directory and rename it:
+  ```bash
+  cp -R ~/ai-coding-playbook/<kit> ~/work/my-app
+  cd ~/work/my-app && bash scripts/rename.sh my-app my-org
+  ```
+  The kits are `golang`, `nodejs`, `python`, `rust`, `java`, `extension`,
+  `desktop`, `desktop-electron`, `frontend-mobile`, `mobile-android`,
+  `mobile-ios`, `frontend`, `cli`. Every kit has the same gate surface:
+  `make ci` (the working tree), `make evals` (the `.claude` contract harness)
+  and `make verify` (a staged renamed copy in a temp dir, the working tree
+  untouched). The kit contract is `PLAYBOOK_CLAUDE_CODE_PART3.md` §21; the
+  gate meanings are `PLAYBOOK_TESTS.md` §12.
+- **Existing repository** — run `configure-repo.sh` without `--kit` and let
+  the stack's Beautiful skill pack carry the stack rules. The packs are
+  registered at user scope by `install-skill-packs.sh`; for one stack:
+  `bash scripts/claude-kit/install-skill-packs.sh --only=beautiful-<type>`.
+
+`--kit` is rejected with this split in the error message.
 
 The script is idempotent and does exactly this:
 
@@ -234,8 +250,7 @@ The script is idempotent and does exactly this:
   (kit-owned, refreshed with the kit) and `.claude/rules/memory-ops.md`;
 - appends `.gitignore` entries: `CLAUDE.local.md`, `.claude/settings.local.json`,
   `.claude/install-state.json`, `.claude/backups/`, `.claude/logs/`,
-  `.claude/costs.json`;
-- with `--kit`, runs that kit's own `scripts/install-claude-runtime.sh`.
+  `.claude/costs.json`.
 
 `--check` verifies the repo without writing anything; `--dry-run` prints the diff it would apply.
 

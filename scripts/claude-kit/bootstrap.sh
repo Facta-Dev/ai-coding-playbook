@@ -175,29 +175,21 @@ run "$SCRIPT_DIR/configure-repo.sh" "$PLAYBOOK_ROOT" --provider="$PROVIDER_FINAL
 
 # --- 4.5 wire every cloned working-set repo --------------------------------------
 # The rules are not optional extras: every repo that uses the playbook gets the
-# same wiring (memory-ops rule + knowledge-sync/rtk hooks + kit files). Product
-# repos resolve their language kit; skill packs get the generic wiring.
-declare -A KIT_MAP=(
-  [beautiful-python]=python [beautiful-rust]=rust [beautiful-go]=golang
-  [beautiful-nodejs]=nodejs [beautiful-j2ee]=java
-  [beautiful-electron]=desktop-electron [beautiful-extension]=extension
-  [beautiful-qt]=desktop [beautiful-react-native]=frontend-mobile
-  [beautiful-android]=mobile-android [beautiful-ios]=mobile-ios
-  [beautiful-react]=frontend [beautiful-cli]=cli
-)
+# same generic wiring (memory-ops rule + knowledge-sync/rtk hooks + kit files).
+# Stack kits are templates, never installs: a new app is a copy of <kit>/ plus
+# its scripts/rename.sh, and an existing repo gets the Beautiful pack already
+# registered at user scope by install-skill-packs.sh.
 for repopath in "$DIR"/*/; do
   repo="${repopath%/}"
   [[ -d "$repo/.git" ]] || continue
-  base="$(basename "$repo")"
-  kitarg=""
-  [[ -n "${KIT_MAP[$base]:-}" ]] && kitarg="--kit=${KIT_MAP[$base]}"
-  run "$SCRIPT_DIR/configure-repo.sh" "$repo" $kitarg --provider="$PROVIDER_FINAL" $DRYFLAG
+  run "$SCRIPT_DIR/configure-repo.sh" "$repo" --provider="$PROVIDER_FINAL" $DRYFLAG
 done
 
 # --- 5. next steps (not automated: per-repo judgment) ------------------------------
 say ""
 say "done — path taken: $OS -> $PROVIDER_FINAL -> user kit + kit_check + baseline plugins + clone($GROUP) + skill packs + cost tracker + ai tools + playbook self-config"
 say "next steps (manual or per-repo):"
-echo "  1. wire repos:    bash $SCRIPT_DIR/configure-repo.sh ~/work/<repo> --kit=<golang|nodejs|python|rust|java|extension|desktop|desktop-electron|frontend-mobile|mobile-android|mobile-ios|frontend|cli>"
+echo "  1. new app:       cp -R <playbook>/<kit> ~/work/<repo> && bash ~/work/<repo>/scripts/rename.sh <slug> <org-scope>"
+echo "     existing repo: bash $SCRIPT_DIR/configure-repo.sh ~/work/<repo> --provider=$PROVIDER_FINAL"
 echo "  2. verify:        python3 $SCRIPT_DIR/kit_check.py; claude -p probes per the routing runbook §9"
 echo "  3. in-session:    /context and /doctor"
