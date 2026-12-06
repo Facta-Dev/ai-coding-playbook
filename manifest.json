@@ -1,7 +1,7 @@
 {
   "set": "ai-coding-playbook",
   "manifestVersion": 1,
-  "updated": "2026-11-22",
+  "updated": "2026-12-05",
   "alwaysLoad": [
     "MASTER#3"
   ],
@@ -1139,6 +1139,126 @@
           "binary",
           "mcp",
           "frida"
+        ]
+      }
+    },
+    {
+      "id": "CLI_RUST",
+      "file": "PLAYBOOK_CLI_RUST.md",
+      "version": "1.2.0",
+      "layer": "client",
+      "volatility": "medium",
+      "owner": "client-platform",
+      "depends_on": [
+        "URLS",
+        "SECURITY"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "rust cli",
+          "tui",
+          "ratatui",
+          "crossterm",
+          "exit code",
+          "stream-json",
+          "pty"
+        ]
+      }
+    },
+    {
+      "id": "CLI_RUST_PART2",
+      "file": "PLAYBOOK_CLI_RUST_PART2.md",
+      "version": "1.2.0",
+      "layer": "client",
+      "volatility": "medium",
+      "owner": "client-platform",
+      "depends_on": [
+        "CLI_RUST"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "rust cli",
+          "tui",
+          "ratatui",
+          "crossterm",
+          "exit code",
+          "stream-json",
+          "pty"
+        ]
+      }
+    },
+    {
+      "id": "CLI_RUST_PART3",
+      "file": "PLAYBOOK_CLI_RUST_PART3.md",
+      "version": "1.2.0",
+      "layer": "client",
+      "volatility": "medium",
+      "owner": "client-platform",
+      "depends_on": [
+        "CLI_RUST"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "rust cli",
+          "tui",
+          "ratatui",
+          "crossterm",
+          "exit code",
+          "stream-json",
+          "pty"
+        ]
+      }
+    },
+    {
+      "id": "DEVOPS_FRONTEND",
+      "file": "PLAYBOOK_DEVOPS_FRONTEND.md",
+      "version": "1.0.0",
+      "layer": "platform",
+      "volatility": "medium",
+      "owner": "frontend-platform",
+      "depends_on": [
+        "MASTER",
+        "DEVOPS_INFRA",
+        "FRONTEND",
+        "URLS",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "dist/**",
+          "deploy/**",
+          "public/**",
+          "scripts/**",
+          ".github/workflows/**"
+        ],
+        "keywords": [
+          "deploy",
+          "static site",
+          "cdn",
+          "cache",
+          "security headers",
+          "rollback",
+          "version skew"
         ]
       }
     }

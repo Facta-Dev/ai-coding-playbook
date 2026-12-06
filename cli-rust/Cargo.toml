@@ -1,0 +1,68 @@
+# Workspace root for the <app> Rust CLI/TUI template.
+#
+# ponytail: crate names are LITERAL (cli, cli-core, cli-contracts), not
+# `<app>-*`. Cargo rejects `<` and `>` in package names, so a placeholder
+# workspace would not even parse. The product token stays a rename.sh TEXT
+# substitution plus one [[bin]] name rewrite — see scripts/rename.sh.
+#
+# Dependency direction (the layer wall, PLAYBOOK_CLI_RUST.md section 3.1):
+#   cli-contracts <- cli-core <- cli
+[workspace]
+resolver = "3"
+members = [
+    "crates/cli-contracts",
+    "crates/cli-core",
+    "crates/cli",
+]
+
+[workspace.package]
+version      = "0.1.0"
+edition      = "2024"
+rust-version = "1.88"
+license      = "MIT"
+authors      = ["Eng <eng@example.com>"]
+repository   = "https://github.com/acme/<app>"
+
+# One source of truth for versions. Members write `dep = { workspace = true }`.
+[workspace.dependencies]
+# Internal crates: declared by path so members write `cli-core = { workspace = true }`.
+"cli-contracts" = { path = "crates/cli-contracts" }
+"cli-core"      = { path = "crates/cli-core" }
+
+# Async runtime
+tokio = { version = "1", features = ["rt", "macros", "net", "time", "signal"] }
+
+# Serde / errors / ids
+serde       = { version = "1", features = ["derive"] }
+serde_json  = "1"
+thiserror   = "2"
+
+# CLI arg parsing
+clap = { version = "4", features = ["derive", "env"] }
+
+# Release hardening: thin LTO + stripped symbols + abort-on-panic (no unwinding
+# surface, smaller binary, fails fast).
+[profile.release]
+lto           = "thin"
+strip         = "symbols"
+panic         = "abort"
+codegen-units = 1
+opt-level     = 3
+
+# Strict lint posture, inherited by every crate via `[lints] workspace = true`.
+[workspace.lints.rust]
+unsafe_code                    = "forbid"
+missing_debug_implementations  = "warn"
+unreachable_pub                = "warn"
+
+[workspace.lints.clippy]
+all      = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery  = { level = "warn", priority = -1 }
+# Targeted opt-outs so the strict default stays signal, not noise.
+module_name_repetitions    = "allow"
+missing_errors_doc         = "allow"
+must_use_candidate         = "allow"
+missing_const_for_fn       = "allow"
+similar_names              = "allow"
+too_long_first_doc_paragraph = "allow"

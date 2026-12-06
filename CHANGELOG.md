@@ -19,6 +19,27 @@ the set uses semantic versioning per playbook and a dated entry per change.
 - `PLAYBOOK_INSTALL.md` §4 (1.1.0), `PLAYBOOK_CLAUDE_CODE_PART3.md` §20-21
   (1.1.0), the root README and the install-tree diagram document the split.
 
+## 2026-12-05 — 1.8.2
+
+### Added
+- `PLAYBOOK_CLI_RUST.md` (split into three parts) and
+  `PLAYBOOK_DEVOPS_FRONTEND.md`, registered in `manifest.json` and the README /
+  MASTER catalogs; dangling dependencies and prose references cleaned.
+- `cli-rust/`: a runnable Rust CLI/TUI template (3-crate workspace, clap mode
+  router, layered config, exit-code/JSON contracts, terminal sanitizer,
+  `.claude` layer, contract evals, three-OS CI, staged verify gate).
+- `devops-frontend/`: a static-frontend deployment kit (artifact contract,
+  Cloudflare/AWS/Nginx recipes, seal-dist with SBOM/checksums/secrets scan,
+  fail-closed runtime config, smoke probes, tests and the same gate surface).
+- `beautiful-cli-rust` and `beautiful-devops-frontend` packs in the working
+  set, registered in install-skill-packs, generate-playbook-rules and
+  blueprint-lint.
+
+### Changed
+- `check-playbook-copies` (15 kits), the README kit table and the CI
+  instruction-budget loop now include both kits; per 1.9.0 they are template
+  skeletons consumed by `cp -R` + `scripts/rename.sh`, never `--kit` installs.
+
 ## 2026-12-01 — 1.8.1
 
 ### Fixed

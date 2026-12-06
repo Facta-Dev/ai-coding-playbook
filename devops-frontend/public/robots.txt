@@ -1,0 +1,11 @@
+# <app> - robots policy.
+#
+# Only the public surface is indexable. The authenticated experiences are
+# additionally served with `X-Robots-Tag: noindex` (see public/_headers),
+# because robots.txt alone is not a protection and not a guarantee.
+
+User-agent: *
+Disallow: /admin
+Disallow: /app
+Disallow: /partner
+Allow: /public

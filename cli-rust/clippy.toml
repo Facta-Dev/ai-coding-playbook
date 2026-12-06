@@ -1,0 +1,18 @@
+# Clippy configuration.
+#
+# The workspace already sets `unsafe_code = "forbid"` in Cargo.toml; this file
+# pins the MSRV the lints are evaluated against and blocks the methods that
+# would make `-D warnings` drift when the toolchain bumps (Appendix A of
+# PLAYBOOK_CLI_RUST.md).
+#
+# The point: the gate must fail only on real defects. A toolchain bump that
+# adds a new lint must not turn the whole build red on a technicality.
+
+# The MSRV the lints are evaluated against. Matches
+# `workspace.package.rust-version` in Cargo.toml.
+msrv = "1.88"
+
+# Methods that are disallowed across the workspace, with the reason.
+# An empty list is valid; this section is the documented place to record
+# "we do not use this and we do not want to start".
+disallowed-methods = []

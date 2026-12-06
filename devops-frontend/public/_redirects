@@ -1,0 +1,8 @@
+# <app> - canonical redirects.
+#
+# The SPA fallback is NOT here: it is the host's single-page-application
+# mode (Cloudflare `not_found_handling: "single-page-application"`, the
+# CloudFront Function in deploy/aws/main.tf, `try_files $uri /index.html`
+# in deploy/nginx/nginx.conf). A blanket redirect here would turn a real
+# 404 into a 200 and hide broken links.
+/www/*  /:splat  301

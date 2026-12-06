@@ -1,0 +1,22 @@
+# cli-contracts — the versioned public surface of the CLI.
+#
+# Depends inward on nothing: no internal crate, no terminal, no fs. A change
+# to the envelope or the exit-code table is a breaking contract change
+# (PLAYBOOK_CLI_RUST.md sections 4.3 and 4.4).
+[package]
+name         = "cli-contracts"
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+authors      = { workspace = true }
+repository   = { workspace = true }
+description  = "Versioned envelope and exit-code contract for the <app> CLI."
+publish      = false
+
+[lints]
+workspace = true
+
+[dependencies]
+serde      = { workspace = true }
+serde_json = { workspace = true }

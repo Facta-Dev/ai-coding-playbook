@@ -67,6 +67,8 @@ PACKS=(
   "beautiful-cli|beautiful-cli|beautiful-cli"
   "beautiful-mcp|beautiful-mcp|beautiful-mcp"
   "beautiful-devops|beautiful-devops|beautiful-devops"
+  "beautiful-cli-rust|beautiful-cli-rust|beautiful-cli-rust"
+  "beautiful-devops-frontend|beautiful-devops-frontend|beautiful-devops-frontend"
   "skills|mattpocock|mattpocock-skills"
   "marketingskills|marketingskills|marketing-skills"
   "frontend-slides|frontend-slides|frontend-slides"

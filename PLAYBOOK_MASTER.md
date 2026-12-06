@@ -93,6 +93,7 @@ The rules that carry the whole file:
 | **DESKTOP_ELECTRON** | `PLAYBOOK_DESKTOP_ELECTRON.md` | Electron desktop, Windows/Linux/macOS, TypeScript, sandboxed renderers, typed IPC, SSE/WebSocket (split into `_PART<n>` companions) | client | fast | Desktop app |
 | **CHROME_EXTENSION** | `PLAYBOOK_CHROME_EXTENSION.md` | MV3 TypeScript, enterprise policy, SW lifecycle | client | fast | Browser extension |
 | **CLI** | `PLAYBOOK_CLI.md` | Cross-platform CLI/TUI in Claude-Code style, headless modes, updates | client/tool | fast | Terminal product |
+| **CLI_RUST** | `PLAYBOOK_CLI_RUST.md` | Rust enterprise CLI/TUI: ratatui/crossterm, headless print/json/stream-json, exit-code contract, platform adapters, signed updates | client/tool | medium | Rust terminal product |
 | **JAVA_J2EE** | `PLAYBOOK_JAVA_J2EE.md` | Java 25 + Jakarta EE 11→12 backend on our architecture | backend stack | medium | Java backends |
 
 A large playbook continues in `PLAYBOOK_<ID>_PART<n>.md`; the main entry opens
@@ -104,6 +105,7 @@ entry per part.
 | **RUST** | `PLAYBOOK_RUST.md` | Rust backend: crate graph, axum, sqlx, outbox worker, clippy | backend stack | medium | Rust backends |
 | **MCP_CODE_MODE_RUST** | `PLAYBOOK_MCP_CODE_MODE_RUST.md` | MCP servers + Code Mode: tools as inbound adapters, meta-tools, sandbox, approvals, journal, Rust gateway | backend stack | fast | Agent-facing tool surfaces, MCP servers, Code Mode |
 | **DEVOPS_INFRA** | `PLAYBOOK_DEVOPS_INFRA.md` | Platform: landing zone, IaC, Kubernetes baseline, data services, observability, DR, isolated pools, FinOps | platform | medium | Any deployed service; infra/CI/CD change |
+| **DEVOPS_FRONTEND** | `PLAYBOOK_DEVOPS_FRONTEND.md` | Deploying web frontends: artifact contract, cache/version skew, security headers, hosting recipes, rollout/rollback | platform | medium | Any web frontend deployment |
 | **INSTALL** | `PLAYBOOK_INSTALL.md` | Machine bootstrap, kit install, working-set clone, verification | governance | fast | New machine, re-provisioning |
 | **REA** | `PLAYBOOK_REA.md` | Reverse-engineering MCP + skills for binaries, bundles and traffic | tooling | fast | Binary/bundle analysis |
 

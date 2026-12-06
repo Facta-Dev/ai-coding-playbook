@@ -1,0 +1,30 @@
+// <app> - Cloudflare Workers static assets recipe.
+//
+// SKETCH: the keys depend on the Wrangler version. Re-verify against the
+// official documentation when you adopt it (PLAYBOOK_DEVOPS_FRONTEND 4.3,
+// Appendix A). The values below are placeholders, NOT the three rename
+// tokens: scripts/rename.sh will not rewrite them.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "app",
+  "compatibility_date": "2026-01-01",
+  "observability": {
+    "enabled": true,
+  },
+  "assets": {
+    // The sealed artifact. The build produces ONE dist/ for every
+    // environment; config.json is rendered into it at deploy time.
+    "directory": "./dist",
+    // SPA fallback: an unknown NON-FILE path returns index.html with 200.
+    // API paths are NOT handled here.
+    "not_found_handling": "single-page-application",
+    "html_handling": "auto-trailing-slash",
+  },
+  "preview_urls": true,
+  "routes": [
+    {
+      "pattern": "app.example.com",
+      "custom_domain": true,
+    },
+  ],
+}

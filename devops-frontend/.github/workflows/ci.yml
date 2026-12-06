@@ -1,0 +1,79 @@
+# <app> - the pull request gate.
+#
+# Build once, seal the artifact, prove the contract. Every step is offline
+# except the registry install, and every action is pinned to a commit SHA.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          run_install: false
+
+      - name: Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      # Frozen install: the committed lockfile is the dependency graph.
+      # --ignore-scripts keeps a dependency's install script from running.
+      - name: Install (frozen)
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Format check
+        run: pnpm run format:check
+
+      - name: Test
+        run: pnpm run test
+
+      - name: Build
+        run: pnpm run build
+
+      # The seal: version.json, checksums.sha256, sbom.cdx.json and the
+      # secrets scan over dist/.
+      - name: Seal the artifact
+        run: bash scripts/seal-dist.sh --version "${GITHUB_SHA::8}" --commit "${GITHUB_SHA}"
+
+      # The render is a CONTRACT check: it must not touch the sealed
+      # artifact, so the file goes to a scratch directory.
+      - name: Render the runtime config (contract check)
+        env:
+          OUT_DIR: ${{ runner.temp }}/render-check
+          API_BASE_URL: https://api.example.com
+          REALTIME_URL: wss://realtime.example.com
+          FLAGS_URL: https://api.example.com/flags
+          TENANT_BRANDING: default
+          APP_VERSION: ${{ github.sha }}
+          GIT_COMMIT: ${{ github.sha }}
+        run: bash scripts/render-config.sh staging
+
+      - name: Contract evals
+        run: node --test evals/contracts.test.mjs
+
+      - name: Actionlint
+        uses: raven-actions/actionlint@789059c543ab20522fb3e7240794e13b0f69ad67 # v1

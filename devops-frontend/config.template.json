@@ -1,0 +1,11 @@
+{
+  "apiBaseUrl": "{{API_BASE_URL}}",
+  "realtimeUrl": "{{REALTIME_URL}}",
+  "flagsUrl": "{{FLAGS_URL}}",
+  "tenantBranding": "{{TENANT_BRANDING}}",
+  "sentryPublicDsn": "{{SENTRY_PUBLIC_DSN}}",
+  "build": {
+    "version": "{{APP_VERSION}}",
+    "commit": "{{GIT_COMMIT}}"
+  }
+}

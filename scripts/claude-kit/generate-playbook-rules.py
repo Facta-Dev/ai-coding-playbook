@@ -96,6 +96,18 @@ KITS: dict[str, dict[str, object]] = {
         "arch": "PLAYBOOK_FRONTEND.md",
         "stack": "PLAYBOOK_CLI.md",
     },
+    "cli-rust": {
+        "implementation": "beautiful-cli-rust",
+        "paths": ["crates/**", "contracts/**", "tests/**", "packaging/**"],
+        "arch": "PLAYBOOK_BACKEND.md",
+        "stack": "PLAYBOOK_CLI_RUST.md",
+    },
+    "devops-frontend": {
+        "implementation": "beautiful-devops-frontend",
+        "paths": ["src/**", "public/**", "deploy/**", "scripts/**", "tests/**"],
+        "arch": "PLAYBOOK_FRONTEND.md",
+        "stack": "PLAYBOOK_DEVOPS_FRONTEND.md",
+    },
 }
 
 SHARED = [

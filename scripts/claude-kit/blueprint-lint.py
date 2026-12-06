@@ -65,6 +65,8 @@ SERIES_PAIRS = {
     "mobile-ios": "beautiful-ios",
     "frontend": "beautiful-react",
     "cli": "beautiful-cli",
+    "cli-rust": "beautiful-cli-rust",
+    "devops-frontend": "beautiful-devops-frontend",
 }
 SERIES_BY_BEAUTIFUL = {value: key for key, value in SERIES_PAIRS.items()}
 SERIES_LINE = re.compile(r"\*\*Series fit:\*\*\s*(.+)")

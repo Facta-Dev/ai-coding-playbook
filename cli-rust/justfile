@@ -1,0 +1,56 @@
+# justfile — local + CI task runner. `just ci` mirrors the CI gate.
+# ponytail: `just` must be installed (cargo install just).
+#
+# ponytail: the gate uses plain `cargo test`, NOT `cargo nextest`, so it
+# matches the stated acceptance commands exactly. nextest stays optional —
+# install it locally if you want it, but the gate must not require it.
+
+# Run the full gate: fmt-check + lint + check + test + test-contracts.
+ci: fmt-check lint check test test-contracts
+
+# The workspace AND the standalone evals package. `evals/` is its own
+# workspace (an empty [workspace] table), so `cargo fmt --all` and
+# `cargo clippy --workspace` skip it entirely — without the second command
+# the evals source is never formatted or linted by the gate, and it drifts
+# from the kit's own rustfmt/clippy config.
+fmt-check:
+    cargo fmt --all -- --check
+    cargo fmt --manifest-path evals/Cargo.toml -- --check
+
+lint:
+    cargo clippy --workspace --all-targets --all-features -- -D warnings
+    cargo clippy --manifest-path evals/Cargo.toml --all-targets -- -D warnings
+
+check:
+    cargo check --workspace --all-targets --all-features
+
+test:
+    cargo test --workspace
+
+# Native contract evals for the .claude layer (skills/commands/agents).
+# Standalone package (NOT a workspace member), zero external deps — runs
+# offline. Mirrors the valid+invalid fixture pair + regex-match-on-failure
+# pattern in the stack's native runner.
+test-contracts:
+    cargo test --manifest-path evals/Cargo.toml
+
+# Build docs (lints doc tests too).
+doc:
+    cargo doc --workspace --no-deps
+
+# The release profile: thin LTO + stripped symbols + abort-on-panic.
+build-release:
+    cargo build --release --workspace
+
+# The three-OS release artifact + the per-target smoke binary (Appendix I).
+smoke:
+    cargo run --quiet --bin smoke
+
+# Supply-chain side gate (optional).
+audit:
+    cargo deny check advisories bans licenses
+    cargo audit
+
+# Stage a throwaway renamed copy and run every gate on it.
+verify:
+    bash scripts/verify-template.sh
