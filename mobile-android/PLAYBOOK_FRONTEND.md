@@ -1,584 +1,982 @@
 ---
 id: FRONTEND
-version: 1.0.0
+version: 2.0.0
 status: active
-last_reviewed: 2026-11-17
+last_reviewed: 2026-12-05
 review_cadence_days: 90
 owner: client-platform
-depends_on: [URLS, SECURITY]
+depends_on: [URLS, SECURITY, BACKEND]
 ---
 
 # PLAYBOOK_FRONTEND.md — Frontend architecture playbook
 
-Architecture contract for every client of the reference service: **React (web
-SPA)**, **React Native (mobile)** and **Chrome extension (MV3)**. All three use
-**MVVM + a shared SDK**, and all three adapt to the route contract in
-`PLAYBOOK_URLS.md`. Companion of `PLAYBOOK_BACKEND.md` (slices, permissions,
-error envelope).
+Contrato arquitectónico completo para construir, validar, internacionalizar,
+animar, visualizar datos y operar aplicaciones frontend de grado productivo en
+el ecosistema del producto: **React (Web SPA / SSR)**, **React Native (Mobile)**
+y **Chrome Extension (MV3)**. Todos los clientes comparten **MVVM + SDK tipado**,
+respetan el contrato de rutas en `PLAYBOOK_URLS.md`, mantienen alineación 1:1
+con los *vertical slices* de `PLAYBOOK_BACKEND.md`, y garantizan segregación
+estricta de dominios (`landings`, `auth`, `user`, `admin`, `tests`).
 
-The runnable, machine-checkable companion is the React skill pack: three Agent
-Skills (write, review, port) and a drop-in eslint config that enforces this
-contract.
+Las reglas fundamentales que gobiernan este documento son:
 
-The rules that carry the whole file:
+1. **View → ViewModel → SDK.** La **View** renderiza estados derivados y despacha
+   eventos o intenciones del usuario. El **ViewModel** encapsula el estado de
+   presentación, la validación de formulario, la orquestación de casos de uso y
+   los comandos (`load`, `save`, `launch`, `paginate`, `openModal`). El **SDK**
+   es el único componente autorizado para comunicarse con el backend.
+2. **El SDK refleja el contrato de rutas.** La jerarquía
+   `sdk.{userType}.{module}.{resource}` corresponde 1:1 con
+   `/api/v1/{userType}/{module}/{resource}` y con los tipos generados desde
+   OpenAPI.
+3. **ViewModels y SDK son agnósticos a la plataforma.** Las **Views** son
+   específicas de cada plataforma (`web`, `native`, `extension`). Toda diferencia
+   de entorno (almacenamiento seguro, navegación, mensajería, portapapeles,
+   notificaciones) entra mediante **puertos** (*ports*).
+4. **El segmento `{userType}` es un espacio de experiencia, nunca seguridad.**
+   Los permisos y roles en el cliente orientan la interfaz de usuario; la
+   autorización efectiva ocurre siempre en el backend.
+5. **Un feature o módulo = un *vertical slice*.** El nombre del módulo en el
+   frontend, en las rutas, en el SDK, en las traducciones por página y en el
+   prefijo de permisos mantiene coherencia canónica.
+6. **Internacionalización por página (`{page}_{lang}.json`).** Tanto las
+   páginas de `landings` como cada página dentro de cada módulo (`auth`, `user`,
+   `admin` y módulos de dominio) organizan y cargan sus traducciones en
+   archivos por página e idioma (`{page}_{lang}.json`, por ejemplo
+   `home_es.json`, `home_en.json`, `pricing_es.json`, `leads-list_es.json`,
+   `users-table_en.json`), evitando monolitos gigantescos de traducción y
+   permitiendo carga granular y segura con *fallback* controlado.
+7. **Identidad visual dinámica por proyecto (colores e isotipo).** El sistema
+   de diseño toma los colores (primarios, secundarios, acentos, superficies,
+   semánticos, contraste) y el **isotipo** (*brand isotype* / *brand mark*
+   vectorial y variantes *light/dark/monochrome*) desde la configuración y
+   *tokens* del proyecto, sin codificar colores o logotipos de marca de forma
+   rígida en componentes reutilizables.
+8. **D3.js y Motion son obligatorios como capacidades de primera clase.** Las
+   visualizaciones de datos interactivas y a medida se construyen con **D3.js**
+   (con coordinación limpia de ciclo de vida y *resize* en React), y las
+   transiciones, microinteracciones, *layout animations*, gestos y modales se
+   implementan con **Motion** (`motion/react`), respetando `prefers-reduced-motion`
+   y accesibilidad.
 
-1. **View → ViewModel → SDK.** A View renders and forwards events. A
-   ViewModel holds presentation logic and state. The SDK is the only thing
-   that talks to the backend.
-2. **The SDK mirrors the URL playbook.** `sdk.{userType}.{module}.{resource}`
-   maps 1:1 to `/api/v1/{userType}/{module}/{resource}`.
-3. **ViewModels and the SDK are platform-agnostic and shared.** Views are
-   platform-specific. Platform differences (storage, navigation, messaging)
-   enter through ports.
-4. **The `{userType}` segment is an experience namespace, never security.**
-   The frontend uses permissions only to shape the UI; the backend decides.
-5. **One feature = one backend slice.** Frontend feature folder, URL module,
-   SDK module and permission prefix share the same name.
+---
 
-## 1. Architecture
+## 1. Visión general y arquitectura hexagonal + MVVM
 
 ```text
-┌──────────────────────────── client (web | native | extension) ────────────────────────────┐
-│  View (platform UI)  ──►  ViewModel (framework-free, shared)  ──►  SDK (shared)  ──►  Backend API   │
-│        ▲                        │                            │                            │
-│        └──── state + commands ──┘                            └── ports: TokenStore,       │
-│                                  └── ports: Navigator,           Transport, Clock         │
-│                                      Notifier, Permissions                                │
-└───────────────────────────────────────────────────────────────────────────────────────────┘
+┌───────────────────────────────────── CLIENTE (web | native | extension) ─────────────────────────────────────┐
+│                                                                                                                │
+│  [View (React 19 / RN / MV3)]  ◄── estado + comandos + i18n ({page}_{lang}.json) + Motion + D3.js ──┐       │
+│           │                                                                                            │       │
+│           ▼ despacha eventos / acciones                                                                │       │
+│  [ViewModel (TS puro, sin React/DOM)] ──► [Ports: Navigator, Notifier, Permissions, Modal, Storage]  │       │
+│           │                                                                                            │       │
+│           ▼ invoca métodos tipados                                                                     │       │
+│  [SDK Compartido (sdk.{scope}.{module}.{resource})] ──► [Ports: TokenStore, Transport, Clock]          │       │
+│           │                                                                                            │       │
+│           ▼ HTTP / SSE / WebSocket (X-Tenant-Id, X-Correlation-Id, Idempotency-Key, retry)             │       │
+└───────────┼────────────────────────────────────────────────────────────────────────────────────────────┘       │
+            ▼                                                                                                   │
+   [Backend API /api/v1]                                                                                        │
 ```
 
-| Layer | Responsibility | Knows about | Must not know about |
+### 1.1 Responsabilidades por capa
+
+| Capa | Responsabilidad principal | Qué puede conocer | Qué tiene prohibido conocer |
 |---|---|---|---|
-| **View** | Render JSX/native components, forward user events, layout, styling, a11y | Its ViewModel's output, UI kit, platform APIs for rendering | SDK, HTTP, tokens, business rules, router internals |
-| **ViewModel** | Presentation state, derived values, form state, validation messages, commands (`save`, `launch`), orchestration of SDK calls, loading/error states | SDK, ports (`Navigator`, `Notifier`), shared domain types | React/React Native, JSX, DOM, `chrome.*`, router/library imports |
-| **Model / SDK** | Typed API client, DTOs, error normalization, auth/tenant headers, pagination, retries | HTTP contract, ports (`TokenStore`, `Transport`) | React, UI, navigation, any platform global |
+| **View** | Renderizar JSX/componentes UI, enlazar ViewModels, cargar diccionarios `{page}_{lang}.json`, renderizar imágenes optimizadas, gráficos D3.js y modales Motion, accesibilidad (`ARIA`, teclado, foco) | Salida tipada del ViewModel, `ui-web` / `ui-native`, `tokens` + identidad de marca (colores e isotipo), utilidades de UI/i18n/Motion/D3 | Instancias del SDK, `fetch`/HTTP directo, tokens de sesión, reglas de negocio, lógica de reintentos o paginación compleja |
+| **ViewModel** | Estado de presentación (`UiStatus`), datos mapeados para la vista, paginación, filtros, estado de formularios y errores de campo, apertura/cierre de modales de flujo, comandos (`submit`, `delete`, `refresh`, `export`) | SDK, puertos (`Navigator`, `Notifier`, `Permissions`, `ModalService`, `Clock`), tipos de dominio y contratos | `react`, `react-dom`, `react-native`, `chrome.*`, `motion/react`, `d3`, objetos `HTMLElement`/`Window` |
+| **SDK / Model** | Cliente API tipado, DTOs generados desde OpenAPI, interceptores (auth, tenant, correlación, idempotencia, *retry*, mapeo de errores), soporte de paginación y *streams* | Contrato HTTP/JSON, puertos (`TokenStore`, `Transport`, `Clock`), tipos de contrato | React, componentes visuales, navegación, APIs exclusivas de navegador o extensión |
+| **Contracts & Core** | Esquemas de rutas, permisos, errores, eventos *realtime*, políticas, *tokens* base, identidad del proyecto (colores e isotipo) e interfaces de puertos | Estándares de lenguaje y esquemas tipados | Implementaciones concretas de red, almacenamiento, vistas o *frameworks* |
 
-### 1.1 Dependency rules (enforced)
+### 1.2 Reglas de dependencia (verificadas automáticamente)
 
-| From | May import | Must not import |
+| Desde | Puede importar | No puede importar |
 |---|---|---|
-| `views` | own feature's `viewmodels`, `ui-*` kit, platform libs | `sdk` (except types re-exported by the ViewModel), other features' internals |
-| `viewmodels` | `sdk`, `core` (ports, types) | `react`, `react-dom`, `react-native`, `chrome`, router libs, `views` |
-| `sdk` | `core` ports and types | `react`, any UI, any platform API |
-| `core` | nothing | everything else |
+| `views` | Propios `viewmodels`, `ui-web` / `ui-native`, `tokens` / `brand`, `i18n`, `motion/react`, `d3` (en encapsuladores de visualización) | Implementaciones internas del `sdk` (solo tipos exportados por el ViewModel), otros módulos directamente sin su contrato público |
+| `viewmodels` | `sdk`, `core` (puertos y tipos), `contracts` | `react`, `react-dom`, `react-native`, `chrome`, routers, librerías de animación o DOM |
+| `sdk` | `core` (puertos y tipos), `contracts` | `react`, `ui-*`, `viewmodels`, APIs globales del navegador o plataforma |
+| `core` y `contracts` | Nada externo al dominio de contratos/puertos | `views`, `viewmodels`, `sdk`, librerías de UI o plataforma |
 
-Enforce with `dependency-cruiser` or ESLint `no-restricted-imports` in CI. A
-violation fails the build.
+Estas reglas se aplican en CI mediante `dependency-cruiser` y reglas ESLint
+`no-restricted-imports` + `no-restricted-globals`. Cualquier infracción bloquea
+el *merge*.
 
-## 2. Monorepo layout
+---
+
+## 2. Identidad dinámica del proyecto: colores e isotipo
+
+Un frontend empresarial multiproyecto o *white-label* / *multi-brand* no debe
+incrustar colores hexadecimales dispersos ni un isotipo estático dentro de los
+componentes de negocio. Todo proyecto define su **identidad visual** en un
+manifiesto de marca y un conjunto de *tokens* semánticos que alimentan
+simultáneamente CSS/Tailwind, temas de UI, gráficos D3.js y el renderizado del
+**isotipo**.
+
+### 2.1 Contrato de identidad del proyecto (`brand.config.ts` / `brand-manifest.json`)
+
+Cada proyecto registra:
+
+* **Colores de marca y semánticos:**
+  * `brand.primary` y `brand.primaryForeground` (color principal del proyecto y contraste garantizado).
+  * `brand.secondary` y `brand.accent` (acentos, llamadas a la acción secundarias, destacados).
+  * `surfaces` (`background`, `surface`, `surfaceElevated`, `surfaceSubtle`, `border`).
+  * `text` (`primary`, `secondary`, `muted`, `inverse`).
+  * `semantic` (`success`, `warning`, `danger`, `info`) y sus variantes de borde/fondo suave.
+  * `charts.palette` (secuencia ordenada de colores de alta legibilidad y contraste para series de datos en **D3.js** y gráficos, incluyendo soporte para daltonismo / alto contraste).
+* **Isotipo (*Brand Isotype*) y logotipos del proyecto:**
+  * `isotype`: componente SVG o *asset* vectorial/raster del isotipo puro (sin *wordmark* si se requiere modo compacto, o con variantes `mark`, `lockup-horizontal`, `lockup-stacked`, `mono-light`, `mono-dark`, `tinted`).
+  * Reglas de uso del isotipo: área de resguardo mínima, tamaño mínimo en píxeles, adaptación automática según tema claro/oscuro o color de fondo del proyecto, y `alt` / `aria-label` internacionalizado (`{brand.isotypeAlt}`).
+
+### 2.2 Propagación del color e isotipo a UI, Modales, Paginadores y D3.js
+
+1. **Variables CSS y *Design Tokens*:** Al iniciar la aplicación o cambiar el
+   perfil/tema del proyecto, se inyectan las variables (`--color-brand-primary`,
+   `--color-brand-secondary`, `--color-surface`, `--color-chart-1` ..
+   `--color-chart-8`, etc.) y el contexto de marca (`BrandProvider`).
+2. **Isotipo en `landings`, `auth`, `user` y `admin`:** El componente
+   `<BrandIsotype variant="mark" size="md" />` lee el isotipo configurado del
+   proyecto activo y ajusta automáticamente su contraste sobre fondos claros,
+   oscuros o con color primario del proyecto.
+3. **Gráficos con D3.js:** Los componentes D3 consumen la paleta del proyecto
+   (`tokens.charts.palette` y variables CSS resueltas) en lugar de colores
+   *hardcodeados*, manteniendo coherencia visual entre tarjetas de KPI,
+   tablas paginadas, modales de detalle y gráficos analíticos.
+
+---
+
+## 3. Estructura completa de directorios
+
+La estructura contempla explícitamente los cinco pilares solicitados —**`landings`**,
+**`auth`**, **`user`**, **`admin`** y **`tests`**—, la **internacionalización por
+página (`{page}_{lang}.json`)** tanto en `landings` como en cada módulo de
+`auth`, `user`, `admin` y módulos de dominio, además de paquetes compartidos de
+`sdk`, `viewmodels`, `tokens`, `brand`, `ui-web`, `ui-native`, componentes de
+imágenes, gráficos D3.js, paginadores, modales y animaciones con Motion.
 
 ```text
-packages/
-  sdk/                    # typed API client (platform-agnostic, no React)
-    src/
-      transport/          # HttpClient, interceptors, retry, error mapping
-      resources/
-        app/              # sdk.app.funnels.leads, sdk.app.projects ...
-        admin/            # sdk.admin.tenants.users, sdk.admin.billing ...
-        partner/
-        public/
-      session/            # session state, token refresh, active tenant
-      types/              # generated from the OpenAPI contract
-      index.ts
-  core/                   # ports + shared pure TS: Navigator, Notifier, TokenStore,
-                          # Permission helpers, route builders, error types
-  viewmodels/             # shared ViewModels, one folder per feature
-    funnels/
-    projects/
-    tenants/
-    ...
-  ui-web/                 # React DOM components (design system, web)
-  ui-native/              # React Native components (design system, native)
-  tokens/                 # design tokens shared by both UI kits
-apps/
-  web/                    # React SPA
-  mobile/                 # React Native app
-  extension/              # Chrome MV3 extension
+.
+├── apps/
+│   ├── web/                                        # Aplicación Web principal (React 19 + Vite / TanStack Router)
+│   │   ├── public/
+│   │   │   ├── favicon.svg
+│   │   │   ├── robots.txt
+│   │   │   └── assets/
+│   │   │       ├── brand/                          # Isotipos y logos del proyecto (svg, png, webp, avif)
+│   │   │       ├── landings/                       # Imágenes hero, ilustraciones, mockups y pruebas sociales
+│   │   │       └── placeholders/                   # Placeholders y estados vacíos
+│   │   ├── src/
+│   │   │   ├── main.tsx                            # Arranque de la app, carga de marca, i18n, MotionConfig y router
+│   │   │   ├── app/
+│   │   │   │   ├── App.tsx                         # Composición raíz y proveedores globales
+│   │   │   │   ├── providers.tsx                   # QueryClient, BrandProvider, I18nProvider, MotionConfig, ModalHost
+│   │   │   │   ├── error-boundary.tsx              # Error boundaries por ruta y módulo con correlationId
+│   │   │   │   └── guards.tsx                      # Guards de experiencia (Auth, UserType, Permission) — UX
+│   │   │   ├── routes/
+│   │   │   │   ├── router.tsx                      # Árbol de rutas tipado y sincronización con PLAYBOOK_URLS
+│   │   │   │   ├── landing.routes.ts               # Rutas públicas de landings (/ , /pricing , /features , etc.)
+│   │   │   │   ├── auth.routes.ts                  # Rutas de autenticación (/auth/login , /auth/register , etc.)
+│   │   │   │   ├── user.routes.ts                  # Rutas de experiencia usuario (/app/... -> /user/...)
+│   │   │   │   └── admin.routes.ts                 # Rutas de administración (/admin/...)
+│   │   │   ├── layouts/
+│   │   │   │   ├── LandingLayout.tsx               # Header con isotipo + selector idioma/tema, footer, slots Motion
+│   │   │   │   ├── AuthLayout.tsx                  # Layout focalizado para flujos de acceso e identidad
+│   │   │   │   ├── UserLayout.tsx                  # Shell de usuario: navegación, paginación/filtros, modales, tema
+│   │   │   │   └── AdminLayout.tsx                 # Shell administrativo: gobernanza, auditoría, métricas D3, roles
+│   │   │   ├── landings/                           # Dominio de páginas de aterrizaje / marketing público
+│   │   │   │   ├── pages/
+│   │   │   │   │   ├── HomeLandingPage.tsx
+│   │   │   │   │   ├── FeaturesLandingPage.tsx
+│   │   │   │   │   ├── PricingLandingPage.tsx
+│   │   │   │   │   ├── EnterpriseLandingPage.tsx
+│   │   │   │   │   └── ContactLandingPage.tsx
+│   │   │   │   ├── sections/
+│   │   │   │   │   ├── HeroSection.tsx
+│   │   │   │   │   ├── InteractiveShowcaseSection.tsx
+│   │   │   │   │   ├── MetricsPreviewD3Section.tsx
+│   │   │   │   │   ├── PricingComparisonSection.tsx
+│   │   │   │   │   └── CtaBannerSection.tsx
+│   │   │   │   └── locales/                        # Internacionalización POR PÁGINA: {page}_{lang}.json
+│   │   │   │       ├── home_es.json
+│   │   │   │       ├── home_en.json
+│   │   │   │       ├── home_pt.json
+│   │   │   │       ├── features_es.json
+│   │   │   │       ├── features_en.json
+│   │   │   │       ├── features_pt.json
+│   │   │   │       ├── pricing_es.json
+│   │   │   │       ├── pricing_en.json
+│   │   │   │       ├── pricing_pt.json
+│   │   │   │       ├── enterprise_es.json
+│   │   │   │       ├── enterprise_en.json
+│   │   │   │       ├── enterprise_pt.json
+│   │   │   │       ├── contact_es.json
+│   │   │   │       ├── contact_en.json
+│   │   │   │       └── contact_pt.json
+│   │   │   ├── auth/                               # Dominio de autenticación y recuperación de sesión
+│   │   │   │   ├── pages/
+│   │   │   │   │   ├── LoginPage.tsx
+│   │   │   │   │   ├── RegisterPage.tsx
+│   │   │   │   │   ├── ForgotPasswordPage.tsx
+│   │   │   │   │   ├── ResetPasswordPage.tsx
+│   │   │   │   │   ├── MfaChallengePage.tsx
+│   │   │   │   │   └── SsoCallbackPage.tsx
+│   │   │   │   ├── components/
+│   │   │   │   │   ├── AuthBrandHeader.tsx
+│   │   │   │   │   ├── OAuthProviderButtons.tsx
+│   │   │   │   │   └── SessionStatusBanner.tsx
+│   │   │   │   └── locales/                        # Internacionalización POR PÁGINA dentro de auth: {page}_{lang}.json
+│   │   │   │       ├── login_es.json
+│   │   │   │       ├── login_en.json
+│   │   │   │       ├── login_pt.json
+│   │   │   │       ├── register_es.json
+│   │   │   │       ├── register_en.json
+│   │   │   │       ├── register_pt.json
+│   │   │   │       ├── forgot-password_es.json
+│   │   │   │       ├── forgot-password_en.json
+│   │   │   │       ├── forgot-password_pt.json
+│   │   │   │       ├── reset-password_es.json
+│   │   │   │       ├── reset-password_en.json
+│   │   │   │       ├── reset-password_pt.json
+│   │   │   │       ├── mfa-challenge_es.json
+│   │   │   │       ├── mfa-challenge_en.json
+│   │   │   │       ├── mfa-challenge_pt.json
+│   │   │   │       ├── sso-callback_es.json
+│   │   │   │       ├── sso-callback_en.json
+│   │   │   │       └── sso-callback_pt.json
+│   │   │   ├── user/                               # Experiencia de usuario final (alineada con /app y /user)
+│   │   │   │   ├── pages/
+│   │   │   │   │   ├── DashboardHomePage.tsx
+│   │   │   │   │   ├── ProfileSettingsPage.tsx
+│   │   │   │   │   ├── NotificationsPage.tsx
+│   │   │   │   │   └── WorkspaceActivityPage.tsx
+│   │   │   │   ├── modules/                        # Módulos de negocio del usuario con i18n POR PÁGINA
+│   │   │   │   │   ├── funnels/
+│   │   │   │   │   │   ├── pages/
+│   │   │   │   │   │   │   ├── LeadsListPage.tsx
+│   │   │   │   │   │   │   ├── LeadDetailPage.tsx
+│   │   │   │   │   │   │   └── FunnelAnalyticsPage.tsx
+│   │   │   │   │   │   ├── components/
+│   │   │   │   │   │   │   ├── FunnelConversionD3Chart.tsx
+│   │   │   │   │   │   │   ├── LeadStageModal.tsx
+│   │   │   │   │   │   │   └── LeadsPaginationBar.tsx
+│   │   │   │   │   │   └── locales/                # {page}_{lang}.json por página del módulo funnels
+│   │   │   │   │   │       ├── leads-list_es.json
+│   │   │   │   │   │       ├── leads-list_en.json
+│   │   │   │   │   │       ├── lead-detail_es.json
+│   │   │   │   │   │       ├── lead-detail_en.json
+│   │   │   │   │   │       ├── funnel-analytics_es.json
+│   │   │   │   │   │       └── funnel-analytics_en.json
+│   │   │   │   │   ├── projects/
+│   │   │   │   │   │   ├── pages/
+│   │   │   │   │   │   │   ├── ProjectsListPage.tsx
+│   │   │   │   │   │   │   └── ProjectDetailPage.tsx
+│   │   │   │   │   │   ├── components/
+│   │   │   │   │   │   │   ├── ProjectTimelineD3Chart.tsx
+│   │   │   │   │   │   │   ├── LaunchProjectModal.tsx
+│   │   │   │   │   │   │   └── ProjectsPaginationBar.tsx
+│   │   │   │   │   │   └── locales/                # {page}_{lang}.json por página del módulo projects
+│   │   │   │   │   │       ├── projects-list_es.json
+│   │   │   │   │   │       ├── projects-list_en.json
+│   │   │   │   │   │       ├── project-detail_es.json
+│   │   │   │   │   │       └── project-detail_en.json
+│   │   │   │   │   └── campaigns/
+│   │   │   │   │       ├── pages/
+│   │   │   │   │       │   ├── CampaignsListPage.tsx
+│   │   │   │   │       │   └── CampaignDetailPage.tsx
+│   │   │   │   │       ├── components/
+│   │   │   │   │       │   ├── CampaignPerformanceD3Chart.tsx
+│   │   │   │   │       │   └── CampaignFilterModal.tsx
+│   │   │   │   │       └── locales/                # {page}_{lang}.json por página del módulo campaigns
+│   │   │   │   │           ├── campaigns-list_es.json
+│   │   │   │   │           ├── campaigns-list_en.json
+│   │   │   │   │           ├── campaign-detail_es.json
+│   │   │   │   │           └── campaign-detail_en.json
+│   │   │   │   └── locales/                        # {page}_{lang}.json de páginas base de user
+│   │   │   │       ├── dashboard-home_es.json
+│   │   │   │       ├── dashboard-home_en.json
+│   │   │   │       ├── profile-settings_es.json
+│   │   │   │       ├── profile-settings_en.json
+│   │   │   │       ├── notifications_es.json
+│   │   │   │       ├── notifications_en.json
+│   │   │   │       ├── workspace-activity_es.json
+│   │   │   │       └── workspace-activity_en.json
+│   │   │   ├── admin/                              # Consola y módulos de administración con i18n POR PÁGINA
+│   │   │   │   ├── pages/
+│   │   │   │   │   ├── AdminOverviewPage.tsx
+│   │   │   │   │   ├── AuditLogsPage.tsx
+│   │   │   │   │   └── SystemPoliciesPage.tsx
+│   │   │   │   ├── modules/
+│   │   │   │   │   ├── tenants/
+│   │   │   │   │   │   ├── pages/
+│   │   │   │   │   │   │   ├── TenantsListPage.tsx
+│   │   │   │   │   │   │   └── TenantUsersPage.tsx
+│   │   │   │   │   │   ├── components/
+│   │   │   │   │   │   │   ├── TenantQuotaD3Chart.tsx
+│   │   │   │   │   │   │   ├── UserRoleModal.tsx
+│   │   │   │   │   │   │   └── TenantUsersPaginationBar.tsx
+│   │   │   │   │   │   └── locales/                # {page}_{lang}.json por página del módulo tenants
+│   │   │   │   │   │       ├── tenants-list_es.json
+│   │   │   │   │   │       ├── tenants-list_en.json
+│   │   │   │   │   │       ├── tenant-users_es.json
+│   │   │   │   │   │       └── tenant-users_en.json
+│   │   │   │   │   └── usage-billing/
+│   │   │   │   │       ├── pages/
+│   │   │   │   │       │   ├── UsageMetricsPage.tsx
+│   │   │   │   │       │   └── BillingInvoicesPage.tsx
+│   │   │   │   │       ├── components/
+│   │   │   │   │       │   ├── UsageTimeseriesD3Chart.tsx
+│   │   │   │   │       │   └── InvoiceDetailsModal.tsx
+│   │   │   │   │       └── locales/                # {page}_{lang}.json por página del módulo usage-billing
+│   │   │   │   │           ├── usage-metrics_es.json
+│   │   │   │   │           ├── usage-metrics_en.json
+│   │   │   │   │           ├── billing-invoices_es.json
+│   │   │   │   │           └── billing-invoices_en.json
+│   │   │   │   └── locales/                        # {page}_{lang}.json de páginas base de admin
+│   │   │   │       ├── admin-overview_es.json
+│   │   │   │       ├── admin-overview_en.json
+│   │   │   │       ├── audit-logs_es.json
+│   │   │   │       ├── audit-logs_en.json
+│   │   │   │       ├── system-policies_es.json
+│   │   │   │       └── system-policies_en.json
+│   │   │   ├── i18n/                               # Cargador dinámico por página {page}_{lang}.json y caché
+│   │   │   │   ├── i18n.config.ts
+│   │   │   │   ├── page-loader.ts                  # Resuelve y carga {page}_{lang}.json con fallback y validación
+│   │   │   │   └── usePageTranslation.ts             # Hook reactivo por { scope, page, lang }
+│   │   │   └── hooks/                              # Hooks de adaptación React para ViewModels y UI
+│   │   │       ├── useViewModel.ts
+│   │   │       ├── useModalController.ts
+│   │   │       └── usePaginationState.ts
+│   │   └── tests/                                  # Tests locales de la app web (unitarios de UI, rutas, locales)
+│   ├── mobile/                                     # Cliente React Native compartiendo ViewModels, SDK y tokens
+│   │   └── src/
+│   │       ├── landings/
+│   │       ├── auth/
+│   │       ├── user/
+│   │       └── admin/
+│   └── extension/                                  # Extensión Chrome MV3 compartiendo ViewModels y SDK vía SW
+│       └── src/
+│           ├── background/
+│           ├── popup/
+│           ├── sidepanel/
+│           └── content/
+├── packages/
+│   ├── sdk/                                        # SDK tipado agnóstico a plataforma (sdk.{scope}.{module}.{resource})
+│   │   └── src/
+│   │       ├── transport/
+│   │       ├── resources/
+│   │       ├── session/
+│   │       └── types/
+│   ├── core/                                       # Puertos, errores tipados, permisos, rutas y utilidades puras TS
+│   │   └── src/
+│   │       ├── ports/
+│   │       ├── routing/
+│   │       ├── pagination/
+│   │       └── errors/
+│   ├── viewmodels/                                 # ViewModels agnósticos a React/DOM (sin JSX ni librerías UI)
+│   │   ├── landings/
+│   │   ├── auth/
+│   │   ├── user/
+│   │   ├── funnels/
+│   │   ├── projects/
+│   │   ├── campaigns/
+│   │   ├── tenants/
+│   │   └── usage-billing/
+│   ├── brand/                                      # Identidad dinámica por proyecto: colores, isotipo y temas
+│   │   └── src/
+│   │       ├── brand-schema.ts
+│   │       ├── brand-registry.ts                   # Selección/carga de identidad según proyecto/entorno
+│   │       ├── isotype-registry.tsx                # Registro y renderizador tipado del isotipo del proyecto
+│   │       └── css-variables.ts
+│   ├── tokens/                                     # Design tokens (colores semánticos, tipografía, espaciado, radios, z-index)
+│   │   └── src/
+│   ├── ui-web/                                     # Sistema de componentes web: imágenes, D3, paginadores, modales, Motion
+│   │   └── src/
+│   │       ├── primitives/                         # Base UI / Radix / shadcn wrappers accesibles
+│   │       ├── image/                              # SmartImage, PictureAsset, Isotype, Avatar, fallback y lazy loading
+│   │       ├── charts/                             # D3CanvasChart, D3SvgChart, ejes, escalas, tooltips, resize observer
+│   │       ├── pagination/                         # PaginationBar, CursorPager, PageSizeSelector, estado en URL
+│   │       ├── modal/                              # AnimatedModal, ConfirmDialog, DrawerModal, focus trap + Motion
+│   │       └── motion/                             # MotionPrimitives, PageTransition, StaggerList, ReducedMotionGuard
+│   └── ui-native/                                  # Componentes nativos equivalentes para React Native
+└── tests/                                          # Suite de pruebas centralizada multi-nivel y por dominio
+    ├── _platform/                                  # Arquitectura, contratos, seguridad, accesibilidad y rendimiento
+    │   ├── architecture/
+    │   ├── contracts/
+    │   ├── i18n/
+    │   ├── brand/
+    │   ├── security/
+    │   ├── a11y/
+    │   └── perf/
+    ├── landings/                                   # Tests de páginas de landing, {page}_{lang}.json, imágenes y Motion
+    │   ├── unit/
+    │   ├── integration/
+    │   └── e2e/
+    ├── auth/                                       # Tests de login, registro, MFA, SSO, tokens y guards
+    │   ├── unit/
+    │   ├── integration/
+    │   ├── contract/
+    │   └── e2e/
+    ├── user/                                       # Tests de experiencia usuario, módulos, paginación, modales y D3
+    │   ├── unit/
+    │   ├── integration/
+    │   ├── contract/
+    │   └── e2e/
+    └── admin/                                      # Tests de administración, tenants, permisos, auditoría y gráficos D3
+        ├── unit/
+        ├── integration/
+        ├── contract/
+        └── e2e/
 ```
 
-Feature folders inside each app follow the backend slice names:
+---
+
+## 4. Stack tecnológico recomendado por capacidad y módulo
+
+Para mantener una ingeniería moderna, tipada, mantenible y de alto rendimiento,
+cada capacidad del frontend se asocia a librerías especializadas en lugar de
+reinventar primitivas críticas o mezclar múltiples soluciones redundantes para la
+misma tarea.
+
+| Capacidad / *Slice* | Librería / Estándar Recomendado | Rol en la arquitectura | Alternativa válida bajo ADR |
+|---|---|---|---|
+| **Framework UI & Estado React** | **React 19** + **TypeScript** (`strict: true`) | *Views*, suscripción a ViewModels (`useSyncExternalStore`), composición declarativa y accesibilidad | — |
+| **Animaciones, Gestos y Transiciones** | **Motion** (`motion/react` — antes Framer Motion) | Animaciones declarativas, `AnimatePresence` para modales/rutas, `layout` / *shared layout*, gestos (`whileHover`, `whileTap`, `drag`), *scroll progress* (`useScroll`) y `<MotionConfig reducedMotion="user">` | CSS transitions nativas para micro-transiciones puramente estáticas |
+| **Visualización de Datos y Gráficos** | **D3.js** (`d3` + `@types/d3` o módulos granulares `d3-scale`, `d3-shape`, `d3-axis`, `d3-selection`, `d3-zoom`, `d3-brush`, `d3-array`, `d3-hierarchy`) | Gráficos de líneas/áreas, barras, embudos (*funnels*), *heatmaps*, grafos, mapas/proyecciones, ejes, escalas, *zoom/pan*, *brushing* y *tooltips* interactivos | — (Requerido por especificación para gráficos a medida e interactivos) |
+| **Enrutamiento Tipado** | **TanStack Router** | Rutas tipadas por segmento, búsqueda/paginación/filtros tipados en URL (`searchParams`), *loaders*, *guards* y *code-splitting* por dominio (`landings`, `auth`, `user`, `admin`) | React Router v7 (modo librería o *framework*) |
+| **Caché de Datos y Sincronización** | **TanStack Query** (detrás de un puerto/adaptador de caché invocado por ViewModels/SDK) | Caché de consultas, *stale-while-revalidate*, invalidación jerárquica por clave `[scope, module, resource, ...]`, reintentos y estado *offline* | Adaptador propio de caché sobre el puerto del SDK |
+| **Tablas y Paginación** | **TanStack Table** + componente propio `PaginationBar` / `CursorPager` | Ordenamiento, selección múltiple, columnas tipadas y *row models* combinados con paginación por cursor, *keyset* o página/tamaño sincronizada con URL | — |
+| **Formularios y Validación** | **Zod** + **TanStack Form** (o *React Hook Form* vía adaptador) | Esquemas de validación compartidos, mensajes de error tipados y sincronización limpia con comandos del ViewModel | — |
+| **Primitivas UI Accesibles** | **Base UI** (`@base-ui-components/react`) o **Radix Primitives** + **Tailwind CSS** (tokens en variables CSS) | Diálogos/modales, *popovers*, *dropdowns*, *selects*, *tabs*, *tooltips* con foco gestionado, *escape*, *ARIA* y portales seguros | Componentes propios construidos sobre primitivas accesibles |
+| **Internacionalización (`{page}_{lang}.json`)** | **i18next** + cargador dedicado `page-loader.ts` (`{page}_{lang}.json`) | Carga bajo demanda por `{page}_{lang}.json` en `landings`, `auth`, `user`, `admin` y cada módulo; interpolación segura, pluralización y *fallback* de idioma | — |
+| **Pruebas Unitarias, Integración y E2E** | **Vitest** + **Testing Library** + **MSW** + **Playwright** | Pruebas unitarias de ViewModels/SDK/cargadores, integración con *mocks* HTTP/SSE/WS, pruebas de accesibilidad (`axe-core`) y pruebas E2E en navegador real | — |
+
+---
+
+## 5. Internacionalización por página (`{page}_{lang}.json`) en `landings` y todos los módulos
+
+El requisito de internacionalización por página establece que **cada página de
+`landings`** y **cada página de cada módulo** (en `auth`, `user`, `admin` y
+submódulos de dominio) tenga su propio archivo de traducción por página e
+idioma siguiendo el patrón:
 
 ```text
-apps/web/src/features/funnels/
-  views/                  # LeadDetailView, LeadListView
-  routes/                 # route definitions and guards for this module
-apps/web/src/layouts/     # AppLayout, AdminLayout, PartnerLayout
-apps/web/src/routes/      # route tree that mirrors PLAYBOOK_URLS
+{page}_{lang}.json
 ```
 
-`packages/viewmodels/funnels` is the ViewModel half of the same feature, shared
-by web, native and extension.
+Ejemplos concretos:
 
-## 3. The SDK
+* En `apps/web/src/landings/locales/`:
+  * `home_es.json`, `home_en.json`, `home_pt.json`
+  * `pricing_es.json`, `pricing_en.json`, `pricing_pt.json`
+  * `features_es.json`, `features_en.json`, `features_pt.json`
+* En `apps/web/src/auth/locales/`:
+  * `login_es.json`, `login_en.json`, `login_pt.json`
+  * `register_es.json`, `register_en.json`, `register_pt.json`
+  * `mfa-challenge_es.json`, `mfa-challenge_en.json`, `mfa-challenge_pt.json`
+* En `apps/web/src/user/modules/funnels/locales/`:
+  * `leads-list_es.json`, `leads-list_en.json`, `leads-list_pt.json`
+  * `lead-detail_es.json`, `lead-detail_en.json`, `lead-detail_pt.json`
+  * `funnel-analytics_es.json`, `funnel-analytics_en.json`, `funnel-analytics_pt.json`
+* En `apps/web/src/admin/modules/tenants/locales/`:
+  * `tenants-list_es.json`, `tenants-list_en.json`, `tenants-list_pt.json`
+  * `tenant-users_es.json`, `tenant-users_en.json`, `tenant-users_pt.json`
 
-### 3.1 Shape mirrors the URL playbook
+### 5.1 Reglas de diseño y carga de `{page}_{lang}.json`
 
-```text
-GET  /api/v1/app/funnels/leads/{leadId}
-  → sdk.app.funnels.leads.get(leadId)
+1. **Cohesión por página:** Cada archivo `{page}_{lang}.json` contiene
+   exclusivamente las claves visibles de esa página y sus subcomponentes
+   directos (títulos, subtítulos, etiquetas de campos, textos de botones,
+   mensajes de validación, encabezados de tabla, etiquetas de gráficos/modales,
+   `alt` de imágenes e isotipo).
+2. **Claves comunes compartidas acotadas:** Solo los elementos transversales
+   del shell o marca (por ejemplo `brand`, `navigation`, `commonActions`,
+   `pagination`, `statusLabels`) viven en un espacio común mínimo; el resto
+   vive en `{page}_{lang}.json`.
+3. **Carga dinámica y caché en memoria:** Al navegar a una página (por ejemplo
+   `pricing` en `landings` o `leads-list` en `user/modules/funnels`), el
+   cargador solicita `{page}_{lang}.json` para el idioma activo (`lang`),
+   respaldándose en el idioma por defecto (`defaultLang`, p. ej. `es` o `en`)
+   si el idioma solicitado falta o está incompleto, y cacheando el diccionario
+   resuelto por `(namespace, page, lang)`.
+4. **Sin textos literales en ViewModels ni en Views:** Los ViewModels emiten
+   códigos/claves o estados estructurados; las Views resuelven el texto mediante
+   el *hook* de página `usePageTranslation({ domain, module, page })`.
+5. **Validación en CI:** Un *test* de plataforma (`tests/_platform/i18n/`)
+   verifica que todas las páginas declaradas en las rutas tengan sus archivos
+   `{page}_{lang}.json` para los idiomas soportados, que sean JSON válido, que
+   no haya claves huérfanas o rotas y que la interpolación no falle.
 
-GET  /api/v1/admin/tenants/{tenantId}/users
-  → sdk.admin.tenants.users.list(tenantId, { cursor, limit })
+### 5.2 Ejemplo de `{page}_{lang}.json`
 
-POST /api/v1/admin/tenants/{tenantId}/users/{userId}/suspend
-  → sdk.admin.tenants.users.suspend(tenantId, userId)
+`apps/web/src/landings/locales/pricing_es.json`:
 
-POST /api/v1/app/projects/{projectId}/launch
-  → sdk.app.projects.launch(projectId, input)
-```
-
-Rules:
-
-- The SDK namespace is `{userType}.{module}.{resource}`; resource methods are
-  `list`, `get`, `create`, `update`, `delete`, plus verb methods for state
-  transitions (`suspend`, `launch`).
-- The `{tenantId}` argument is explicit on admin and multi-tenant routes
-  (first parameter). On `/app` routes the active tenant comes from the session
-  (see 3.3).
-- A path is built in exactly one place (the resource definition). Views and
-  ViewModels never concatenate URLs.
-- Types are **generated from the backend OpenAPI contract**; hand-written
-  DTOs are forbidden. A contract change produces a typed compile error in
-  clients, not a runtime surprise.
-- Versioning: the SDK targets one API version (`/api/v1`). A breaking API
-  change creates `v2` resources in the SDK alongside `v1` during the
-  deprecation window. SDK package follows semver.
-
-### 3.2 Transport and interceptors
-
-One `HttpClient` built on `fetch` (available on web, React Native, and the
-extension service worker). Interceptors, in order:
-
-1. **Auth**: attaches `Authorization: Bearer <token>` from `TokenStore`;
-   on `401` performs a single-flight refresh and replays the request once;
-   if refresh fails, emits `session-expired`.
-2. **Tenant**: attaches `X-Tenant-Id` from the active session tenant.
-3. **Correlation**: attaches `X-Correlation-Id` (generated per call).
-4. **Idempotency**: adds `Idempotency-Key` on mutating calls marked
-   retryable.
-5. **Retry**: exponential backoff with jitter for network errors, `429`, `5xx`
-   on idempotent calls only.
-6. **Error mapping**: converts the backend error envelope into a typed
-   `SdkError`.
-
-Every call accepts an `AbortSignal` so ViewModels can cancel on unmount.
-
-### 3.3 Session and active tenant
-
-- `Session` holds `user`, `activeRole`, `activeTenantId`, `permissions[]`
-  (`module.resource.action`) and token state. It is the single source for the
-  UI's notion of "who am I".
-- Switching organization or role updates the session, clears the query cache
-  and re-fetches permissions.
-- The SDK never infers rights from the route. It only surfaces what the
-  backend returns.
-
-### 3.4 Errors
-
-```ts
-type SdkError =
-  | { kind: 'unauthenticated' }                                  // 401
-  | { kind: 'forbidden'; requiredPermission?: string }           // 403 (FORBIDDEN)
-  | { kind: 'not-found' }                                        // 404
-  | { kind: 'conflict' }                                         // 409
-  | { kind: 'validation'; fields: Record<string, string> }       // 400/422
-  | { kind: 'rate-limited'; retryAfterMs?: number }              // 429
-  | { kind: 'network' }                                          // offline, timeout
-  | { kind: 'server'; correlationId?: string };                  // 5xx
-```
-
-ViewModels translate `SdkError` into view state; they never inspect raw HTTP.
-
-### 3.5 Platform ports
-
-The SDK stays platform-agnostic by receiving ports at construction:
-
-```ts
-const sdk = createSdk({
-  baseUrl,
-  transport: fetchTransport,          // or an extension messaging transport
-  tokenStore,                         // platform adapter
-  clock,
-});
-```
-
-| Platform | `TokenStore` | Notes |
-|---|---|---|
-| Web | In-memory access token + refresh via `httpOnly`, `Secure`, `SameSite` cookie | Never `localStorage` for refresh tokens |
-| React Native | Keychain / Keystore (secure storage) | Biometric unlock optional |
-| Extension | `chrome.storage.session` (access only) + a backend-issued extension-scoped, revocable token for refresh; never a refresh token in `storage.local` | Held only by the service worker |
-
-## 4. MVVM conventions
-
-### 4.1 ViewModel contract
-
-A ViewModel is a **framework-free** object that returns **state** and
-**commands**. It imports no React, no platform API and no view code; a thin
-binding in the view layer subscribes to it. This is what makes the same
-ViewModel run on web, native and extension.
-
-```ts
-// packages/viewmodels/funnels/lead-detail-view-model.ts
-export interface LeadDetailServices {
-  readonly sdk: Sdk;
-  readonly navigator: Navigator;
-  readonly notifier: Notifier;
-  readonly permissions: Permissions;
-}
-
-export function createLeadDetailViewModel(
-  leadId: string,
-  { sdk, navigator, notifier, permissions }: LeadDetailServices,
-) {
-  const lead = sdk.query.lead(leadId);            // injected cache/query port
-  const move = sdk.command.updateLeadStage(leadId);
-
-  return {
-    get status() { return lead.status; },          // 'loading' | 'ready' | 'empty' | 'forbidden' | 'not-found' | 'error' | 'offline'
-    get lead() { return lead.value && toLeadVM(lead.value); },
-    get canEdit() { return permissions.can('funnels.leads.update'); }, // UI affordance only
-    moveToStage(stage: Stage) { return move.run({ stage }); },
-    get isMoving() { return move.pending; },
-    openCampaign() { navigator.go(routes.app.campaign(lead.value!.campaignId)); },
-    subscribe(listener: () => void) { return lead.subscribe(listener); },
-  };
+```json
+{
+  "pageTitle": "Planes y precios transparentes",
+  "pageSubtitle": "Escala tu operación sin sorpresas ni bloqueos ocultos.",
+  "brandIsotypeAlt": "Isotipo del proyecto",
+  "heroImageAlt": "Panel interactivo de métricas y embudos en tiempo real",
+  "billingCycle": {
+    "monthly": "Mensual",
+    "annual": "Anual (ahorra hasta un 20%)",
+    "badgeSave": "Ahorro anual"
+  },
+  "tiers": {
+    "starter": {
+      "name": "Starter",
+      "cta": "Comenzar gratis",
+      "description": "Ideal para equipos que inician su operación."
+    },
+    "growth": {
+      "name": "Growth",
+      "cta": "Probar Growth",
+      "description": "Analítica avanzada con D3, automatización y colaboración."
+    },
+    "enterprise": {
+      "name": "Enterprise",
+      "cta": "Hablar con ventas",
+      "description": "Gobernanza multi-tenant, auditoría, SSO y SLA dedicado."
+    }
+  },
+  "chart": {
+    "title": "Proyección de costo por volumen de eventos",
+    "xAxisLabel": "Eventos mensuales (miles)",
+    "yAxisLabel": "Costo estimado (USD)"
+  }
 }
 ```
 
-The React binding lives in the view layer and only subscribes and re-renders:
+---
+
+## 6. Imágenes, D3.js, paginación, modales y motion en React
+
+### 6.1 Gestión de imágenes e isotipo
+
+* **Optimización y formatos modernos:** Servir imágenes en formatos modernos
+  (`AVIF` / `WebP` con *fallback* `PNG`/`JPG` o SVG vectorial para isotipos e
+  íconos) mediante `<picture>` y atributos `width`, `height`, `srcSet`, `sizes`,
+  `loading="lazy"` (para imágenes fuera del *above-the-fold*) y `decoding="async"`.
+* **Evitar *Cumulative Layout Shift* (CLS):** Toda imagen o isotipo debe
+  reservar su relación de aspecto o dimensiones explícitas antes de cargar.
+* **Estados de carga y error:** Si una imagen remota o de *asset* falla, el
+  componente `SmartImage` muestra un *fallback* limpio con el color/isotipo del
+  proyecto y atributo `alt` descriptivo, evitando íconos rotos del navegador.
+
+### 6.2 Gráficos y visualizaciones interactivas con D3.js
+
+**D3.js** se utiliza para visualizaciones de datos interactivas, analíticas y
+personalizadas (series temporales, embudos de conversión, distribución por
+etapas, mapas/jerarquías, gráficos comparativos en `user` y `admin`, y
+visualizaciones demostrativas en `landings`).
+
+Reglas estrictas para integrar **D3.js** con **React 19**:
+
+1. **Separación de responsabilidades (DOM / SVG vs. Estado React):**
+   * Los datos, filtros, rangos y selecciones viven en el **ViewModel** y en
+     las props de la vista.
+   * El componente D3 encapsula el contenedor `<svg>` o `<canvas>`, calcula
+     escalas (`d3.scaleLinear`, `d3.scaleBand`, `d3.scaleTime`, `d3.scaleOrdinal`),
+     generadores de formas (`d3.line`, `d3.area`, `d3.arc`), ejes (`d3.axisBottom`,
+     `d3.axisLeft`), transiciones, *zoom/brush* e interacción de *hover/click*.
+2. **Actualización limpia y limpieza de recursos:**
+   * Usar `useRef` sobre el contenedor SVG/canvas y `useEffect` / `useLayoutEffect`
+     con limpieza (`cleanup`) al desmontar o cambiar de contenedor, además de
+     `ResizeObserver` para adaptabilidad responsiva sin desbordamientos.
+   * Aplicar colores de la identidad del proyecto y la paleta de gráficos
+     (`brand.charts.palette`).
+3. **Accesibilidad en gráficos D3:**
+   * Incluir `<title>`, `<desc>` y atributos `role="img"` / `aria-label`
+     internacionalizados desde `{page}_{lang}.json`, más una tabla de datos o
+     resumen textual accesible para lectores de pantalla cuando el gráfico sea
+     clave para la toma de decisiones.
+
+### 6.3 Paginación consistente en listas y tablas
+
+Todas las listas de gran volumen (`leads`, `projects`, `campaigns`, `tenants`,
+`users`, `audit-logs`, `billing-invoices`) deben usar un modelo de paginación
+explícito soportado por el SDK y el ViewModel:
+
+* **Soporte de estrategias:**
+  * **Cursor / *Keyset pagination*** (`cursor`, `nextCursor`, `prevCursor`,
+    `hasMore`, `limit`) para flujos en tiempo real o conjuntos grandes y
+    mutables.
+  * **Offset / Page pagination** (`page`, `pageSize`, `totalItems`, `totalPages`)
+    cuando la API y la vista requieran salto directo a página y selector de
+    tamaño (`10`, `25`, `50`, `100`).
+* **Sincronización con la URL (`searchParams`):** El estado de página/cursor,
+  `pageSize`, ordenamiento (`sortBy`, `sortDir`) y filtros se refleja en los
+  parámetros de consulta de la URL para que el enlace sea compartible,
+  recargable y compatible con el botón atrás/adelante del navegador.
+* **Componente `PaginationBar`:** Muestra rango visible (`mostrando X–Y de Z` o
+  `página N`), controles anterior/siguiente, selector de tamaño de página y
+  deshabilitación automática durante `isLoading` o `isFetching`, evitando doble
+  clic accidental.
+
+### 6.4 Modales accesibles y animados con Motion
+
+Los modales (confirmaciones destructivas, edición de etapa de *lead*, asignación
+de roles en `admin`, inspección de facturas, filtros avanzados o vistas previas)
+combinan **accesibilidad de primitivas UI** (`Base UI` / `Radix` Dialog) con
+**Motion** (`motion/react`):
+
+* **Ciclo de vida animado (`AnimatePresence`):** Montaje y desmontaje suave con
+  transiciones de opacidad y escala/desplazamiento (`initial`, `animate`, `exit`),
+  respetando `<MotionConfig reducedMotion="user">`.
+* **Accesibilidad obligatoria:** Atrapar el foco dentro del modal abierto,
+  devolver el foco al elemento disparador al cerrar, cerrar con `Escape` y
+  *backdrop* (cuando no sea una acción crítica bloqueante), y vincular `aria-labelledby`
+  y `aria-describedby` desde `{page}_{lang}.json`.
+* **Control desde ViewModel / `ModalService`:** El ViewModel decide cuándo se
+  abre un modal de flujo (por ejemplo `openStageModal(leadId)` o
+  `confirmDelete(userId)`), recibe el resultado tipado y ejecuta el comando
+  correspondiente en el SDK.
+
+### 6.5 Motion en todo el frontend (`motion/react`)
+
+**Motion** se utiliza de forma intencional y medida en:
+
+* Transiciones de secciones y *micro-interactions* en `landings` (entrada de
+  *hero*, *scroll progress* vinculada con `useScroll`, tarjetas interactivas con
+  `whileHover` / `whileTap`).
+* Modales, *drawers*, *toasts* y *tabs* (`AnimatePresence` y animaciones de
+  *layout* compartidas).
+* Transiciones suaves de estado en `user` y `admin` sin retrasar la
+  interactividad ni bloquear el hilo principal.
+* **Regla de oro de rendimiento y accesibilidad:** Animar preferentemente
+  propiedades aceleradas por GPU (`transform`: `x`, `y`, `scale`, `rotate` y
+  `opacity`), evitar animar propiedades de *layout* pesadas en listas grandes
+  con cientos de nodos, y honrar siempre `prefers-reduced-motion`.
+
+---
+
+## 7. Patrones de diseño en el frontend (MVVM + SDK)
+
+### 7.1 Patrón ViewModel agnóstico con suscripción reactiva
 
 ```ts
-// apps/web/src/views/useLeadDetailViewModel.ts
-export function useLeadDetailViewModel(leadId: string) {
-  const services = useServices();                  // platform composition root
-  const vm = useMemo(() => createLeadDetailViewModel(leadId, services), [leadId, services]);
-  useSyncExternalStore(vm.subscribe, () => vm);    // or the platform equivalent
-  return vm;
+// packages/viewmodels/funnels/leads-list.vm.ts
+export type UiStatus =
+  | 'idle'
+  | 'loading'
+  | 'ready'
+  | 'empty'
+  | 'offline'
+  | 'forbidden'
+  | 'not-found'
+  | 'error';
+
+export interface PaginationMeta {
+  page: number;
+  pageSize: number;
+  totalItems: number | null;
+  nextCursor: string | null;
+  hasMore: boolean;
+}
+
+export interface LeadsListVmState {
+  status: UiStatus;
+  items: LeadItemVm[];
+  pagination: PaginationMeta;
+  searchQuery: string;
+  selectedStage: string | null;
+  activeLeadForModal: LeadItemVm | null;
+  errorMessageKey: string | null;
+  correlationId: string | null;
+}
+
+export interface LeadsListViewModel {
+  getState(): LeadsListVmState;
+  subscribe(listener: () => void): () => void;
+  load(params?: { page?: number; pageSize?: number; cursor?: string | null; q?: string; stage?: string | null }): Promise<void>;
+  setPage(page: number): Promise<void>;
+  setPageSize(pageSize: number): Promise<void>;
+  nextCursorPage(): Promise<void>;
+  openStageModal(leadId: string): void;
+  closeStageModal(): void;
+  confirmStageChange(leadId: string, nextStage: string): Promise<boolean>;
+  destroy(): void;
 }
 ```
 
-Rules:
+### 7.2 Patrón SDK tipado por dominio (`sdk.{userType}.{module}.{resource}`)
 
-- Returns plain data and functions. The View never receives raw SDK objects
-  when a presentation shape is needed (use a mapper such as `toLeadVM`).
-- Every ViewModel exposes an explicit **status**: `loading`, `ready`, `empty`,
-  `forbidden`, `not-found`, `error`, `offline`. Views render all of them.
-- One ViewModel per screen or per significant component; not one global store.
-- Side effects (navigation, toasts, analytics, clipboard, share) go through
-  **ports** (`Navigator`, `Notifier`, `Analytics`). That is what makes the
-  ViewModel identical on web, native and extension.
-- Services come from the platform composition root and are passed in as
-  arguments. ViewModels do not import singletons, React context or hooks.
-- The framework binding is per platform and disposable: React uses
-  `useSyncExternalStore` (or an equivalent subscription hook), native uses the
-  platform's observation mechanism, the extension uses its RPC client.
+```ts
+// packages/sdk/src/resources/app/funnels.leads.ts
+export interface ListLeadsQuery {
+  page?: number;
+  pageSize?: number;
+  cursor?: string | null;
+  q?: string;
+  stage?: string | null;
+  signal?: AbortSignal;
+}
 
-### 4.2 View contract
+export interface PaginatedResult<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  totalItems: number | null;
+  nextCursor: string | null;
+  hasMore: boolean;
+}
 
-- A View calls one framework binding hook and renders. No `fetch`, no SDK
-  import, no business conditions beyond "show this status".
-- Views are **not shared** between DOM and native. They share ViewModels, SDK,
-  tokens and test fixtures. If the team later adopts a cross-platform view
-  layer (for example `react-native-web`), it changes `ui-*` only, never the
-  layers below.
-- Components are split into **screen views** (bound to a ViewModel) and
-  **presentational components** (props only, in `ui-web`/`ui-native`).
+export interface AppFunnelsLeadsResource {
+  list(query: ListLeadsQuery): Promise<PaginatedResult<LeadDto>>;
+  get(leadId: string, signal?: AbortSignal): Promise<LeadDto>;
+  updateStage(
+    leadId: string,
+    payload: { stage: string },
+    options?: { idempotencyKey?: string; signal?: AbortSignal },
+  ): Promise<LeadDto>;
+}
+```
 
-### 4.3 State management
+### 7.3 Patrón componente gráfico D3.js encapsulado y responsivo
 
-| State | Where |
+```tsx
+// apps/web/src/user/modules/funnels/components/FunnelConversionD3Chart.tsx
+import { useEffect, useRef } from 'react';
+import * as d3 from 'd3';
+
+export interface FunnelStageDatum {
+  stage: string;
+  count: number;
+}
+
+interface FunnelConversionD3ChartProps {
+  data: FunnelStageDatum[];
+  colors: string[];
+  ariaLabel: string;
+  height?: number;
+}
+
+export function FunnelConversionD3Chart({
+  data,
+  colors,
+  ariaLabel,
+  height = 280,
+}: FunnelConversionD3ChartProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const svgEl = svgRef.current;
+    if (!container || !svgEl) return;
+
+    const renderChart = () => {
+      const width = Math.max(container.clientWidth, 320);
+      const margin = { top: 16, right: 20, bottom: 36, left: 48 };
+      const innerWidth = Math.max(width - margin.left - margin.right, 100);
+      const innerHeight = Math.max(height - margin.top - margin.bottom, 80);
+
+      const svg = d3.select(svgEl);
+      svg.selectAll('*').remove();
+      svg.attr('viewBox', `0 0 ${width} ${height}`).attr('width', '100%').attr('height', height);
+
+      const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+      const xScale = d3
+        .scaleBand<string>()
+        .domain(data.map((d) => d.stage))
+        .range([0, innerWidth])
+        .padding(0.24);
+
+      const maxVal = d3.max(data, (d) => d.count) ?? 0;
+      const yScale = d3
+        .scaleLinear()
+        .domain([0, maxVal === 0 ? 1 : maxVal * 1.1])
+        .nice()
+        .range([innerHeight, 0]);
+
+      const colorScale = d3
+        .scaleOrdinal<string>()
+        .domain(data.map((d) => d.stage))
+        .range(colors.length > 0 ? colors : ['#2563eb', '#0ea5e9', '#10b981', '#f59e0b']);
+
+      g.append('g')
+        .attr('transform', `translate(0,${innerHeight})`)
+        .call(d3.axisBottom(xScale));
+
+      g.append('g').call(d3.axisLeft(yScale).ticks(5));
+
+      g.selectAll('rect.funnel-bar')
+        .data(data, (d) => (d as FunnelStageDatum).stage)
+        .join('rect')
+        .attr('class', 'funnel-bar')
+        .attr('x', (d) => xScale(d.stage) ?? 0)
+        .attr('y', innerHeight)
+        .attr('width', xScale.bandwidth())
+        .attr('height', 0)
+        .attr('rx', 6)
+        .attr('fill', (d) => colorScale(d.stage))
+        .transition()
+        .duration(350)
+        .attr('y', (d) => yScale(d.count))
+        .attr('height', (d) => Math.max(0, innerHeight - yScale(d.count)));
+    };
+
+    renderChart();
+
+    const observer = new ResizeObserver(() => {
+      renderChart();
+    });
+    observer.observe(container);
+
+    return () => {
+      observer.disconnect();
+      d3.select(svgEl).selectAll('*').remove();
+    };
+  }, [data, colors, height]);
+
+  return (
+    <div ref={containerRef} className="w-full">
+      <svg ref={svgRef} role="img" aria-label={ariaLabel} className="block w-full overflow-visible" />
+    </div>
+  );
+}
+```
+
+### 7.4 Patrón modal animado con Motion y accesibilidad
+
+```tsx
+// packages/ui-web/src/modal/AnimatedModal.tsx
+import type { ReactNode } from 'react';
+import { useEffect } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+
+interface AnimatedModalProps {
+  open: boolean;
+  onClose: () => void;
+  titleId: string;
+  title: string;
+  children: ReactNode;
+}
+
+export function AnimatedModal({ open, onClose, titleId, title, children }: AnimatedModalProps) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 6 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+            className="w-full max-w-lg rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-6 text-[var(--color-text-primary)] shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <h2 id={titleId} className="text-lg font-semibold">
+                {title}
+              </h2>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Cerrar"
+                className="rounded-md px-2 py-1 text-sm opacity-75 hover:opacity-100"
+              >
+                ✕
+              </button>
+            </div>
+            {children}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+```
+
+---
+
+## 8. Anti-patrones (rechazar en revisión de código)
+
+| Anti-patrón | Por qué falla y qué hacer en su lugar |
 |---|---|
-| Server state (lists, details) | Owned by the ViewModel through an injected cache/query port, keyed by `[userType, module, resource, tenantId?, params]`; the platform binding may use TanStack Query or an equivalent |
-| Session | `Session` object from the SDK, exposed to the ViewModel through a port |
-| Filters, sort, pagination, selected tab | **URL query string** on web and extension pages; navigation params on native |
-| Form state | ViewModel (plain state); the platform binding may use a form library |
-| Ephemeral UI state (open/closed) | Local component state in the View |
-| Global client store | Avoid; add only for a proven cross-screen need |
+| **Llamadas al SDK o `fetch` dentro de Views o ViewModels de React** | Rompe la separación MVVM, impide probar ViewModels sin red/DOM y expone detalles HTTP a la capa visual. Canalizar toda llamada a través de los recursos tipados del `sdk` invocados por el ViewModel. |
+| **Importar `react`, `d3` o `motion/react` dentro de `packages/viewmodels`** | Acopla la lógica de presentación al *framework* y rompe la reutilización entre web, móvil y extensión. Mantener los ViewModels en TypeScript puro. |
+| **Un único archivo gigante `translations.json` en lugar de `{page}_{lang}.json`** | Aumenta el tamaño inicial descargado, mezcla claves de `landings`, `auth`, `user` y `admin`, y dificulta la auditoría de cobertura por página. Usar `{page}_{lang}.json` en `landings` y en cada módulo. |
+| **Colores e isotipo *hardcodeados* en componentes de negocio** | Impide adaptar el frontend a distintos proyectos o temas sin tocar vistas. Leer colores semánticos, paleta de gráficos D3 y el isotipo desde `packages/brand` y `packages/tokens`. |
+| **Mutaciones directas de SVG con D3 sin limpieza ni `ResizeObserver`** | Deja nodos huérfanos, *event listeners* duplicados o gráficos fijos que no se adaptan al contenedor. Limpiar en `useEffect` *cleanup* y observar dimensiones con `ResizeObserver`. |
+| **Paginación sin sincronizar con URL ni deshabilitar controles durante carga** | Provoca estados inconsistentes al recargar o navegar hacia atrás, o envíos duplicados al hacer clics rápidos. Sincronizar página/cursor/filtros y bloquear acciones en curso. |
+| **Modales sin `AnimatePresence`, sin `role="dialog"` / `Escape` o sin respetar `reducedMotion`** | Dañan la accesibilidad por teclado/lector de pantalla o ignoran las preferencias de movimiento del usuario. Envolver con `<MotionConfig reducedMotion="user">` y cumplir semántica ARIA. |
+| **Confiar en guards de ruta o en `can()` como seguridad real** | Los guards de `landings`/`auth`/`user`/`admin` son UX y navegación; el backend siempre debe validar sesión, *tenant*, permisos y propiedad del recurso. |
 
-Query-key convention mirrors the URL, so invalidation is predictable:
-`['app','funnels','leads']` invalidates every lead query for the end user;
-`['admin','tenants',tenantId,'users']` invalidates that tenant's admin view.
+---
 
-## 5. Adapting to the URL playbook
+## 9. Estrategia de pruebas y estructura en `tests/`
 
-### 5.1 Web SPA routes
+La estrategia de pruebas cubre cada dominio (`landings`, `auth`, `user`, `admin`)
+y los controles transversales (`_platform`) con los siguientes niveles:
 
-The route tree is the frontend half of `PLAYBOOK_URLS.md` and uses the same
-segments:
+* **Unitarias (`unit/`):** Validación de ViewModels con SDK *fake* y puertos *mock*,
+  cargador `{page}_{lang}.json` (incluyendo *fallback* de idioma y claves
+  faltantes), validador de identidad de marca (colores e isotipo), lógica de
+  paginación y estado de modales.
+* **Integración (`integration/`):** Interacción de SDK + interceptores + caché
+  con **MSW** (*Mock Service Worker*), flujos completos de autenticación y
+  renovación de token, cambio de página/cursor y filtros, y flujo de modal +
+  comando + actualización de estado.
+* **Contrato (`contract/`):** Verificación de contratos de rutas, permisos,
+  códigos de error y esquemas de datos frente a `contracts/v1/` y *fixtures*
+  compartidos.
+* **Plataforma (`tests/_platform/`):**
+  * `architecture/`: reglas de importación entre `views`, `viewmodels`, `sdk`,
+    `core` y `brand`.
+  * `i18n/`: integridad de todos los `{page}_{lang}.json` en `landings`,
+    `auth`, `user` y `admin`.
+  * `brand/`: presencia y validez de colores e isotipos por proyecto.
+  * `a11y/`: auditoría de accesibilidad (`axe-core`), roles ARIA, contraste y
+    `prefers-reduced-motion`.
+  * `perf/`: presupuestos de rendimiento, carga de imágenes, rendimiento de
+    renderizado D3 y transiciones con Motion.
+* **End-to-End (`e2e/`):** Recorridos críticos en navegador con **Playwright**
+  sobre `landings` (cambio de idioma `{page}_{lang}.json`, navegación,
+  animaciones/gráficos), `auth` (inicio de sesión, errores, redirección),
+  `user` (listado paginado, gráfico D3, modal de acción, estados vacíos/error)
+  y `admin` (gestión de *tenants*/usuarios, métricas D3, *guards* y control de
+  acceso).
 
-```text
-/{userType}/{module}/{resource}[/{resourceId}[/{subresource}]]
+---
 
-/app/projects/:projectId
-/app/projects/:projectId/funnels/:funnelId
-/app/funnels/leads/:leadId
-/admin/tenants/:tenantId/users
-/admin/tenants/:tenantId/usage
-/admin/tenants/:tenantId/billing
-/partner/campaigns/:campaignId
-/public/pricing
-```
+## 10. Checklist de aceptación (Definition of Done)
 
-With a file-based router, route groups mirror the playbook:
-
-```text
-app/
-  app/(authenticated)/funnels/leads/[leadId]/page
-  admin/(admin)/tenants/[tenantId]/users/page
-  partner/(partner)/campaigns/[campaignId]/page
-  public/pricing/page
-  login/page
-  403/page
-```
-
-Rules:
-
-- **One layout and one guard per `{userType}`**: `AppLayout`, `AdminLayout`
-  (admin sidebar + admin role guard), `PartnerLayout`, `PublicLayout`.
-- **Code-split per `{userType}`**: the admin bundle is not loaded for `/app`
-  users. This is for performance and surface reduction, **not** for
-  security.
-- `{tenantId}` appears in the URL only where the URL playbook includes it
-  (admin and cross-tenant routes). On `/app` routes the active tenant is the
-  session's.
-- Route builders live in `core` (`routes.app.lead(leadId)`,
-  `routes.admin.tenantUsers(tenantId)`). No hand-written path strings in
-  Views.
-- Redirect rules: unauthenticated → `/login` (with a `returnTo`), authenticated
-  without permission → `/403`, wrong experience → the user's allowed
-  dashboard.
-- An unknown `{userType}` or module renders a not-found page; the router does
-  not guess.
-
-### 5.2 Guards
-
-```text
-Route guard (UX)  →  checks session.activeRole and permissions
-Backend (truth)   →  checks token, tenant, RBAC, ownership on every call
-```
-
-- `RequireUserType('admin')` and `RequirePermission('tenant.users.read')`
-  decide what to render or where to redirect. They read the `Session`.
-- A guard passing never implies the call will succeed. Every ViewModel
-  handles `forbidden` from the SDK (`requiredPermission` is available to show
-  a precise message).
-- Hiding a button (`canEdit`) is cosmetic. Never rely on it for protection.
-- A user with multiple roles has an **active role** shown in the UI;
-  switching it calls the session endpoint, resets the cache and re-evaluates
-  the route.
-
-### 5.3 React Native
-
-Native has no address bar, but it keeps the same paths as its **navigation
-and deep-link contract**:
-
-```text
-app://app/funnels/leads/{leadId}
-https://app.example.com/app/funnels/leads/{leadId}   # universal / app link
-```
-
-- Navigators are split by `{userType}` (App stack, Admin stack, Partner stack)
-  and the linking config maps path patterns to screens using the same
-  segments as the web.
-- The same `routes.*` builders from `core` generate the deep link, the web
-  URL and the push-notification target.
-- Auth guard = navigator switch based on `Session` (auth stack vs. the
-  user-type stack). Same backend-is-truth rule.
-- Platform concerns stay in the app: push tokens, background fetch, secure
-  storage, permissions prompts, app lifecycle (refresh on foreground).
-
-### 5.4 Chrome extension (MV3)
-
-The extension has several execution contexts; each has strict
-responsibilities.
-
-| Context | Role | May call SDK? |
-|---|---|---|
-| **Service worker** (background) | Owns the session, tokens, SDK instance, alarms, long-running work, message router | **Yes (the only place)** |
-| **Popup / side panel / options page** | Extension UI. React app with a **memory router** using the same paths (`/app/funnels/leads/:leadId`) | Through messaging to the service worker, or through a transport that proxies to it |
-| **Content script** | Reads/augments the host page's DOM (for example, capturing a lead from a page) | **No.** Sends messages to the service worker |
-
-Rules:
-
-- **Tokens live only in the service worker's reach** (`chrome.storage.session`
-  for access tokens). Content scripts run next to untrusted pages and never
-  see tokens.
-- The SDK in extension UIs uses a **messaging transport**: requests go to the
-  service worker (`chrome.runtime.sendMessage`), which executes them with the
-  real transport. The SDK API and ViewModels are unchanged.
-- Messages are typed and versioned (`{ type, version, payload, correlationId }`);
-  the service worker validates sender (`sender.id`, `sender.url`) and ignores
-  unknown messages.
-- The service worker is ephemeral (MV3): no in-memory state as the source of
-  truth. Persist in `chrome.storage`, schedule with `chrome.alarms`, and
-  resume idempotently.
-- Minimal permissions: declare the narrowest `host_permissions` (the API
-  origin and only the sites the feature needs), prefer
-  `activeTab`/optional permissions, no remote code, strict extension CSP.
-- Extension UI is the `/app` experience (employee). `admin` and `partner`
-  routes are not shipped in the extension unless a requirement says so.
-- Authentication: sign-in through the web app or `chrome.identity` flow;
-  the extension never asks for the password inside a content script.
-- Content-script UI is injected in a Shadow DOM so host-page CSS cannot
-  break it and ours cannot leak.
-
-## 6. Cross-cutting rules
-
-### 6.1 Authorization in the UI
-
-```ts
-const { can } = usePermissions();          // from Session
-can('funnels.leads.update');               // module.resource.action
-```
-
-- Permission strings are identical to the backend's
-  (`funnels.leads.read`, `tenant.users.manage`). They are typed from a
-  generated enum so a typo fails compilation.
-- Use `can()` to hide or disable controls and choose redirects.
-- Treat `403` as a normal state: show `requiredPermission` when present,
-  offer a way back, never loop redirects.
-- Ownership and tenant checks are not duplicated in the client; the backend
-  returns `404`/`403` and the ViewModel maps it.
-
-### 6.2 Long-running operations
-
-Operations that the backend answers with `202 Accepted` (for example
-`POST /api/v1/app/projects/{projectId}/launch`) are handled in the
-ViewModel through an SDK helper:
-
-```ts
-const run = await sdk.app.projects.launch(projectId, input);   // 202 + runId
-// poll GET /api/v1/app/projects/{projectId}/runs/{runId} with backoff,
-// or subscribe to SSE/WebSocket when available
-```
-
-- Polling uses exponential backoff, stops on terminal status, pauses when the
-  screen is hidden (web `visibilitychange`, native `AppState`, extension
-  panel closed) and cancels on unmount.
-- The UI shows progress and resumes after reload because the `runId` is in
-  the URL or persisted state.
-
-### 6.3 Secrets and sensitive data
-
-- Tenant provider keys (for example a third-party provider) are **write-only in
-  the UI**: the admin can set or rotate them, the API never returns them, and
-  the UI shows only a masked tail and last-updated time.
-- No secrets, API keys or signing material in the bundle, `.env` shipped to
-  the client, or extension manifest.
-- Never log tokens or PII. Redact in the analytics and error-reporting
-  adapters.
-- Sanitize any HTML that comes from extracted lead data before rendering; do
-  not use `dangerouslySetInnerHTML` with unsanitized content (especially in
-  content scripts).
-
-### 6.4 Errors and observability
-
-- Error boundary per route/layout; a failed screen does not take down the
-  shell.
-- Every failure shows the `correlationId` (copyable) so support can find the
-  backend trace.
-- Error reporting and analytics are ports (`Analytics`, `ErrorReporter`) with
-  platform adapters, tagged with `userType`, `tenantId` and app version.
-- Optimistic updates only for operations that are idempotent and easily
-  reverted, with rollback on error.
-
-### 6.5 Performance and offline
-
-- Route-level and `{userType}`-level code splitting; lists virtualized
-  (`FlatList` on native).
-- Cursor pagination from the SDK; never fetch unbounded lists.
-- Query cache with sensible `staleTime`; invalidate by the key convention in
-  4.3.
-- Offline: native and extension may queue **idempotent** commands with an
-  `Idempotency-Key` and replay on reconnect; every ViewModel renders the
-  `offline` status.
-
-### 6.6 i18n and accessibility
-
-- All user-visible strings come from message keys (`lead.moved`), including
-  those emitted by ViewModels through `Notifier`. No literal text in
-  ViewModels.
-- Accessibility is a View responsibility: roles, labels, focus management,
-  contrast; tokens enforce minimum contrast.
-
-### 6.7 Design system
-
-- `tokens` (color, spacing, typography, radii) is the shared source;
-  `ui-web` and `ui-native` implement the same component names and props.
-- Layouts per `{userType}` use the same tokens with different navigation
-  chrome (admin sidebar, partner navigation, mobile tab bar).
-
-## 7. Testing
-
-| Level | Scope | Tools (examples) |
-|---|---|---|
-| ViewModel | State/commands with fake SDK and ports, all statuses (`forbidden`, `offline`, `error`) | `renderHook`, Vitest/Jest |
-| SDK | Request shape per `{userType}/{module}/{resource}`, headers, retry, 401 refresh, error mapping | MSW / mock server, contract tests against OpenAPI |
-| View | Renders each status from a stubbed ViewModel | React Testing Library / RN Testing Library |
-| Guard/route | Redirects to `/login`, `/403`, allowed dashboard; route builders match the URL playbook | Router test utils |
-| Architecture | Dependency rules from 1.1 | `dependency-cruiser` / ESLint |
-| End-to-end | Critical flows per platform | Playwright (web, extension with the unpacked extension loaded), Maestro or Detox (native) |
-
-A ViewModel test must run without DOM, native runtime or `chrome` APIs. If it
-needs them, a platform concern leaked into the ViewModel.
-
-## 8. Concrete example: lead detail
-
-Same feature on the three clients.
-
-```text
-Backend:   GET /api/v1/app/funnels/leads/{leadId}
-SDK:       sdk.app.funnels.leads.get(leadId)
-ViewModel: packages/viewmodels/funnels/useLeadDetailViewModel.ts
-Permission (UI hint): funnels.leads.update
-```
-
-| Client | Entry | View |
-|---|---|---|
-| Web | `/app/funnels/leads/:leadId` inside `AppLayout` + `(authenticated)` guard | `apps/web/.../LeadDetailView` (DOM) |
-| Native | `app://app/funnels/leads/{leadId}` in the App stack | `apps/mobile/.../LeadDetailScreen` (RN) |
-| Extension | Side panel memory route `/app/funnels/leads/:leadId`; the content script sends `lead-captured` to the service worker, which creates the lead with the SDK and opens the panel on the new route | `apps/extension/.../LeadDetailView` (DOM) |
-
-Admin variant: `/admin/tenants/{tenantId}/funnels/leads/{leadId}` calls
-`sdk.admin.tenants.funnels.leads.get(tenantId, leadId)`. It reuses the same
-presentational components with a different ViewModel and different backend
-permissions; no business logic is copied.
-
-Launch-campaign flow: the `/app/projects/{projectId}` View calls
-`vm.launch()`, the ViewModel calls `sdk.app.projects.launch(...)`, receives
-`runId`, navigates through the `Navigator` port to the run route, and polls
-the run until a terminal status. If the user lacks `campaigns.launch`, the
-backend returns `FORBIDDEN` with `requiredPermission` and the ViewModel
-exposes the `forbidden` status; the hidden button was only a courtesy.
-
-## 9. Checklist
-
-- [ ] Views only talk to ViewModels; ViewModels only talk to the SDK and
-      ports; the SDK has no React or platform imports.
-- [ ] Dependency rules (1.1) are enforced in CI.
-- [ ] SDK namespaces and paths mirror `/api/v1/{userType}/{module}/{resource}`;
-      types are generated from the OpenAPI contract.
-- [ ] No hand-written URL strings; route builders live in `core`.
-- [ ] Web routes follow `/{userType}/{module}/{resource}`; one layout and one
-      guard per `{userType}`; code-split per `{userType}`.
-- [ ] No generic `/user`; the end-user experience is `/app`.
-- [ ] `{tenantId}` in the URL only on admin and multi-tenant routes; the
-      active tenant lives in the session.
-- [ ] Guards and `can()` only shape the UI; every ViewModel handles
-      `forbidden`, `not-found`, `offline` and `error`.
-- [ ] Permission strings are typed `module.resource.action` and match the
-      backend.
-- [ ] React Native deep links reuse the same path segments and `routes.*`
-      builders.
-- [ ] Extension: SDK and tokens only in the service worker; content scripts
-      message, never call the API; minimal permissions; no remote code.
-- [ ] Tokens are stored per platform in the approved store; no refresh token
-      in `localStorage`.
-- [ ] Provider API keys are write-only in the UI; nothing secret ships in the
-      client.
-- [ ] `202` operations are polled with backoff, cancellable and resumable from
-      a `runId` in the URL/state.
-- [ ] Filters and pagination live in the URL query string (web/extension) or
-      navigation params (native).
-- [ ] Strings are message keys; the `correlationId` is shown on failures.
-- [ ] ViewModel tests run without DOM, native runtime or `chrome` APIs.
+- [ ] La estructura contempla `landings`, `auth`, `user`, `admin` y `tests` con
+      separación clara entre `views`, `viewmodels`, `sdk`, `core`, `brand`,
+      `tokens` y `ui-web` / `ui-native`.
+- [ ] Cada página de `landings` y cada página de cada módulo cuenta con sus
+      archivos de traducción por página e idioma `{page}_{lang}.json` y carga
+      dinámica con *fallback* probado.
+- [ ] Los colores (UI y gráficos D3) y el isotipo del proyecto se obtienen de la
+      configuración/tokens de marca del proyecto, nunca *hardcodeados* en vistas.
+- [ ] Las vistas solo consumen ViewModels y componentes UI; los ViewModels son
+      independientes del *framework* y consumen el SDK tipado y los puertos.
+- [ ] Las imágenes se sirven optimizadas con dimensiones/aspecto definidos y
+      *fallbacks* seguros; los gráficos complejos usan **D3.js** de forma
+      responsiva y accesible; los listados usan paginación consistente; los
+      modales usan **Motion** (`motion/react`) con accesibilidad y respeto a
+      `reducedMotion`.
+- [ ] Las pruebas en `tests/` (`unit`, `integration`, `contract`, `e2e` y
+      `_platform`) pasan sin advertencias ni violaciones de arquitectura.
