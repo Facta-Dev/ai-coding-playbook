@@ -3,6 +3,29 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-06 — 1.9.2
+
+### Changed
+- `frontend/` kit modernized to `PLAYBOOK_FRONTEND.md` v2: brand manifest and
+  semantic tokens, per-page `{page}_{lang}.json` i18n, the four experience
+  domains (`landings`, `auth`, `user`, `admin`), D3 charts, Motion modal,
+  SmartImage, pagination with URL state and an accessible dialog. The
+  lead-detail demo is replaced by the paginated leads list.
+- The kit ships the brand-driven landing-asset pipeline (backgrounds, cards,
+  icons, OG images, AVIF, manifest) under `scripts/landing/`, with offline
+  tests and ADRs.
+- Charts follow the deino pattern: React renders the SVG and d3 is math only
+  (no d3-selection/axis/transition), with empty/tooltip states, a visually
+  hidden data table and theme-bound colors. Pagination gains windowed page
+  chips, `aria-current`, real fetch-disabled state and URL sync; the SDK
+  validates responses instead of casting; the leads view gains Empty /
+  ErrorState / Skeleton; the landing gains a baked scrim, card text and hero
+  details; auth gains a split layout with `aria-describedby` error linkage;
+  the token set gains radius, motion, elevation, focus-ring and typography.
+- `beautiful-react` pack v0.2.0 carries the deino-derived rules, examples and
+  lints (declarative charts, SDK validation, explicit RBAC matrix, state
+  trichotomy).
+
 ## 2026-12-06 — 1.9.1
 
 ### Added

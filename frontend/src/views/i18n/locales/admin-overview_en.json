@@ -1,0 +1,8 @@
+{
+  "pageTitle": "Admin overview",
+  "pageSubtitle": "Platform health at a glance.",
+  "loading": "Loading...",
+  "metric.tenants": "Tenants",
+  "metric.users": "Users",
+  "chart.ariaLabel": "Bar chart of tenants by plan"
+}

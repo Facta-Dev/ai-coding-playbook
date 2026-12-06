@@ -1,0 +1,8 @@
+{
+  "pageTitle": "Resumen de administración",
+  "pageSubtitle": "Salud de la plataforma de un vistazo.",
+  "loading": "Cargando...",
+  "metric.tenants": "Inquilinos",
+  "metric.users": "Usuarios",
+  "chart.ariaLabel": "Gráfico de barras de inquilinos por plan"
+}

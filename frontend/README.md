@@ -18,12 +18,15 @@ src/
                  types (Lead, Stage, SdkError) - imports nothing
   sdk/           the typed API client (createSdk) and the web fetch transport -
                  imports core only, never React
-  viewmodels/    presentation state + commands (createLeadDetailViewModel) -
-                 imports sdk and core, never React or JSX
-  views/         the React hook binding and the components - imports
-                 viewmodels and core, never the SDK
-  App.tsx        the composition root: wires the web adapters, SDK and
-                 ViewModel together (the one place allowed to touch all layers)
+  viewmodels/    presentation state + commands (leads-list, login, admin
+                 overview) - imports sdk and core, never React or JSX
+  views/         the React components plus router.tsx, useViewModel.ts,
+                 i18n/ (per-page {page}_{lang}.json) and ui/ (D3, Motion,
+                 pagination, modal, isotype) - imports viewmodels and core,
+                 never the SDK
+  landings/ auth/ user/ admin/   the four experience domains under src/views
+  App.tsx        the composition root: wires the demo transport, SDK, the
+                 ViewModels and the router (the one place touching all layers)
   main.tsx       the browser entry point
 tests/
   unit/          hermetic unit tests: core routes, SDK shape and error
@@ -41,11 +44,14 @@ MEMORY.md        the durable premise: layers, ports, the SDK, the gates
 PLAYBOOK_*.md    six local contracts, byte-identical to the de-branded root
 ```
 
-The one feature shipped end to end is the **lead detail** screen (the
-PLAYBOOK_FRONTEND section 8 example): `sdk.app.funnels.leads` mirrors
-`/api/v1/app/funnels/leads`, the ViewModel exposes the `loading`, `ready`,
-`forbidden`, `not-found` and `error` statuses, and the View renders all of
-them.
+Four experience domains ship end to end: the **home landing** (`/`), **login**
+(`/auth/login`), the **leads list** (`/app/funnels/leads`, with a D3 funnel
+chart, a pagination bar and an animated stage-change modal), and the **admin
+overview** (`/admin`). `sdk.app.funnels.leads` mirrors `/api/v1/app/funnels/leads`
+and `sdk.auth.login` mirrors `/api/v1/auth/login`. Per-page strings load from
+`{page}_{lang}.json` (English + Spanish) via `src/views/i18n/page-loader.ts`.
+A demo transport in `src/App.tsx` serves fixture data so the template renders
+without a backend.
 
 ## The kit files
 
@@ -126,8 +132,10 @@ and never renames directories.
 - **Generated DTOs from OpenAPI**: the `Lead`/`Stage` types are hand-written
   in `src/core/types.ts`; a contract change is a typed edit here, not a
   generated model.
-- **i18n**: user-visible strings are English literals in the View (the
-  ViewModel exposes message keys like `lead.error.network`).
+- **The recommended-but-deferred libraries**: TanStack Router/Query, i18next,
+  Zod and Tailwind are omitted on purpose; a dependency-free router and a
+  static-import i18n loader stand in. See
+  `docs/adr/0004-flat-src-and-lazy-stack.md` for the upgrade path.
 - **The mobile and extension clients**: this is the web SPA only. The
   ViewModel and SDK are platform-agnostic so they can be shared, but the
   native and extension kits are separate.

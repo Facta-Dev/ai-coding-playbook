@@ -6,7 +6,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install build typecheck lint test evals format format-check verify ci
+.PHONY: help install build typecheck lint test evals format format-check verify ci landings landings-avif landings-test
 
 help: ## Show targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "};{printf "  %-14s %s\n",$$1,$$2}'
@@ -40,3 +40,16 @@ verify: ## Template verification script
 
 ci: ## The gate: typecheck + lint + test + build
 	$(NPM) run ci
+
+# ── Landing asset generation (hand-run; NOT part of ci) ──────────────────────
+# These call Gemini, are non-deterministic and need credentials, so they are
+# never wired into `make ci`. See docs/landing-assets.md.
+
+landings: ## Generate landing art from scripts/landing/landings.toml
+	python3 scripts/landing/landings-gen.py
+
+landings-avif: ## Emit .avif sidecars next to the generated webp assets
+	python3 scripts/landing/landings-avif.py
+
+landings-test: ## Offline landing logic test (no API, no network)
+	python3 scripts/landing/test_landings.py

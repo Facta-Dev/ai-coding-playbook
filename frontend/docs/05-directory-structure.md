@@ -18,15 +18,16 @@ frontend/
 ├── src/
 │   ├── main.tsx              # the browser entry point
 │   ├── App.tsx               # the composition root: wires adapters, SDK, ViewModel
-│   ├── core/                 # ports, types, result, routes - imports nothing
+│   ├── core/                 # ports, types, result, routes, brand - imports nothing
 │   ├── sdk/                  # the typed API client + the fetch transport
 │   ├── viewmodels/           # presentation state + commands, no React
-│   └── views/                # the React hook binding + the components
+│   └── views/                # React: router, i18n, ui/ (brand, charts, modal, pagination), domains
 ├── tests/
 │   ├── unit/{core,sdk,viewmodels,views}/   # hermetic unit tests
 │   └── architecture/architecture.test.ts  # the dependency-direction test
 ├── evals/                    # native node --test contract evals for the .claude kit
-├── scripts/                  # rename, verify, leak-guard, linters, budget
+├── scripts/                  # rename, verify, leak-guard, linters, budget, landing/
+├── public/assets/landings/   # generated landing art + manifest.json (ships empty)
 ├── .claude/                  # agents, skills, commands, schemas (the kit runtime)
 └── docs/                     # this set
 ```
@@ -53,8 +54,8 @@ already agree on relative paths.
 tests/
 ├── unit/core/routes.test.ts                  # the route builders
 ├── unit/sdk/sdk.test.ts                      # the SDK shape and error mapping
-├── unit/viewmodels/lead-detail-view-model.test.ts  # the statuses and commands
-├── unit/views/lead-detail-view.test.ts       # the rendered statuses
+├── unit/viewmodels/leads-list-view-model.test.ts  # the statuses and commands
+├── unit/views/leads-list-view.test.ts       # the rendered statuses
 └── architecture/architecture.test.ts         # the dependency direction
 ```
 
@@ -81,7 +82,7 @@ excluded), removes `package-lock.json`, and tells you to run `npm install`
 once. Unlike the pnpm siblings, this kit **commits** the regenerated
 `package-lock.json`.
 
-Then replace the lead detail slice with your own feature, following
+Then replace the leads list slice with your own feature, following
 [Playbooks](13-playbooks.md).
 
 ## Do / Don't

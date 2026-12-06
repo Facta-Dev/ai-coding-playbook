@@ -3,7 +3,7 @@
 The entry chapter. It states the one structural idea - **hexagonal (ports &
 adapters) + MVVM, expressed inside a React 19 web SPA with a shared SDK** -
 and the principles that follow. Generic: the template ships one example
-feature (the lead detail screen) that you replace with your own.
+feature (the leads list screen) that you replace with your own.
 
 ## 1. The problem this solves
 
@@ -59,7 +59,7 @@ The composition root is the only file that knows every layer.
 | 01  | [Platform Model](01-platform-model-and-execution-contexts.md)                  | One context, the ports, the adapters               |
 | 02  | [Service Worker Lifetime](02-service-worker-lifetime.md)                       | Not applicable to this kit - stated explicitly     |
 | 03  | [Layers & MVVM](03-hexagonal-layers-and-mvvm.md)                               | Core, SDK, ViewModels, Views                       |
-| 04  | [Vertical Slicing](04-vertical-slicing.md)                                     | One feature per slice, the example lead detail     |
+| 04  | [Vertical Slicing](04-vertical-slicing.md)                                     | One feature per slice, the example leads list     |
 | 05  | [Directory Structure](05-directory-structure.md)                               | The tree, the imports, the project skeleton         |
 | 06  | [Environment & Configuration](06-manifest-and-permission-engineering.md)       | The VITE_ variables, no manifest in this kit       |
 | 07  | [The SDK Request Boundary](07-messaging-and-sender-validation.md)             | The SDK as the trust boundary, the typed errors    |
@@ -73,7 +73,7 @@ The composition root is the only file that knows every layer.
 
 ## 4. Worked example
 
-The shipped lead detail feature is the worked example of every chapter:
+The shipped leads list feature is the worked example of every chapter:
 
 ```text
 src/core/types.ts                      # Lead, Stage, SdkError, LeadId
@@ -82,14 +82,14 @@ src/core/result.ts                     # Result<T, E>
 src/core/routes.ts                      # routes.app.lead, routes.app.campaign
 src/sdk/index.ts                        # createSdk, the typed SdkError mapping
 src/sdk/fetch-transport.ts              # the web Transport adapter
-src/viewmodels/lead-detail-view-model.ts # the state and the commands, no React
-src/views/useLeadDetailViewModel.ts      # the React hook binding
-src/views/LeadDetailView.tsx             # the View
+src/viewmodels/leads-list-view-model.ts # the state and the commands, no React
+src/views/useViewModel.ts      # the React hook binding
+src/views/user/LeadsListView.tsx             # the View
 src/App.tsx                              # the composition root
 ```
 
-The composition root imports `createSdk`, `createLeadDetailViewModel` and
-`LeadDetailView` and wires them together. The View never imports the SDK, the
+The composition root imports `createSdk`, `createLeadsListViewModel` and
+`LeadsListView` and wires them together. The View never imports the SDK, the
 ViewModel never imports React. That is the whole idea in one screen.
 
 ## Do / Don't

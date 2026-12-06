@@ -3,15 +3,17 @@
 Operating instructions for any coding agent working in this repository
 (Claude Code, Codex, Cursor, Aider, Gemini ...). `<app>` is a React 19 web
 SPA skeleton: Vite + TypeScript, MVVM with a shared SDK, layer walls enforced
-by ESLint and a vitest architecture test, and a single example feature (the
-lead detail screen) you replace with your own.
+by ESLint and a vitest architecture test, and the four experience domains
+(`landings`, `auth`, `user`, `admin`) with per-page i18n, D3 and Motion you
+replace with your own.
 
 `CLAUDE.md` is a symlink to this file. Keep one source of truth.
 
 ## Hard rules
 
-- **English only** in code, comments, UI copy, docs, test names and tool
-  descriptions. No Spanish anywhere in the repo.
+- **English only** in code, comments, docs, test names and tool descriptions.
+  The only non-English text allowed is user-facing localization: the
+  `{page}_es.json` locale files under `src/views/i18n/locales/`.
 - **`make ci` green before you declare a change complete.** Plausibility is
   not correctness: read the output.
 - **Never fabricate** paths, API names, env vars, test results or commit
@@ -44,18 +46,26 @@ lead detail screen) you replace with your own.
 ├── src/
 │   ├── core/                     # ports + pure types: imports nothing
 │   │   ├── ports.ts              #   Transport, TokenStore, Navigator, Notifier
-│   │   ├── types.ts              #   Lead, Stage, SdkError, LeadId
+│   │   ├── types.ts              #   Lead, Stage, UiStatus, SdkError, LeadId
 │   │   ├── result.ts             #   Result<T, E>
-│   │   └── routes.ts             #   the one place that builds a path
+│   │   ├── routes.ts             #   the one place that builds a path
+│   │   └── pagination.ts         #   offset/page slice + has-more math
 │   ├── sdk/                      # the typed API client: imports core only, never React
-│   │   ├── index.ts              #   createSdk, the typed SdkError mapping
+│   │   ├── index.ts              #   createSdk, leads.list, auth.login
 │   │   └── fetch-transport.ts    #   the web Transport adapter (fetch)
 │   ├── viewmodels/               # presentation state + commands: no React, no JSX
-│   │   └── lead-detail-view-model.ts
-│   ├── views/                    # the React hook binding + the components
-│   │   ├── useLeadDetailViewModel.ts
-│   │   └── LeadDetailView.tsx
-│   ├── App.tsx                   # the composition root: the one place that wires all layers
+│   │   ├── errors.ts             #   shared SdkError -> UiStatus/message-key map
+│   │   ├── leads-list-view-model.ts
+│   │   ├── login-view-model.ts
+│   │   └── admin-overview-view-model.ts
+│   ├── views/                    # the React components + the hook bindings
+│   │   ├── router.tsx            #   dependency-free history + popstate router
+│   │   ├── useViewModel.ts       #   the one useSyncExternalStore binding
+│   │   ├── i18n/                 #   per-page {page}_{lang}.json loader + hook
+│   │   ├── ui/                   #   BrandIsotype, SmartImage, PaginationBar,
+│   │   │                         #   AnimatedModal, D3 charts
+│   │   ├── landings/  auth/  user/  admin/   # the four experience domains
+│   ├── App.tsx                   # the composition root: wires layers + router
 │   ├── main.tsx                  # the browser entry point
 │   └── styles.css
 ├── tests/

@@ -15,7 +15,7 @@ in an `index.ts` barrel; this kit reaches each layer by its top-level folder
 instead.
 
 **Binding** - The React hook that connects a ViewModel to a component:
-`src/views/useLeadDetailViewModel.ts`, using `useSyncExternalStore`.
+`src/views/useViewModel.ts`, using `useSyncExternalStore`.
 
 **Composition root** - The file that knows everything and wires it together:
 `src/App.tsx`. It contains no rules.

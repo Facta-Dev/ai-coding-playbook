@@ -2,18 +2,18 @@
 
 A **slice** is one feature, cut end to end: its types, its SDK resource, its
 ViewModel and its View. Slices are the unit of work, of review and of
-ownership. The template ships exactly one, the lead detail screen, as the
+ownership. The template ships exactly one, the leads list screen, as the
 reference.
 
 ## 1. What a slice owns
 
-| Asset       | Owner of the lead detail slice                                       |
+| Asset       | Owner of the leads list slice                                       |
 | ----------- | -------------------------------------------------------------------- |
 | Types       | `Lead`, `Stage`, `SdkError`, `LeadId` in `src/core/types.ts`          |
 | SDK resource| `sdk.app.funnels.leads` in `src/sdk/index.ts`                         |
 | Route       | `routes.app.lead` and `routes.app.campaign` in `src/core/routes.ts`   |
-| ViewModel   | `src/viewmodels/lead-detail-view-model.ts`                            |
-| View        | `src/views/LeadDetailView.tsx`                                        |
+| ViewModel   | `src/viewmodels/leads-list-view-model.ts`                            |
+| View        | `src/views/user/LeadsListView.tsx`                                        |
 
 Two slices never share a route builder, never share an SDK resource and never
 import each other. The dependency direction is enforced by the architecture
@@ -24,7 +24,7 @@ into another slice without failing the gate.
 
 ```mermaid
 flowchart LR
-    subgraph S["the lead detail slice"]
+    subgraph S["the leads list slice"]
         CORE["core/ types + routes"]
         SDK["sdk/ resource"]
         VM["viewmodels/"]
@@ -38,7 +38,7 @@ flowchart LR
 ```
 
 - **The layers are the slice's public face.** The composition root imports
-  `createSdk`, `createLeadDetailViewModel` and `LeadDetailView`, never a layer
+  `createSdk`, `createLeadsListViewModel` and `LeadsListView`, never a layer
   inside them. A slice may reorganise its internals without touching the root.
 - **`core/` re-exports nothing by feature.** The pure types and route
   builders are the shared shapes; a slice reaches for them directly, not
@@ -74,14 +74,14 @@ The short version:
 
 ## 5. Worked example
 
-The lead detail slice is reached from the composition root:
+The leads list slice is reached from the composition root:
 
 ```ts
 // src/App.tsx
 import { createSdk } from "./sdk";
 import { fetchTransport } from "./sdk/fetch-transport";
-import { createLeadDetailViewModel } from "./viewmodels/lead-detail-view-model";
-import { LeadDetailView } from "./views/LeadDetailView";
+import { createLeadsListViewModel } from "./viewmodels/leads-list-view-model";
+import { LeadsListView } from "./views/LeadsListView";
 ```
 
 The View and the SDK share the slice's types but never each other's internals,
@@ -92,9 +92,9 @@ and the two never import each other.
 | Do                                              | Don't                                                 |
 | ----------------------------------------------- | ----------------------------------------------------- |
 | Give every slice its own `core` types           | Store two features under one SDK resource             |
-| Import a slice through its top-level layer       | Import `src/views/LeadDetailView.tsx` from a ViewModel |
+| Import a slice through its top-level layer       | Import `src/views/user/LeadsListView.tsx` from a ViewModel |
 | Put a shared type in `src/core`                 | Export a shared entity from one slice and import it in another |
-| Add a slice with its own tests                  | Extend the lead detail slice with an unrelated feature |
+| Add a slice with its own tests                  | Extend the leads list slice with an unrelated feature |
 
 ## See also
 

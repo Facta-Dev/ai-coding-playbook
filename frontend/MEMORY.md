@@ -45,19 +45,22 @@ throws for an expected failure. The typed `SdkError` envelope (in
 `conflict`, `validation`, `rate-limited`, `network`, `server`. A ViewModel
 maps it to a status and a message key and never inspects raw HTTP.
 
-## The example feature
+## The example slices
 
-The one feature shipped end to end is the **lead detail** screen. The
-ViewModel exposes the `loading`, `ready`, `forbidden`, `not-found` and
-`error` statuses plus `moveToStage` and `openCampaign`; the View renders all
-of them. Replace it with your own domain, keeping the layering.
+Four experience domains ship end to end: the **home landing** (`/`), **login**
+(`/auth/login`), the **leads list** (`/app/funnels/leads`, with a D3 funnel
+chart, a pagination bar and an animated stage-change modal), and the **admin
+overview** (`/admin`). The leads-list ViewModel exposes the `UiStatus` union
+and owns pagination and the modal flow; replace the demo data in `src/App.tsx`
+with a real backend. Per-page strings load from `{page}_{lang}.json` via
+`src/views/i18n/page-loader.ts`.
 
 ## Routes
 
-`src/core/routes.ts` builds every path: `routes.app.lead(leadId)` and
-`routes.app.campaign(campaignId)`. Views and ViewModels never concatenate a
-URL by hand. The web route tree and the SDK namespace both mirror
-`PLAYBOOK_URLS.md`.
+`src/core/routes.ts` builds every path: `routes.landing.home()`,
+`routes.auth.login()`, `routes.user.leads()` / `routes.user.lead(id)`, and
+`routes.admin.overview()`. Views and ViewModels never concatenate a URL by
+hand. The web route tree and the SDK namespace both mirror `PLAYBOOK_URLS.md`.
 
 ## Test tiers
 
@@ -74,8 +77,10 @@ status is covered.
 
 Node **>= 24** - TypeScript **5.9** - React **19.3** - Vite **7.3** - Vitest
 **5.1** - ESLint **9.39** + typescript-eslint **8.72** - Prettier **3.10** -
-npm (with a committed `package-lock.json`). Runtime dependencies are exactly
-`react` and `react-dom`.
+npm (with a committed `package-lock.json`). Runtime dependencies are
+`react`, `react-dom`, `d3` and `motion` (the two mandatory capabilities of
+PLAYBOOK_FRONTEND v2). TanStack Router/Query, i18next, Zod and Tailwind are
+deferred; see `docs/adr/0004-flat-src-and-lazy-stack.md` for the upgrade path.
 
 ## Gates
 

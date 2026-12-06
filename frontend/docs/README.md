@@ -4,7 +4,7 @@ The handbook of the frontend template: **React 19, Vite, TypeScript, MVVM
 with a shared SDK**. It describes the kit as it is - the layers, the ports,
 the SDK, the routes and the gates.
 
-> 14 chapters - 2 ADRs.
+> 14 chapters - 4 ADRs.
 
 ## The one rule
 
@@ -24,6 +24,8 @@ graph LR
   class CORE p
 ```
 
+| [Landing assets](landing-assets.md) | The brand-driven background/card/icon/OG pipeline and its manifest |
+
 ## Start here
 
 New to the kit? Read [00 - Overview & Principles](00-overview-and-principles.md),
@@ -41,7 +43,7 @@ project? Jump to [05 - Directory Structure](05-directory-structure.md) and
 | 01  | [Platform Model & Execution Contexts](01-platform-model-and-execution-contexts.md) | One context, the ports, the adapters              |
 | 02  | [Service Worker Lifetime](02-service-worker-lifetime.md)                       | Not applicable to this kit - stated explicitly        |
 | 03  | [Hexagonal Layers & MVVM](03-hexagonal-layers-and-mvvm.md)                     | Core, SDK, ViewModels, Views, ports                   |
-| 04  | [Vertical Slicing](04-vertical-slicing.md)                                     | One feature per slice, the example lead detail        |
+| 04  | [Vertical Slicing](04-vertical-slicing.md)                                     | One feature per slice, the example leads list        |
 | 05  | [Directory Structure & Project Skeleton](05-directory-structure.md)            | The tree, the imports, how to copy the template       |
 | 06  | [Environment & Configuration](06-manifest-and-permission-engineering.md)        | The VITE_ variables, no manifest in this kit          |
 | 07  | [The SDK Request Boundary](07-messaging-and-sender-validation.md)              | The SDK as the trust boundary, the typed errors       |
@@ -59,6 +61,8 @@ project? Jump to [05 - Directory Structure](05-directory-structure.md) and
 | ------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | [ADR 0001 - Vite as the build](adr/0001-vite-as-the-build.md)                   | The build, the `dist/` output, the alternatives                 |
 | [ADR 0002 - npm and the committed lockfile](adr/0002-npm-and-the-committed-lockfile.md) | Why npm with a committed `package-lock.json`            |
+| [ADR 0003 - Landing asset generation](adr/0003-landing-asset-generation.md) | Brand-driven landing backgrounds, cards, icons and OG images |
+| [ADR 0004 - Flat src and the lazy stack](adr/0004-flat-src-and-lazy-stack.md) | Why the v2 layers stay flat; the deferred dependency upgrade path |
 
 ## The gates
 
@@ -88,6 +92,6 @@ project? Jump to [05 - Directory Structure](05-directory-structure.md) and
 | The route builders    | [`src/core/routes.ts`](../src/core/routes.ts)                 |
 | The SDK               | [`src/sdk/index.ts`](../src/sdk/index.ts)                     |
 | The fetch transport   | [`src/sdk/fetch-transport.ts`](../src/sdk/fetch-transport.ts) |
-| The example ViewModel | [`src/viewmodels/lead-detail-view-model.ts`](../src/viewmodels/lead-detail-view-model.ts) |
+| The example ViewModel | [`src/viewmodels/leads-list-view-model.ts`](../src/viewmodels/leads-list-view-model.ts) |
 | The composition root  | [`src/App.tsx`](../src/App.tsx)                               |
 | The agent guide       | [`AGENTS.md`](../AGENTS.md)                                   |

@@ -1,6 +1,7 @@
 // <app> - core: the pure types shared by every layer.
 //
-// This file holds the domain types (Lead, Stage) and the typed error envelope
+// This file holds the domain types (Lead, Stage), the presentation status
+// union, the pagination metadata and the typed error envelope
 // (PLAYBOOK_FRONTEND §3.4). It imports nothing, so it can be imported from the
 // SDK, the ViewModels and the Views without pulling any platform concern in.
 
@@ -21,9 +22,50 @@ export interface Lead {
   readonly createdAt: string;
 }
 
+/** The list projection of a lead: the columns a paginated table renders. */
+export interface LeadSummary {
+  readonly id: LeadId;
+  readonly name: string;
+  readonly email: string;
+  readonly stage: Stage;
+}
+
 /** Brands a raw string as a lead id. */
 export function asLeadId(id: string): LeadId {
   return id as LeadId;
+}
+
+/**
+ * The one screen status union (PLAYBOOK_FRONTEND §7.1). A screen is modelled
+ * as exactly one status plus its data, never a pile of booleans.
+ */
+export type UiStatus =
+  | "idle"
+  | "loading"
+  | "ready"
+  | "empty"
+  | "offline"
+  | "forbidden"
+  | "not-found"
+  | "error";
+
+/**
+ * Pagination state shared by the SDK, the ViewModel and the pagination bar
+ * (PLAYBOOK_FRONTEND §7.1). `nextCursor` is null when the resource uses
+ * offset/page pagination rather than keyset.
+ */
+export interface PaginationMeta {
+  readonly page: number;
+  readonly pageSize: number;
+  readonly totalItems: number | null;
+  readonly nextCursor: string | null;
+  readonly hasMore: boolean;
+}
+
+/** A single D3 series datum: a label and its value. */
+export interface ChartDatum {
+  readonly label: string;
+  readonly value: number;
 }
 
 /**
@@ -39,4 +81,5 @@ export type SdkError =
   | { readonly kind: "validation"; readonly fields: Record<string, string> }
   | { readonly kind: "rate-limited"; readonly retryAfterMs?: number }
   | { readonly kind: "network" }
-  | { readonly kind: "server"; readonly correlationId?: string };
+  | { readonly kind: "server"; readonly correlationId?: string }
+  | { readonly kind: "contract" };
