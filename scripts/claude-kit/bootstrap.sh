@@ -175,10 +175,10 @@ run "$SCRIPT_DIR/configure-repo.sh" "$PLAYBOOK_ROOT" --provider="$PROVIDER_FINAL
 
 # --- 4.5 wire every cloned working-set repo --------------------------------------
 # The rules are not optional extras: every repo that uses the playbook gets the
-# same generic wiring (memory-ops rule + knowledge-sync/rtk hooks + kit files).
-# Stack kits are templates, never installs: a new app is a copy of <kit>/ plus
-# its scripts/rename.sh, and an existing repo gets the Beautiful pack already
-# registered at user scope by install-skill-packs.sh.
+# same wiring (memory-ops rule + knowledge-sync/rtk/cost hooks + Beautiful pack).
+# Stack kits are TEMPLATES (configure-repo rejects --kit): cloning a kit over an
+# existing repo would replace its architecture; app creation = copy <kit>/ and
+# run its scripts/rename.sh instead.
 for repopath in "$DIR"/*/; do
   repo="${repopath%/}"
   [[ -d "$repo/.git" ]] || continue
