@@ -1,0 +1,14 @@
+{
+  "version": "__VERSION__",
+  "description": "__APP__ desktop client — a GPUI-accelerated desktop client.",
+  "homepage": "https://example.invalid/__APP__",
+  "license": "MIT",
+  "url": "https://github.com/__SCOPE__/__APP__/releases/download/v__VERSION__/__APP__-__VERSION__-x64.msi",
+  "hash": "__SHA256__",
+  "checkver": "sha256",
+  "bin": "__APP__",
+  "autoupdate": {
+    "url": "https://github.com/__SCOPE__/__APP__/releases/download/v__VERSION__/__APP__-__VERSION__-x64.msi",
+    "hash": "__SHA256__"
+  }
+}

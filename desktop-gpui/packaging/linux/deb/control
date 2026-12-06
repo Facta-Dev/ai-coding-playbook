@@ -1,0 +1,24 @@
+# deb/control — the Debian package metadata.
+#
+# The tokens are substituted by the release job:
+#   __APP__        the product token
+#   __VERSION__    the workspace version
+#   __SCOPE__      the org scope
+#
+# The dependencies are the minimal runtime set. The app is a self-contained
+# GPUI binary: it links the system font and graphics stacks, and nothing
+# else.
+
+Package: __APP__
+Version: __VERSION__
+Section: utils
+Priority: optional
+Architecture: amd64
+Depends: libc6, libgcc-s1, libstdc++6, libx11-6, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libfontconfig1, libfreetype6
+Maintainer: __SCOPE__ <noreply@__SCOPE__.invalid>
+Description: __APP__ desktop client
+ A GPUI-accelerated desktop client.
+ .
+ The bundle id, the URL scheme and the .desktop file all carry the same
+ product token, so the deep link the packaging registers is the deep link
+ the application parses.

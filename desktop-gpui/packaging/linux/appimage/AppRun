@@ -1,0 +1,10 @@
+#!/bin/sh
+# appimage/AppRun — the AppImage entry point.
+#
+# The AppImage mounts at $APPDIR. The binary is launched from there, and
+# the deep-link scheme is the one the .desktop file next to it registers.
+set -e
+
+HERE="$(dirname "$(readlink -f "$0")")"
+
+exec "$HERE/__APP__" "$@"

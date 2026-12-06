@@ -3,6 +3,23 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-06 — 1.9.1
+
+### Added
+- `PLAYBOOK_DESKTOP_GPUI.md` (normalized from the stray draft, split into four
+  parts), registered in `manifest.json`, README and MASTER.
+- `desktop-gpui/`: a runnable Rust GPUI desktop template. The default gate is
+  headless (portable crates + view-models, 170 tests + 19 evals, pinned
+  lockfile, cargo-deny, 15-stage verify); the `ui` feature gate is opt-in and
+  requires the GPUI platform dependencies.
+- `beautiful-desktop-gpui` pack, published as a Facta-Dev repository and
+  registered in `install/repos.txt`, install-skill-packs, generate-playbook-rules,
+  blueprint-lint and the series registry (18 implementations, 16 kits).
+
+### Changed
+- `check-playbook-copies` (16 kits), README kit/copy tables, MASTER §12.3,
+  MEMORY and the CI instruction-budget loop include `desktop-gpui`.
+
 ## 2026-12-05 — 1.9.0
 
 ### Changed

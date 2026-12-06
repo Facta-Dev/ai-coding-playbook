@@ -108,6 +108,12 @@ KITS: dict[str, dict[str, object]] = {
         "arch": "PLAYBOOK_FRONTEND.md",
         "stack": "PLAYBOOK_DEVOPS_FRONTEND.md",
     },
+    "desktop-gpui": {
+        "implementation": "beautiful-desktop-gpui",
+        "paths": ["crates/**", "platform/**", "contracts/**", "tests/**", "packaging/**"],
+        "arch": "PLAYBOOK_FRONTEND.md",
+        "stack": "PLAYBOOK_DESKTOP_GPUI.md",
+    },
 }
 
 SHARED = [

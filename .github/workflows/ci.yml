@@ -30,7 +30,7 @@ jobs:
         run: python3 scripts/claude-kit/blueprint-lint.py --self-test
       - name: Instruction budget in every kit
         run: |
-          for kit in golang rust nodejs python java extension desktop desktop-electron frontend-mobile mobile-android mobile-ios frontend cli cli-rust devops-frontend; do
+          for kit in golang rust nodejs python java extension desktop desktop-electron frontend-mobile mobile-android mobile-ios frontend cli cli-rust devops-frontend desktop-gpui; do
             bash scripts/instruction-budget.sh "$kit"
           done
       - name: Shell syntax

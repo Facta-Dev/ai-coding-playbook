@@ -1,0 +1,21 @@
+#!/bin/sh
+# deb/prerm — the pre-removal hook.
+#
+# The same refresh the post-install hook does, in reverse: a stale desktop
+# entry pointing at a binary that is being removed is a broken launcher.
+set -e
+
+case "$1" in
+    remove|deconfigure)
+        if command -v update-desktop-database >/dev/null 2>&1; then
+            update-desktop-database -q /usr/share/applications || true
+        fi
+        if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+            gtk-update-icon-cache -q -f -t /usr/share/icons/hicolor || true
+        fi
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

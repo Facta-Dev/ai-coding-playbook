@@ -1261,6 +1261,130 @@
           "version skew"
         ]
       }
+    },
+    {
+      "id": "DESKTOP_GPUI",
+      "file": "PLAYBOOK_DESKTOP_GPUI.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "desktop-platform",
+      "depends_on": [
+        "MASTER",
+        "URLS",
+        "BACKEND",
+        "SECURITY",
+        "TESTS",
+        "AUDIT",
+        "FRONTEND",
+        "DESKTOP_ELECTRON",
+        "DESKTOP_QT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "platform/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "gpui",
+          "rust desktop",
+          "gpu",
+          "wayland",
+          "x11",
+          "metal",
+          "windows"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_GPUI_PART2",
+      "file": "PLAYBOOK_DESKTOP_GPUI_PART2.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "desktop-platform",
+      "depends_on": [
+        "DESKTOP_GPUI"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "platform/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "gpui",
+          "rust desktop",
+          "gpu",
+          "wayland",
+          "x11",
+          "metal",
+          "windows"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_GPUI_PART3",
+      "file": "PLAYBOOK_DESKTOP_GPUI_PART3.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "desktop-platform",
+      "depends_on": [
+        "DESKTOP_GPUI"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "platform/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "gpui",
+          "rust desktop",
+          "gpu",
+          "wayland",
+          "x11",
+          "metal",
+          "windows"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_GPUI_PART4",
+      "file": "PLAYBOOK_DESKTOP_GPUI_PART4.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "desktop-platform",
+      "depends_on": [
+        "DESKTOP_GPUI"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "platform/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "gpui",
+          "rust desktop",
+          "gpu",
+          "wayland",
+          "x11",
+          "metal",
+          "windows"
+        ]
+      }
     }
   ]
 }

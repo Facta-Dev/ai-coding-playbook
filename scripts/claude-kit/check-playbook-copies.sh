@@ -29,7 +29,7 @@ SHARED=(
   PLAYBOOK_CLAUDE_CODE.md
 )
 
-CLIENT_KITS=(extension desktop desktop-electron frontend-mobile mobile-android mobile-ios frontend cli cli-rust devops-frontend)
+CLIENT_KITS=(extension desktop desktop-electron frontend-mobile mobile-android mobile-ios frontend cli cli-rust devops-frontend desktop-gpui)
 BACKEND_KITS=(golang rust nodejs python java)
 
 # The stack playbook each kit ships next to the shared contracts. Frontend and
@@ -46,6 +46,7 @@ stack_for() {
     cli)             echo PLAYBOOK_CLI.md ;;
     cli-rust)        echo PLAYBOOK_CLI_RUST.md ;;
     devops-frontend) echo PLAYBOOK_DEVOPS_FRONTEND.md ;;
+    desktop-gpui)    echo PLAYBOOK_DESKTOP_GPUI.md ;;
     golang)          echo PLAYBOOK_GOLANG.md ;;
     rust)            echo PLAYBOOK_RUST.md ;;
     nodejs)          echo PLAYBOOK_NODEJS.md ;;
@@ -74,7 +75,7 @@ expected_for() {
   # The visual client kits ship the shared frontend contract in addition to
   # their own platform playbook.
   case "$kit" in
-    extension|desktop|desktop-electron|frontend-mobile|mobile-android|mobile-ios|devops-frontend) emit PLAYBOOK_FRONTEND.md ;;
+    extension|desktop|desktop-electron|frontend-mobile|mobile-android|mobile-ios|devops-frontend|desktop-gpui) emit PLAYBOOK_FRONTEND.md ;;
     cli-rust) emit PLAYBOOK_BACKEND.md ;;
   esac
   [[ -n "$stack" ]] && emit "$stack"

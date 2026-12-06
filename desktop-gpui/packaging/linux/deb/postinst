@@ -1,0 +1,23 @@
+#!/bin/sh
+# deb/postinst — the post-install hook.
+#
+# The desktop database and the icon cache must be refreshed, or the .desktop
+# entry is invisible until the next login. The deep-link handler is
+# registered by the same .desktop file, so refreshing the database is what
+# makes the scheme fire.
+set -e
+
+case "$1" in
+    configure)
+        if command -v update-desktop-database >/dev/null 2>&1; then
+            update-desktop-database -q /usr/share/applications || true
+        fi
+        if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+            gtk-update-icon-cache -q -f -t /usr/share/icons/hicolor || true
+        fi
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

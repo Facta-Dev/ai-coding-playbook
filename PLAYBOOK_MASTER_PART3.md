@@ -267,7 +267,7 @@ The project is one set with two roles:
 - **1** — this repository, `ai-coding-playbook`. It owns the normative
   contract: the master, the platform playbooks, the shared contracts, the
   kits and the reference implementations.
-- **n** — the seventeen `Beautiful*` repositories. Each is one stack-specific
+- **n** — the eighteen `Beautiful*` repositories. Each is one stack-specific
   implementation: the skills, lints, tests and examples that make the
   contract executable.
 
@@ -313,9 +313,11 @@ courtesies.
 | [`beautiful-extension`](https://github.com/Facta-Dev/beautiful-extension) | Chrome MV3 + TypeScript | `PLAYBOOK_CHROME_EXTENSION.md` |
 | [`beautiful-cli`](https://github.com/Facta-Dev/beautiful-cli) | TypeScript CLI/TUI | `PLAYBOOK_CLI.md` |
 | [`beautiful-cli-rust`](https://github.com/Facta-Dev/beautiful-cli-rust) | Rust CLI/TUI | `PLAYBOOK_CLI_RUST.md` |
+| [`beautiful-desktop-gpui`](https://github.com/Facta-Dev/beautiful-desktop-gpui) | Rust GPUI desktop | `PLAYBOOK_DESKTOP_GPUI.md` |
 | [`beautiful-react-native`](https://github.com/Facta-Dev/beautiful-react-native) | React Native + Expo | `PLAYBOOK_FRONTEND_MOBILE.md` |
 | [`beautiful-qt`](https://github.com/Facta-Dev/beautiful-qt) | Qt 6 + C++20 | `PLAYBOOK_DESKTOP_QT.md` |
 | [`beautiful-electron`](https://github.com/Facta-Dev/beautiful-electron) | Electron 45 + TypeScript | `PLAYBOOK_DESKTOP_ELECTRON.md` |
+| [`beautiful-desktop-gpui`](https://github.com/Facta-Dev/beautiful-desktop-gpui) | Rust + GPUI desktop | `PLAYBOOK_DESKTOP_GPUI.md` |
 | [`beautiful-android`](https://github.com/Facta-Dev/beautiful-android) | Kotlin + Jetpack Compose | `PLAYBOOK_MOBILE_ANDROID_KOTLIN.md` |
 | [`beautiful-ios`](https://github.com/Facta-Dev/beautiful-ios) | Swift 6 + SwiftUI | `PLAYBOOK_MOBILE_IOS_SWIFT.md` |
 | [`beautiful-mcp`](https://github.com/Facta-Dev/beautiful-mcp) | Rust MCP + Code Mode (implementation; no kit) | `PLAYBOOK_MCP_CODE_MODE_RUST.md` |

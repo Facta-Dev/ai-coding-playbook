@@ -1,0 +1,153 @@
+# CI gate mirrors `just ci` (fmt-check + lint + check + test) + the
+# supply-chain `audit` recipe + the release build with the per-target smoke
+# binary.
+#
+# Toolchain: dtolnay/rust-toolchain@stable installs a toolchain, then `rustup
+# show` materializes the channel pinned by rust-toolchain.toml (1.93.1) so
+# Swatinem/rust-cache@v2 keys on it. rust-toolchain.toml is the single source
+# of truth — no `toolchain:` input is set on any job.
+#
+# Lockfile policy: this kit COMMITS Cargo.lock, with four mandatory
+# transitive pins (libc 0.2.189, mio 1.1.0, tokio 1.44.0, tokio-util
+# 0.7.15) — see ADR-0001. The build jobs therefore run --locked: a lockfile
+# drift is a red build, not a silent re-resolve.
+#
+# FEATURE GATE: the default lanes MUST NOT pass --all-features. It pulls
+# gpui into the graph, which needs the platform dev libraries and adds
+# about seven minutes to every run (ADR-0002). The `ui` job is separate and
+# installs the prerequisites.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  fmt:
+    name: fmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: dtolnay/rust-toolchain@stable
+      # Materialize the rust-toolchain.toml channel so the cache key is stable.
+      - run: rustup show
+      - run: cargo fmt --all -- --check
+      # evals/ is a standalone workspace, so `cargo fmt --all` skips it.
+      - run: cargo fmt --manifest-path evals/Cargo.toml -- --check
+
+  clippy:
+    name: clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup show
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2
+      # NO --all-features here: it would pull gpui into the default gate.
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      # evals/ is a standalone workspace, so `cargo clippy --workspace` skips it.
+      - run: cargo clippy --manifest-path evals/Cargo.toml --all-targets -- -D warnings
+      - run: cargo check --workspace --all-targets --locked
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup show
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2
+      - run: cargo test --workspace --locked
+
+  # The UI gate: opt-in, on its own job, with the platform dev libraries.
+  # The default lanes above stay portable so they run on a headless runner.
+  ui:
+    name: ui (gpui feature gate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup show
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2
+      # The dev symlink is the one that bites: the runtime .so.0 is present
+      # on many boxes but the linker needs the -dev symlink.
+      - name: install the platform dev libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxkbcommon-x11-dev libxkbcommon-dev libx11-dev libxcb1-dev \
+            libxcb-randr0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+            libfontconfig1-dev libfreetype6-dev libwayland-dev \
+            wayland-protocols libvulkan-dev
+      - run: bash scripts/verify-ui.sh --require
+
+  audit:
+    name: audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup show
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2
+      - name: cargo-deny
+        uses: EmbarkStudios/cargo-deny-action@70f81531115945ba6eb6b941ec9d39d063438eb9  # v2
+        with:
+          arguments: --workspace
+      - name: cargo-audit
+        uses: rustsec/audit-check@69366f33c96575abad1ee0dba8212993eecbe998  # v2.0.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+  # Native contract evals for the .claude layer (skills/commands/agents).
+  # Uses the stack's existing cargo runner — NO new test-runner dependency.
+  # evals/Cargo.toml is a standalone package (NOT a workspace member) with zero
+  # external deps, so this lane runs offline with no network.
+  eval:
+    name: eval
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: dtolnay/rust-toolchain@stable
+      # Materialize the rust-toolchain.toml channel so the cache key is stable.
+      - run: rustup show
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2
+      - name: test:contracts
+        run: cargo test --manifest-path evals/Cargo.toml
+
+  # The three-OS matrix: the release build must START on every supported
+  # OS/arch, not merely compile. The `smoke` binary prints its version and
+  # exits 0; a binary that boots nowhere is a build log, not a release.
+  # It has NO required-features, so it builds in the portable graph.
+  release:
+    name: release (${{ matrix.os }}-${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup show
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2
+      - run: cargo build --release --workspace --target ${{ matrix.target }} --locked
+      - name: smoke (linux/macos)
+        if: runner.os != 'Windows'
+        run: ./target/${{ matrix.target }}/release/smoke
+      - name: smoke (windows)
+        if: runner.os == 'Windows'
+        run: ./target/${{ matrix.target }}/release/smoke.exe

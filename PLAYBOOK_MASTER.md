@@ -91,6 +91,7 @@ The rules that carry the whole file:
 | **MOBILE_IOS_SWIFT** | `PLAYBOOK_MOBILE_IOS_SWIFT.md` | Native iOS, Swift 6/SwiftUI in code, same variants | client | fast | iOS native |
 | **DESKTOP_QT** | `PLAYBOOK_DESKTOP_QT.md` | Qt desktop, Windows/Linux/macOS, old hardware, SSE/WebSocket | client | fast | Desktop app |
 | **DESKTOP_ELECTRON** | `PLAYBOOK_DESKTOP_ELECTRON.md` | Electron desktop, Windows/Linux/macOS, TypeScript, sandboxed renderers, typed IPC, SSE/WebSocket (split into `_PART<n>` companions) | client | fast | Desktop app |
+| **DESKTOP_GPUI** | `PLAYBOOK_DESKTOP_GPUI.md` | Rust desktop on GPUI: entities/views/elements, foreground threading, platform adapters, GPU safe mode, signed updates | client | fast | Rust desktop app |
 | **CHROME_EXTENSION** | `PLAYBOOK_CHROME_EXTENSION.md` | MV3 TypeScript, enterprise policy, SW lifecycle | client | fast | Browser extension |
 | **CLI** | `PLAYBOOK_CLI.md` | Cross-platform CLI/TUI in Claude-Code style, headless modes, updates | client/tool | fast | Terminal product |
 | **CLI_RUST** | `PLAYBOOK_CLI_RUST.md` | Rust enterprise CLI/TUI: ratatui/crossterm, headless print/json/stream-json, exit-code contract, platform adapters, signed updates | client/tool | medium | Rust terminal product |

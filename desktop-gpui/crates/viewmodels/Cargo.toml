@@ -1,0 +1,29 @@
+# viewmodels — the headless view-model layer.
+#
+# THE KEY TO A GREEN DEFAULT GATE ON A HEADLESS BOX: the UiStatus state
+# machines and the command dispatch live here with NO gpui dependency, so
+# the whole presentation contract is testable in the default gate. The
+# GPUI views in crates/gpui_app read this layer's state; they never own
+# it.
+#
+# The UiStatus enum itself lives in `contracts` (the crate every layer
+# already depends on); `crates/ui_kit/src/ui_status.rs` re-exports it for
+# the widget side. That way the headless layer names the enum without
+# reaching up to the GPUI crate.
+[package]
+name         = "viewmodels"
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+authors      = { workspace = true }
+repository   = { workspace = true }
+description  = "Headless view-model layer for the <app> GPUI desktop app."
+publish      = false
+
+[lints]
+workspace = true
+
+[dependencies]
+contracts = { workspace = true }
+core      = { workspace = true }

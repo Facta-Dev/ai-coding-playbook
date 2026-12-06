@@ -41,14 +41,15 @@ knowledge-sync hook keeps both fresh after edits.
   cases; a broken bundle exits 2).
 - Attribution: `kit/skills/blueprint/CREDITS.md`; provenance row
   `V-BLUEPRINT-1`.
-- Series registry: **seventeen implementations, fifteen kits**. `beautiful-mcp`
+- Series registry: **eighteen implementations, sixteen kits**. `beautiful-mcp`
   implements `PLAYBOOK_MCP_CODE_MODE_RUST.md` (split into `_PART2`) and
   `beautiful-devops` implements `PLAYBOOK_DEVOPS_INFRA.md`; neither has a kit.
-  The two new packs are kit-backed: `beautiful-cli-rust` (kit `cli-rust`,
-  `PLAYBOOK_CLI_RUST.md`) and `beautiful-devops-frontend` (kit
-  `devops-frontend`, `PLAYBOOK_DEVOPS_FRONTEND.md`), so `KITS` and
-  `SERIES_PAIRS` stand at fifteen. All four packs are registered in
-  `install-skill-packs.sh`.
+  Three packs are kit-backed: `beautiful-cli-rust` (kit `cli-rust`,
+  `PLAYBOOK_CLI_RUST.md`), `beautiful-devops-frontend` (kit
+  `devops-frontend`, `PLAYBOOK_DEVOPS_FRONTEND.md`) and
+  `beautiful-desktop-gpui` (kit `desktop-gpui`, `PLAYBOOK_DESKTOP_GPUI.md`),
+  so `KITS` and `SERIES_PAIRS` stand at sixteen. All five packs are registered
+  in `install-skill-packs.sh`.
 - `DEVOPS_INFRA` is a root-only platform contract (no kit, no Beautiful repo);
   the pack self-test's `UNPACKED` set lists tool clones that ship a marketplace
   but are not skills packs (`repomix`, `codebase-memory-mcp`, the scenario
