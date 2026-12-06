@@ -31,9 +31,10 @@ the set uses semantic versioning per playbook and a dated entry per change.
 - `devops-frontend/`: a static-frontend deployment kit (artifact contract,
   Cloudflare/AWS/Nginx recipes, seal-dist with SBOM/checksums/secrets scan,
   fail-closed runtime config, smoke probes, tests and the same gate surface).
-- `beautiful-cli-rust` and `beautiful-devops-frontend` packs in the working
-  set, registered in install-skill-packs, generate-playbook-rules and
-  blueprint-lint.
+- `beautiful-cli-rust` and `beautiful-devops-frontend` packs, published as
+  Facta-Dev repositories and registered in `install/repos.txt`,
+  install-skill-packs, generate-playbook-rules, blueprint-lint, README §3.4
+  and MASTER §12.3.
 
 ### Changed
 - `check-playbook-copies` (15 kits), the README kit table and the CI
