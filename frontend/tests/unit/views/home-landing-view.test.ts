@@ -47,4 +47,20 @@ describe("home landing view", () => {
     // CardImage carries the bottom-edge dissolve via .card-image.
     expect(html).toContain('class="card-image');
   });
+
+  it("renders every card as a keyboard-activatable button", () => {
+    const html = render();
+    expect(html).toContain('type="button"');
+    expect(html).toContain('class="landing-card"');
+  });
+
+  it("renders the premium closing band (photo band + section CTA + eyebrow)", () => {
+    const html = render();
+    expect(html).toContain('class="photo-band"');
+    expect(html).toContain('class="photo-band-content"');
+    expect(html).toContain('class="section-cta"');
+    expect(html).toContain('class="section-eyebrow"');
+    expect(html).toContain("Ready to ship");
+    expect(html).toContain("Start on a solid foundation.");
+  });
 });

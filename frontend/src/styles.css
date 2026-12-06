@@ -64,10 +64,11 @@
   --wash-seam: rgba(217, 119, 6, 0.22);
   --wash-threads: rgba(45, 212, 191, 0.28);
 
-  /* Radius by scope (control / tile / card). */
+  /* Radius by scope (control / tile / card / pill). */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
+  --radius-pill: 9999px;
 
   /* Motion. */
   --motion-fast: 140ms;
@@ -78,6 +79,9 @@
   --elev-card: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.08);
   --elev-chip: 0 1px 1px rgba(15, 23, 42, 0.08);
   --elev-raised: 0 24px 48px rgba(15, 23, 42, 0.28);
+
+  /* Overlay scrim: dims the page behind a sheet/modal. */
+  --overlay-scrim: rgba(15, 23, 42, 0.5);
 
   /* Focus ring (WCAG 2.2 SC 2.4.11: the halo must read >=3:1 against the
      unfocused state; 0.45 alpha over the brand teal clears that bar). */
@@ -430,6 +434,14 @@ img {
 }
 
 .landing-card {
+  /* Button reset: the card is now a <button>, so drop UA chrome (border,
+     background, centering, UA font) and re-assert the card surface. */
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -459,13 +471,16 @@ img {
   color: var(--color-brand-primary);
 }
 
-.landing-card h3 {
+.landing-card-title {
+  display: block;
   margin: 0;
   font-size: 1.15rem;
+  font-weight: 600;
   color: var(--color-text-primary);
 }
 
-.landing-card p {
+.landing-card-body {
+  display: block;
   margin: 0;
   font-size: 0.9rem;
   line-height: 1.55;
@@ -801,5 +816,247 @@ img {
   .skeleton,
   .table-skeleton-cell {
     animation: none;
+  }
+}
+
+/* ============================================================
+   PREMIUM PRODUCT SHEET (bottom-center, capped at 40rem)
+   ============================================================ */
+
+/* Backdrop scrim over the whole viewport. Tap closes (TSX wires onClose). */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--overlay-scrim);
+}
+
+/* Bottom-center sheet. Centered via auto margins (NOT transform) so the
+   motion layer can animate `translateY` for the slide without clobbering
+   horizontal centering — the same trick the reference uses (right:0 +
+   auto margins leaves the y transform free). */
+.product-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin-left: auto;
+  margin-right: auto;
+  z-index: 51;
+  width: 100%;
+  max-width: 40rem;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* clips the banner's square top corners into the radius */
+  background: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  border-top: 1px solid var(--color-border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--elev-raised);
+}
+
+/* Drag handle: 18x4 pill, centered. */
+.product-sheet-handle {
+  display: block;
+  flex-shrink: 0;
+  width: 18px;
+  height: 4px;
+  margin: 0.75rem auto 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-text-muted);
+}
+
+/* Full-bleed banner: native 10:4, no padding, cover. */
+.product-sheet-banner {
+  flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 10 / 4;
+  overflow: hidden;
+}
+.product-sheet-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Content wrapper: 1.5rem padding, 2rem bottom + safe-area; internal scroll. */
+.product-sheet-content {
+  padding: 1.5rem;
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.product-sheet-title {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+}
+@media (min-width: 640px) {
+  .product-sheet-title {
+    font-size: 1.875rem;
+  }
+}
+
+/* hook (pain) -> value (what it does) -> proof (grounded accent) hierarchy. */
+.product-sheet-hook {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+.product-sheet-value {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+.product-sheet-proof {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-brand-primary);
+}
+
+/* Pill button row: stack on mobile, row at sm. */
+.product-sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+@media (min-width: 640px) {
+  .product-sheet-actions {
+    flex-direction: row;
+  }
+}
+
+/* Shared pill base for every action child. */
+.product-sheet-actions a,
+.product-sheet-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease;
+}
+
+/* Close: ghost. */
+.product-sheet-actions .product-sheet-close {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border-color: var(--color-border);
+}
+.product-sheet-actions .product-sheet-close:hover {
+  color: var(--color-text-primary);
+}
+
+/* View more: outline accent. */
+.product-sheet-actions .product-sheet-view {
+  background: transparent;
+  color: var(--color-brand-primary);
+  border-color: var(--color-brand-primary);
+}
+.product-sheet-actions .product-sheet-view:hover {
+  background: var(--color-brand-subtle);
+}
+
+/* Buy / Book: solid brand. */
+.product-sheet-actions .product-sheet-buy {
+  background: var(--color-brand-primary);
+  color: var(--color-brand-primary-foreground);
+  border-color: var(--color-brand-primary);
+}
+.product-sheet-actions .product-sheet-buy:hover {
+  background: var(--color-brand-deep);
+  border-color: var(--color-brand-deep);
+  color: var(--color-text-inverse);
+}
+
+/* ============================================================
+   PREMIUM LANDING SECTIONS
+   ============================================================ */
+
+/* Section eyebrow: mono, uppercase, tracked, with a leading accent dot. */
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--color-text-muted);
+}
+.section-eyebrow::before {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-brand-primary);
+}
+
+/* Photo band: relative; the Backdrop sits absolute inset 0 z-0 and carries the
+   baked scrim (`.backdrop::after`, see above), content lifts to z-10. */
+.photo-band {
+  position: relative;
+  overflow: hidden;
+}
+.photo-band-content {
+  position: relative;
+  z-index: 10;
+}
+
+/* Section CTA: centered rounded band, surface-subtle + border. */
+.section-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  padding: clamp(2rem, 5vw, 3.5rem) var(--gutter);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.section-cta h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  line-height: 1.1;
+  color: var(--color-text-primary);
+}
+.section-cta p {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--color-text-secondary);
+}
+
+/* Reduced motion: drop hover lift/scale on the card (the sheet's slide is
+   already gated in the motion layer via useReducedMotion). */
+@media (prefers-reduced-motion: reduce) {
+  .landing-card:hover,
+  .landing-card:hover .card-image img,
+  .product-sheet-banner img {
+    transform: none;
   }
 }

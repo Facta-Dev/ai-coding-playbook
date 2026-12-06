@@ -4,12 +4,17 @@
 // isotype and per-page strings. No SDK, no ViewModel: a marketing page has no
 // backend slice, so it renders content directly from the manifest + i18n. The
 // hero carries an eyebrow, headline, deck, a primary/secondary CTA pair and a
-// stat readout; cards render a numbered title + body over their key-art.
+// stat readout; cards render a numbered title + body over their key-art and
+// open the product sheet on click. A premium closing band (PhotoBand +
+// SectionCta + Eyebrow) sits below the cards.
+import { useState } from "react";
 import { routes } from "../../core/routes";
 import { usePageTranslation } from "../i18n/usePageTranslation";
 import { BrandIsotype } from "../ui/BrandIsotype";
 import { Backdrop, CardImage } from "../ui/SmartImage";
-import { LANDING } from "./landing-manifest";
+import { ProductSheet } from "../ui/ProductSheet";
+import { Eyebrow, PhotoBand, SectionCta } from "./LandingSections";
+import { LANDING, cardBannerSrc, type LandingCard } from "./landing-manifest";
 
 /** The hero stat readout: a value plus an i18n label key. */
 interface ReadoutCell {
@@ -26,6 +31,9 @@ const READOUT: readonly ReadoutCell[] = [
 
 export function HomeLandingPage() {
   const { t } = usePageTranslation("home");
+  const [activeCard, setActiveCard] = useState<LandingCard | null>(null);
+
+  const closeSheet = () => setActiveCard(null);
 
   return (
     <main className="landing">
@@ -69,20 +77,55 @@ export function HomeLandingPage() {
         <div className="container">
           <div className="card-grid">
             {LANDING.cards.map((card, index) => (
-              <article className="landing-card" key={card.key}>
-                <CardImage
-                  page={LANDING.page}
-                  name={card.image}
-                  alt={t(`card.${card.key}.alt`)}
-                />
+              <button
+                type="button"
+                className="landing-card"
+                key={card.key}
+                onClick={() => setActiveCard(card)}
+              >
+                <CardImage page={LANDING.page} name={card.image} alt={t(`card.${card.key}.alt`)} />
                 <span className="card-num">{String(index + 1).padStart(2, "0")}</span>
-                <h3>{t(card.titleKey)}</h3>
-                <p>{t(card.bodyKey)}</p>
-              </article>
+                <span className="landing-card-title" role="heading" aria-level={3}>
+                  {t(card.titleKey)}
+                </span>
+                <span className="landing-card-body">{t(card.bodyKey)}</span>
+              </button>
             ))}
           </div>
         </div>
       </section>
+
+      <PhotoBand name="landing-cta-v1">
+        <SectionCta>
+          <Eyebrow>{t("closing.eyebrow")}</Eyebrow>
+          <h2>{t("closing.title")}</h2>
+          <p>{t("closing.body")}</p>
+          <a className="btn btn-primary" href={routes.auth.login()}>
+            {t("closing.action")}
+          </a>
+        </SectionCta>
+      </PhotoBand>
+
+      <ProductSheet
+        isOpen={activeCard !== null}
+        onClose={closeSheet}
+        labels={{
+          close: t("sheet.close"),
+          viewMore: activeCard ? t(`modal.${activeCard.key}.hrefLabel`) : "",
+          buy: t("sheet.buy"),
+        }}
+        {...(activeCard
+          ? {
+              image: cardBannerSrc(LANDING.page, activeCard),
+              title: t(activeCard.titleKey),
+              hook: t(`modal.${activeCard.key}.hook`),
+              value: t(`modal.${activeCard.key}.value`),
+              proof: t(`modal.${activeCard.key}.proof`),
+              description: t(activeCard.bodyKey),
+              ...(activeCard.href ? { href: activeCard.href } : {}),
+            }
+          : {})}
+      />
     </main>
   );
 }

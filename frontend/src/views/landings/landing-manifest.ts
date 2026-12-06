@@ -16,6 +16,16 @@ export interface LandingCard {
   readonly titleKey: string;
   /** i18n key for the card body (e.g. "card.ingest.body"). */
   readonly bodyKey: string;
+  /** Optional dedicated 10:4 sheet banner art; falls back to `image`. */
+  readonly modalImage?: string;
+  /** Optional "View more" redirect shown in the sheet; omitted hides the button. */
+  readonly href?: string;
+}
+
+/** Resolves the sheet banner asset path for a card: a dedicated modal hero when
+ * present, otherwise the card art (same generator naming CardImage uses). */
+export function cardBannerSrc(page: string, card: LandingCard): string {
+  return `/landing-assets/images/${page}/im-${card.modalImage ?? card.image}.webp`;
 }
 
 export interface LandingManifest {

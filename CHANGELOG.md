@@ -3,6 +3,19 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-06 — 1.9.3
+
+### Added
+- `frontend/`: a bottom-center `ProductSheet` (max 40rem, full-bleed native
+  10:4 banner through SmartImage, hook/value/proof copy, Close / View more /
+  Buy, focus trap + Escape + reduced-motion) driven by the landing manifest and
+  per-card `modal.*` copy. Landing cards are buttons that open it.
+- `frontend/`: premium landing sections (eyebrow, scrimmed photo band,
+  modal-triggered feature cards, closing CTA) and the matching tokens.
+- `beautiful-react` 0.3.0: product-sheet and premium-landing rules, review
+  findings, a `product-sheet` example, the modal-hero asset row and contract
+  tests (rel=noopener, 10:4 banner, card/copy parity).
+
 ## 2026-12-06 — 1.9.2
 
 ### Changed
