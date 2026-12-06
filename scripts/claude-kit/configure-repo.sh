@@ -234,7 +234,7 @@ fi
 #    is appended only when its exact command string is absent (idempotent).
 #    $1 = file to merge into (defaults to the repo's settings.json).
 merge_deny() {
-  python3 - "${1:-$SETTINGS}" "$WORK/settings.json" "$(printf '%s\n' "${DENY_RULES[@]}")" "$SYNC_HOOK_CMD" "$RTK_HOOK_CMD" "$COST_HOOK_CMD" <<'PY'
+  python3 - "${1:-$SETTINGS}" "$WORK/settings.json" "$(printf '%s\n' "${DENY_RULES[@]}")" "$SYNC_HOOK_CMD" "$RTK_HOOK_CMD" "$COST_HOOK_CMD" "$HOME/.claude/settings.json" <<'PY'
 import json, sys
 from collections import OrderedDict
 
@@ -243,6 +243,37 @@ rules = sys.argv[3].split("\n")  # deny rules travel as ONE newline-joined arg
 hook_cmd = sys.argv[4]
 rtk_cmd = sys.argv[5]
 cost_cmd = sys.argv[6]
+user_settings_path = sys.argv[7] if len(sys.argv) > 7 else ""
+
+# Cross-scope dedup (P1-7): when the USER scope already wires a hook, the
+# repo copy is a duplicate process on every event. A command is covered when
+# it matches exactly, or when the user scope runs a script with the same
+# basename (the repo command uses $CLAUDE_PROJECT_DIR; the user one is
+# absolute — same script, two scopes).
+_user_commands = set()
+try:
+    with open(user_settings_path) as fh:
+        _us = json.load(fh, object_pairs_hook=OrderedDict)
+    for _arr in (_us.get("hooks") or {}).values():
+        for _entry in _arr or []:
+            for _h in _entry.get("hooks", []) if isinstance(_entry, dict) else []:
+                _c = _h.get("command")
+                if _c:
+                    _user_commands.add(_c)
+except (OSError, ValueError):
+    pass
+
+
+def _covered(cmd):
+    if not cmd:
+        return False
+    if cmd in _user_commands:
+        return True
+    import re as _re
+    m = _re.search(r"([\w.-]+\.sh)", cmd)
+    if not m:
+        return False
+    return any(m.group(1) in u for u in _user_commands)
 
 try:
     with open(target) as fh:
@@ -284,7 +315,7 @@ if hook_cmd:
         if isinstance(entry, dict)
         for hook in entry.get("hooks", [])
     )
-    if not present:
+    if not present and not _covered(hook_cmd):
         post.append(
             OrderedDict(
                 [
@@ -311,7 +342,7 @@ if hook_cmd or cost_cmd:
         if isinstance(entry, dict) and entry.get("hooks")
     }
     for command in (hook_cmd, cost_cmd):
-        if command and command not in present:
+        if command and command not in present and not _covered(command):
             stop.append(OrderedDict([("hooks", [OrderedDict([("type", "command"),
                                                              ("command", command)])])]))
             changed = True
@@ -334,7 +365,7 @@ if rtk_cmd:
         if isinstance(entry, dict)
         for hook in entry.get("hooks", [])
     )
-    if not present:
+    if not present and not _covered(rtk_cmd):
         pre.append(
             OrderedDict(
                 [
