@@ -7081,7 +7081,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
           function finish(error, blob) {
             if (settled) return;
-            // 先锁定终态：停止录制和释放流可能产生晚到的编码事件。
+            // Lock the terminal state first: stopping the recording and releasing the stream can emit late encoding events.
             settled = true;
             cancelAnimationFrame(raf);
             clearTimeout(durationTimer);
@@ -7147,7 +7147,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 raf = requestAnimationFrame(draw);
                 durationTimer = setTimeout(function () {
                   if (settled || recorder.state === 'inactive') return;
-                  // 保留最佳努力的编码器 flush；失败后仍通过 stop 收集最后的片段。
+                  // Best-effort encoder flush; collect the final chunks through stop even on failure.
                   try { recorder.requestData(); } catch (_) {}
                   if (settled) return;
                   flushTimer = setTimeout(function () {
