@@ -731,107 +731,86 @@ export interface AppFunnelsLeadsResource {
 }
 ```
 
-### 7.3 Patrón componente gráfico D3.js encapsulado y responsivo
+### 7.3 Patrón componente gráfico D3.js declarativo y responsivo
+
+React renderiza el SVG; d3 aporta solo la matemática (escalas, formas,
+ticks). No se importan `d3-selection`, `d3-axis` ni `d3-transition`: mutar el
+DOM a mano rompe SSR, el tema por tokens y las aserciones headless. El tamaño
+lo mide `useChartSize`; cada gráfico pinta sus `<rect>`/`<line>` como JSX y
+añade una tabla `sr-only` con los mismos datos (WCAG 1.1.1).
 
 ```tsx
 // apps/web/src/user/modules/funnels/components/FunnelConversionD3Chart.tsx
-import { useEffect, useRef } from 'react';
-import * as d3 from 'd3';
+import { useMemo } from 'react';
+import { scaleBand, scaleLinear } from 'd3-scale';
+import { ChartDataTable, ChartEmpty } from '../../ui/charts/chart-shell';
+import { useChartSize } from '../../ui/charts/use-chart-size';
 
 export interface FunnelStageDatum {
   stage: string;
   count: number;
 }
 
-interface FunnelConversionD3ChartProps {
-  data: FunnelStageDatum[];
-  colors: string[];
-  ariaLabel: string;
-  height?: number;
-}
-
 export function FunnelConversionD3Chart({
   data,
-  colors,
   ariaLabel,
   height = 280,
-}: FunnelConversionD3ChartProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const svgRef = useRef<SVGSVGElement | null>(null);
+}: {
+  data: FunnelStageDatum[];
+  ariaLabel: string;
+  height?: number;
+}) {
+  const [ref, size] = useChartSize<HTMLDivElement>(640);
+  const margin = { top: 16, right: 20, bottom: 36, left: 48 };
+  const innerWidth = Math.max(size.width - margin.left - margin.right, 100);
+  const innerHeight = Math.max(height - margin.top - margin.bottom, 80);
+  const max = Math.max(...data.map((d) => d.count), 1);
 
-  useEffect(() => {
-    const container = containerRef.current;
-    const svgEl = svgRef.current;
-    if (!container || !svgEl) return;
-
-    const renderChart = () => {
-      const width = Math.max(container.clientWidth, 320);
-      const margin = { top: 16, right: 20, bottom: 36, left: 48 };
-      const innerWidth = Math.max(width - margin.left - margin.right, 100);
-      const innerHeight = Math.max(height - margin.top - margin.bottom, 80);
-
-      const svg = d3.select(svgEl);
-      svg.selectAll('*').remove();
-      svg.attr('viewBox', `0 0 ${width} ${height}`).attr('width', '100%').attr('height', height);
-
-      const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
-
-      const xScale = d3
-        .scaleBand<string>()
+  const x = useMemo(
+    () =>
+      scaleBand<string>()
         .domain(data.map((d) => d.stage))
         .range([0, innerWidth])
-        .padding(0.24);
+        .padding(0.24),
+    [data, innerWidth],
+  );
+  const y = useMemo(
+    () => scaleLinear().domain([0, max * 1.1]).nice().range([innerHeight, 0]),
+    [max, innerHeight],
+  );
 
-      const maxVal = d3.max(data, (d) => d.count) ?? 0;
-      const yScale = d3
-        .scaleLinear()
-        .domain([0, maxVal === 0 ? 1 : maxVal * 1.1])
-        .nice()
-        .range([innerHeight, 0]);
-
-      const colorScale = d3
-        .scaleOrdinal<string>()
-        .domain(data.map((d) => d.stage))
-        .range(colors.length > 0 ? colors : ['#2563eb', '#0ea5e9', '#10b981', '#f59e0b']);
-
-      g.append('g')
-        .attr('transform', `translate(0,${innerHeight})`)
-        .call(d3.axisBottom(xScale));
-
-      g.append('g').call(d3.axisLeft(yScale).ticks(5));
-
-      g.selectAll('rect.funnel-bar')
-        .data(data, (d) => (d as FunnelStageDatum).stage)
-        .join('rect')
-        .attr('class', 'funnel-bar')
-        .attr('x', (d) => xScale(d.stage) ?? 0)
-        .attr('y', innerHeight)
-        .attr('width', xScale.bandwidth())
-        .attr('height', 0)
-        .attr('rx', 6)
-        .attr('fill', (d) => colorScale(d.stage))
-        .transition()
-        .duration(350)
-        .attr('y', (d) => yScale(d.count))
-        .attr('height', (d) => Math.max(0, innerHeight - yScale(d.count)));
-    };
-
-    renderChart();
-
-    const observer = new ResizeObserver(() => {
-      renderChart();
-    });
-    observer.observe(container);
-
-    return () => {
-      observer.disconnect();
-      d3.select(svgEl).selectAll('*').remove();
-    };
-  }, [data, colors, height]);
+  if (data.length === 0) return <ChartEmpty message={ariaLabel} />;
 
   return (
-    <div ref={containerRef} className="w-full">
-      <svg ref={svgRef} role="img" aria-label={ariaLabel} className="block w-full overflow-visible" />
+    <div ref={ref}>
+      <svg viewBox={`0 0 ${size.width} ${height}`} role="img" aria-label={ariaLabel}>
+        <title>{ariaLabel}</title>
+        {data.map((d) => (
+          <rect
+            key={d.stage}
+            x={x(d.stage)}
+            y={y(d.count)}
+            width={x.bandwidth()}
+            height={innerHeight - y(d.count)}
+            fill="var(--color-chart-1)"
+          />
+        ))}
+        {data.map((d) => (
+          <text
+            key={d.stage}
+            x={(x(d.stage) ?? 0) + x.bandwidth() / 2}
+            y={innerHeight + 20}
+            textAnchor="middle"
+          >
+            {d.stage}
+          </text>
+        ))}
+      </svg>
+      <ChartDataTable
+        caption={ariaLabel}
+        columns={[{ header: 'Stage' }, { header: 'Count' }]}
+        rows={data.map((d) => [d.stage, String(d.count)])}
+      />
     </div>
   );
 }
@@ -908,6 +887,16 @@ export function AnimatedModal({ open, onClose, titleId, title, children }: Anima
   );
 }
 ```
+
+---
+
+El ejemplo anterior muestra el ciclo animado; el focus trap no se
+improvisa. Un modal de flujo usa el primitivo `useDialogFocus` (primer foco al
+abrir, `Tab` atrapado, `Escape` cierra, foco restaurado al disparador) y se
+envuelve en `<MotionConfig reducedMotion="user">`. El título y la descripción
+se enlazan con `aria-labelledby`/`aria-describedby` desde
+`{page}_{lang}.json`; el backdrop cierra salvo en acciones críticas
+bloqueantes. Un modal sin estas piezas es un hallazgo de revisión.
 
 ---
 

@@ -90,3 +90,10 @@ python3 scripts/landing/landings-gen.py --dry-run   # manifest validity, no call
 
 Then look at the asset **on the brand base color** — not on a white artboard. A
 generated asset is judged in context or not at all.
+
+## Recompression (pre-deploy)
+
+`python3 scripts/landing/landings-optimize.py` recompresses already-generated
+bands (q35, seen under the scrim) and cards (q65) in place, with no API call;
+heroes stay untouched. It is idempotent and must run before a deploy, never
+against live production assets.

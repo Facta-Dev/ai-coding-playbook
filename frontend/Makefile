@@ -6,7 +6,7 @@
 NPM ?= npm
 
 .DEFAULT_GOAL := help
-.PHONY: help install build typecheck lint test evals format format-check verify ci landings landings-avif landings-test
+.PHONY: help install build typecheck lint test evals format format-check verify ci landings landings-avif landings-optimize landings-test
 
 help: ## Show targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "};{printf "  %-14s %s\n",$$1,$$2}'
@@ -50,6 +50,9 @@ landings: ## Generate landing art from scripts/landing/landings.toml
 
 landings-avif: ## Emit .avif sidecars next to the generated webp assets
 	python3 scripts/landing/landings-avif.py
+
+landings-optimize: ## Recompress generated art in place (pre-deploy, no API)
+	python3 scripts/landing/landings-optimize.py
 
 landings-test: ## Offline landing logic test (no API, no network)
 	python3 scripts/landing/test_landings.py

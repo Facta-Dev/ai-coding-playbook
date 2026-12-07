@@ -3,6 +3,18 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-06 — 1.9.5
+
+### Changed
+- `PLAYBOOK_FRONTEND.md` §7.3 now shows the declarative D3 pattern (React
+  renders the SVG, d3 supplies math only, `ChartEmpty`/`ChartDataTable`) and
+  §7.4 documents the focus-trap/reduced-motion requirement; every kit copy was
+  re-synced.
+- `frontend/scripts/landing/landings-optimize.py`: an idempotent pre-deploy
+  recompression step (bands q35 under the scrim, cards q65, heroes untouched)
+  with a `make landings-optimize` target; mirrored in the beautiful-react
+  pipeline.
+
 ## 2026-12-06 — 1.9.4
 
 ### Added
