@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "ai-coding-playbook — knowledge dataflow",
+    "quality_profile": "showcase",
+    "output": "knowledge-dataflow.dataflow.html",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/ai-coding-playbook.git",
+      "provider": "github",
+      "revision": "dc25de14db5ba1601ba0bf9410e7eba3c22d9f40"
+    }
+  },
+  "stages": [
+    { "label": "Source" },
+    { "label": "Index" },
+    { "label": "Consult" },
+    { "label": "Record" }
+  ],
+  "nodes": [
+    {
+      "id": "tree",
+      "type": "backend",
+      "label": "Working tree",
+      "sublabel": "source · docs · scripts",
+      "stage": 0,
+      "row": 1,
+      "sources": [{ "path": "scripts/hooks/knowledge-sync.sh", "line": 2, "end_line": 4 }]
+    },
+    {
+      "id": "codegraph",
+      "type": "database",
+      "label": ".codegraph/ index",
+      "sublabel": "SQLite symbol graph",
+      "stage": 1,
+      "row": 0,
+      "sources": [
+        { "path": "kit/rules/memory-ops.md", "line": 3, "end_line": 4 },
+        { "path": "scripts/hooks/knowledge-sync.sh", "line": 25, "end_line": 25 }
+      ]
+    },
+    {
+      "id": "graphify",
+      "type": "database",
+      "label": "graphify-out/graph.json",
+      "sublabel": "AST graph",
+      "stage": 1,
+      "row": 2,
+      "sources": [
+        { "path": "kit/rules/memory-ops.md", "line": 5, "end_line": 5 },
+        { "path": "scripts/hooks/knowledge-sync.sh", "line": 25, "end_line": 25 }
+      ]
+    },
+    {
+      "id": "agent",
+      "type": "backend",
+      "label": "Agent (memory-first)",
+      "sublabel": "explore before grep/read",
+      "stage": 2,
+      "row": 1,
+      "sources": [{ "path": "kit/rules/memory-ops.md", "line": 3, "end_line": 5 }]
+    },
+    {
+      "id": "memory",
+      "type": "database",
+      "label": "MEMORY.md · changelog",
+      "sublabel": "durable repo memory",
+      "stage": 3,
+      "row": 0,
+      "sources": [{ "path": "kit/rules/memory-ops.md", "line": 6, "end_line": 6 }]
+    },
+    {
+      "id": "costs",
+      "type": "database",
+      "label": ".claude/costs.json",
+      "sublabel": "per-model token sums",
+      "stage": 3,
+      "row": 2,
+      "sources": [{ "path": "scripts/hooks/cost-sync.sh", "line": 110, "end_line": 148 }]
+    }
+  ],
+  "flows": [
+    { "id": "df1", "from": "tree", "to": "codegraph", "label": "codegraph sync -q", "variant": "dashed" },
+    { "id": "df2", "from": "tree", "to": "graphify", "label": "graphify update", "variant": "dashed" },
+    { "id": "df3", "from": "codegraph", "to": "agent", "label": "explore / node / impact", "variant": "emphasis" },
+    { "id": "df4", "from": "graphify", "to": "agent", "label": "query / path / explain" },
+    { "id": "df5", "from": "memory", "to": "agent", "label": "read before re-deriving" },
+    { "id": "df6", "from": "agent", "to": "memory", "label": "write durable learnings", "variant": "dashed" },
+    { "id": "df7", "from": "agent", "to": "costs", "label": "cost-sync bills the transcript", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Index before you grep",
+      "items": [
+        "codegraph explore is the primary source for structural questions; the first Read/grep of an indexed symbol is denied once with the exact graph call, and the gate is fail-open without an index",
+        "graphify answers architecture, doc and cross-file-relationship questions before grep touches the residue",
+        "the memory-ops rule loads on every session, so the index is consulted by default, not by choice"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Two indexes, two shapes",
+      "items": [
+        "codegraph is a SQLite symbol graph with sub-millisecond reads and a blast-radius view, refreshed by codegraph sync -q",
+        "graphify is an AST-only graph (no LLM) refreshed by graphify update under a 600s cap",
+        "both refresh in the background after each edit and again at Stop, so a stale index is the exception, not the rule"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "The trust boundary (no auth service here)",
+      "items": [
+        "there is no authentication flow: the trust boundary is the deny list configure-repo.sh writes into .claude/settings.json (Read(.env), Read(secrets), Bash(git push --force)...)",
+        "the no-secrets rule holds across memory, docs and settings: never store tokens or credentials in a MEMORY.md, a learning, or a fragment",
+        "the fixed literal token `ollama` is not a secret - it is a routing marker the Ollama endpoint accepts"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Memory is durable, costs are bookkeeping",
+      "items": [
+        "MEMORY.md holds decisions, constraints and pointers - no transcripts and no secrets",
+        ".claude/costs.json holds per-model input/output/cache/total tokens and USD, recomputed each run so a re-read never double-bills",
+        "a generated memory must state that the repo follows memory-ops, or the next session rediscovers the protocol by grep"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "ai-coding-playbook — Install sequence",
+    "quality_profile": "showcase",
+    "output": "install-sequence.sequence.html",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/ai-coding-playbook.git",
+      "provider": "github",
+      "revision": "dc25de14db5ba1601ba0bf9410e7eba3c22d9f40"
+    }
+  },
+  "participants": [
+    { "id": "user", "type": "external", "label": "Operator", "sublabel": "shell", "sources": [{ "path": "README.md", "line": 18, "end_line": 21 }] },
+    { "id": "bootstrap", "type": "backend", "label": "bootstrap.sh", "sublabel": "shell orchestrator", "sources": [{ "path": "scripts/claude-kit/bootstrap.sh", "line": 154, "end_line": 174 }] },
+    { "id": "kit", "type": "database", "label": "kit/", "sublabel": "user-scope files", "sources": [{ "path": "kit/README.md", "line": 1, "end_line": 18 }] },
+    { "id": "settings", "type": "database", "label": "settings.json", "sublabel": "merged fragments", "sources": [{ "path": "scripts/claude-kit/install-user-kit.sh", "line": 186, "end_line": 280 }] },
+    { "id": "check", "type": "backend", "label": "kit_check.py", "sublabel": "read-only validator", "sources": [{ "path": "scripts/claude-kit/bootstrap.sh", "line": 158, "end_line": 168 }] },
+    { "id": "clone", "type": "backend", "label": "clone-repos.sh", "sublabel": "clones working set", "sources": [{ "path": "scripts/claude-kit/clone-repos.sh", "line": 75, "end_line": 124 }] },
+    { "id": "config", "type": "backend", "label": "configure-repo.sh", "sublabel": "per-repo wiring", "sources": [{ "path": "scripts/claude-kit/configure-repo.sh", "line": 115, "end_line": 127 }] }
+  ],
+  "messages": [
+    { "id": "m1", "from": "user", "to": "bootstrap", "y": 170, "label": "bash bootstrap.sh --provider=ollama|anthropic", "variant": "emphasis" },
+    { "id": "m2", "from": "bootstrap", "to": "kit", "y": 206, "label": "install-user-kit.sh reads kit/ (CLAUDE.md, agents, skills, rules, hooks, templates)" },
+    { "id": "m3", "from": "kit", "to": "settings", "y": 242, "label": "merge settings.fragment.json (+ settings.ollama.json on ollama)" },
+    { "id": "m4", "from": "bootstrap", "to": "check", "y": 278, "label": "kit_check.py" },
+    { "id": "m5", "from": "check", "to": "bootstrap", "y": 314, "label": "exit 0 | >= 2 aborts the run", "variant": "return" },
+    { "id": "m6", "from": "bootstrap", "to": "clone", "y": 350, "label": "clone-repos.sh --group=selected --dir ~/work" },
+    { "id": "m7", "from": "bootstrap", "to": "config", "y": 386, "label": "configure-repo.sh <playbook + each cloned repo> --provider" },
+    { "id": "m8", "from": "config", "to": "settings", "y": 422, "label": "write deny list + knowledge-sync / cost-sync hooks", "variant": "security" },
+    { "id": "m9", "from": "bootstrap", "to": "user", "y": 458, "label": "done - verify: kit_check · probes · /context · /doctor", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "user", "from": 164, "to": 464, "type": "external" },
+    { "participant": "bootstrap", "from": 200, "to": 464, "type": "backend" },
+    { "participant": "kit", "from": 200, "to": 248, "type": "database" },
+    { "participant": "settings", "from": 236, "to": 428, "type": "database" },
+    { "participant": "check", "from": 272, "to": 320, "type": "backend" },
+    { "participant": "clone", "from": 344, "to": 356, "type": "backend" },
+    { "participant": "config", "from": 380, "to": 428, "type": "backend" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The provider is a decision, not a detection",
+      "items": [
+        "bootstrap.sh exits 1 unless --provider=ollama or --provider=anthropic is given; --provider=auto is rejected outright",
+        "the two paths differ only in which settings env is merged: the Ollama tier aliases + endpoint + literal token `ollama`, or the base fragment only",
+        "everything downstream is identical shell work, so the install costs zero model tokens"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "One chain, idempotent",
+      "items": [
+        "bootstrap chains prereqs -> user kit -> kit check -> baseline plugins -> clone -> skill packs -> cost tracker -> ai tools -> self-config, then loops configure-repo.sh over every cloned repo",
+        "installers skip an existing file unless --force, and every overwrite is backed up to backups/install-<UTC stamp>/",
+        "stack kits are templates, not installs: configure-repo.sh --kit is rejected; a new app is cp -R <kit> + scripts/rename.sh"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "The verify gate",
+      "items": [
+        "kit_check.py must exit with 0 errors; exit >= 2 (configuration errors) aborts the bootstrap",
+        "configure-repo.sh writes the deny list (Read(.env), Read(secrets), Bash(git push --force)...) and the PostToolUse / Stop sync hooks",
+        "the human still runs the judgment steps: routing probes (section 9), deny probe (section 5), /context and /doctor"
+      ]
+    }
+  ]
+}

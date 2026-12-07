@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "AI Coding Playbook — Kit Modules & Gates",
+    "quality_profile": "showcase",
+    "output": "services-slices.architecture.html",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/ai-coding-playbook",
+      "provider": "github",
+      "revision": "dc25de14db5ba1601ba0bf9410e7eba3c22d9f40"
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "playbooks",
+      "type": "backend",
+      "label": "PLAYBOOK_*.md",
+      "sublabel": "the normative contracts",
+      "sources": [
+        { "path": "manifest.json", "line": 1, "end_line": 6 }
+      ]
+    },
+    {
+      "id": "kit-agents",
+      "type": "backend",
+      "label": "kit/agents/",
+      "sublabel": "advisor · reviewers · stack-researcher",
+      "sources": [
+        { "path": "kit/README.md", "line": 10, "end_line": 10 }
+      ]
+    },
+    {
+      "id": "kit-skills",
+      "type": "backend",
+      "label": "kit/skills/",
+      "sublabel": "8 SDD + audit · recon · blueprint",
+      "sources": [
+        { "path": "kit/README.md", "line": 11, "end_line": 11 }
+      ]
+    },
+    {
+      "id": "kit-rules-hooks",
+      "type": "backend",
+      "label": "kit/rules/ · kit/hooks/",
+      "sublabel": "memory-ops · diagrams · codegraph_gate.py",
+      "sources": [
+        { "path": "kit/README.md", "line": 13, "end_line": 14 }
+      ]
+    },
+    {
+      "id": "kit-settings",
+      "type": "backend",
+      "label": "kit/settings.*.json",
+      "sublabel": "base fragment · ollama fragment",
+      "sources": [
+        { "path": "kit/README.md", "line": 15, "end_line": 16 }
+      ]
+    },
+    {
+      "id": "install-scripts",
+      "type": "backend",
+      "label": "scripts/claude-kit/",
+      "sublabel": "bootstrap · install-user-kit · clone-repos · configure-repo",
+      "sources": [
+        { "path": "scripts/claude-kit/bootstrap.sh", "line": 154, "end_line": 186 }
+      ]
+    },
+    {
+      "id": "sync-hooks",
+      "type": "backend",
+      "label": "scripts/hooks/",
+      "sublabel": "knowledge-sync · cost-sync",
+      "sources": [
+        { "path": "scripts/hooks/knowledge-sync.sh", "line": 1, "end_line": 28 },
+        { "path": "scripts/hooks/cost-sync.sh", "line": 1, "end_line": 18 }
+      ]
+    },
+    {
+      "id": "working-set",
+      "type": "external",
+      "label": "install/repos.txt",
+      "sublabel": "the working-set inventory",
+      "sources": [
+        { "path": "install/repos.txt", "line": 1, "end_line": 14 }
+      ]
+    },
+    {
+      "id": "checks",
+      "type": "security",
+      "label": "Machine gates",
+      "sublabel": "kit_check · copy-drift · playbook-lint",
+      "sources": [
+        { "path": "scripts/claude-kit/kit_check.py", "line": 1, "end_line": 1 }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "kit/ — the canonical user scope",
+      "wraps": ["kit-agents", "kit-skills", "kit-rules-hooks", "kit-settings"]
+    },
+    {
+      "kind": "region",
+      "label": "scripts/ — install + runtime",
+      "wraps": ["install-scripts", "sync-hooks"]
+    },
+    {
+      "kind": "region",
+      "label": "Enforcement — the machine gates",
+      "wraps": ["checks"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "s1",
+      "from": "playbooks",
+      "to": "kit-skills",
+      "label": "governs the SDD + blueprint flow",
+      "variant": "emphasis"
+    },
+    {
+      "id": "s2",
+      "from": "playbooks",
+      "to": "kit-agents",
+      "label": "defines advisor · reviewers",
+      "variant": "emphasis"
+    },
+    {
+      "id": "s3",
+      "from": "install-scripts",
+      "to": "kit-agents",
+      "label": "install-user-kit copies kit/",
+      "variant": "emphasis"
+    },
+    {
+      "id": "s4",
+      "from": "install-scripts",
+      "to": "kit-skills",
+      "label": "install-user-kit copies kit/"
+    },
+    {
+      "id": "s5",
+      "from": "install-scripts",
+      "to": "kit-rules-hooks",
+      "label": "installs rules + hooks"
+    },
+    {
+      "id": "s6",
+      "from": "install-scripts",
+      "to": "kit-settings",
+      "label": "merges settings fragments"
+    },
+    {
+      "id": "s7",
+      "from": "install-scripts",
+      "to": "working-set",
+      "label": "clone-repos.sh reads repos.txt",
+      "variant": "emphasis"
+    },
+    {
+      "id": "s8",
+      "from": "checks",
+      "to": "playbooks",
+      "label": "check-playbook-copies · playbook-lint",
+      "variant": "security"
+    },
+    {
+      "id": "s9",
+      "from": "checks",
+      "to": "kit-settings",
+      "label": "kit_check validates the kit",
+      "variant": "security"
+    },
+    {
+      "id": "s10",
+      "from": "checks",
+      "to": "install-scripts",
+      "label": "blueprint-lint self-test asserts KITS",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "One kit, one source of truth",
+      "items": [
+        "kit/ is the canonical user-scope layer: agents, skills, templates, rules, hooks and settings fragments, all versioned here so a new machine is one command away",
+        "user-owned files (agents, skills, templates, CLAUDE.md) are skipped by the installer unless --force; managed files (rules, hooks, settings) are written and backed up",
+        "edit kit/ then reinstall — never hand-edit ~/.claude"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The install layer",
+      "items": [
+        "scripts/claude-kit/ is pure bash plus python3 (settings deep merge); bootstrap.sh chains the installers in order",
+        "install-user-kit.sh --provider merges fragment.json alone (anthropic) or fragment.json + ollama.json (ollama); the provider is never auto-detected",
+        "clone-repos.sh reads install/repos.txt — one group|org/repo|why line — as the single source of truth for the working set"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "The gates, and their proof",
+      "items": [
+        "kit_check.py validates the installed kit and exits non-zero on configuration errors (bootstrap.sh fails at exit >= 2)",
+        "check-playbook-copies.sh fails on any drift between the kit's byte-identical playbook copies and the root contracts",
+        "playbook-lint.py lints the playbook set (front matter, manifest, links, size); blueprint-lint.py enforces the machine subset M1-M10 and self-tests the KITS map"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "What ships here",
+      "items": [
+        "this repo ships the contract, not an application: the module layout above is what the installer places on a machine and what the hooks keep fresh",
+        "the sync hooks are the runtime: knowledge-sync (PostToolUse) and cost-sync (Stop) run beside the gates, refreshing indexes and writing costs.json"
+      ]
+    }
+  ]
+}

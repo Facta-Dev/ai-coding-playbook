@@ -48,7 +48,7 @@ VERIFY: kit_check.py · deny probe (PLAYBOOK_INSTALL §5) · routing probes (§9
         · /context · /doctor
 ```
 
-[![Install decision tree: preflight → OS? → provider? → scope → verify](docs/architecture/install-decision-tree.workflow.png)](docs/architecture/install-decision-tree.workflow.html)
+[![Install decision tree: preflight → OS? → provider? → scope → verify](docs/architecture/install-decision-tree.workflow.svg)](docs/architecture/install-decision-tree.workflow.html)
 
 The image above is the same tree rendered with [Archify](https://github.com/tt-a1i/archify); click it for the interactive version. Source: [`install-decision-tree.workflow.json`](docs/architecture/install-decision-tree.workflow.json).
 
@@ -65,6 +65,33 @@ repo gets the generic wiring plus its Beautiful skill pack, and
 Flags, groups, verification and rollback: [PLAYBOOK_INSTALL.md](PLAYBOOK_INSTALL.md).
 [`install-skill-packs.sh`](scripts/claude-kit/install-skill-packs.sh) registers the marketplaces from GitHub by default
 (`--local` resolves them from the clones instead).
+
+## Architecture diagrams
+
+The repository ships its own diagram set under [`docs/architecture/`](docs/architecture/),
+rendered with [Archify](https://github.com/tt-a1i/archify). Nine entries: each is a standalone
+explorable HTML page, paired with its source JSON and an SVG export. Full source and
+JSON links: [`docs/architecture/README.md`](docs/architecture/README.md).
+
+| Diagram | Type | What it shows | SVG |
+|---|---|---|---|
+| [c4-containers](docs/architecture/c4-containers.html) | architecture | The operating contract as a system boundary: the playbook contracts, the `kit/` user-scope layer, the `scripts/claude-kit/` install layer and the sync hooks inside, with the Claude Code agent, the working-set repos and `~/.claude` as the actors they wire | [svg](docs/architecture/c4-containers.svg) |
+| [services-slices](docs/architecture/services-slices.architecture.html) | architecture | Kit module topology: the `PLAYBOOK_*.md` contracts and their per-kit copies, the `kit/` user scope (agents, skills, rules, hooks, settings fragments), the `scripts/claude-kit/` install layer and `scripts/hooks/`, with `install/repos.txt` and the machine gates framing the edges | [svg](docs/architecture/services-slices.architecture.svg) |
+| [install-decision-tree](docs/architecture/install-decision-tree.workflow.html) | workflow | The bootstrap path: preflight, the OS branch, the provider probe, the scope steps and the verify gates | [svg](docs/architecture/install-decision-tree.workflow.svg) |
+| [install-workflow](docs/architecture/install-workflow.workflow.html) | workflow | The concrete install chain from `bootstrap.sh`, grouped into steps - prereqs, user kit + kit check, plugins · clones · packs, tracker · ai-tools, per-repo configure and verify - each step citing its `bootstrap.sh` lines | [svg](docs/architecture/install-workflow.workflow.svg) |
+| [sync-workflow](docs/architecture/sync-workflow.workflow.html) | workflow | The async knowledge-sync path: a Write/Edit/MultiEdit triggers the PostToolUse hook, which debounces, takes a flock and runs `codegraph sync` + `graphify update`; the Stop hook reads the transcript and writes per-model token totals to `.claude/costs.json` | [svg](docs/architecture/sync-workflow.workflow.svg) |
+| [install-sequence](docs/architecture/install-sequence.html) | sequence | Install in time order: the operator runs `bootstrap.sh`, the kit lands in `~/.claude` with the merged `settings.json`, `kit_check.py` validates it, then the working set is cloned and the repo configured | [svg](docs/architecture/install-sequence.svg) |
+| [sync-sequence](docs/architecture/sync-sequence.html) | sequence | Sync in time order: the session finishes a tool call, `knowledge-sync.sh` debounces, checks git and syncs both indexes, and the Stop hook bills the session | [svg](docs/architecture/sync-sequence.svg) |
+| [knowledge-dataflow](docs/architecture/knowledge-dataflow.html) | dataflow | Where the knowledge goes: edits in the working tree update the `.codegraph/` and `graphify-out/` indexes, the agent consults them memory-first instead of grep, and records land in `MEMORY.md`, the changelog and `.claude/costs.json` | [svg](docs/architecture/knowledge-dataflow.svg) |
+| [runtime-lifecycle](docs/architecture/runtime-lifecycle.html) | lifecycle | The session runtime states: open, consult-first, write, the PostToolUse sync (fresh, or deferred on a busy flock) and the billed stop, with a graceful no-index fallback | [svg](docs/architecture/runtime-lifecycle.svg) |
+
+[![AI Coding Playbook system boundary: the playbook contracts, the kit user-scope layer, the install layer and the sync hooks wiring the Claude Code agent, the working-set repositories and the user scope](docs/architecture/c4-containers.svg)](docs/architecture/c4-containers.html)
+
+The image above is the same system boundary rendered with [Archify](https://github.com/tt-a1i/archify); click it for the interactive version. Source: [`c4-containers.json`](docs/architecture/c4-containers.json).
+
+Every Beautiful repository carries the same kind of set for its own stack; see each
+sibling's `docs/architecture/README.md`, for example
+[beautiful-android](https://github.com/Facta-Dev/beautiful-android/blob/main/docs/architecture/README.md).
 
 ## 1. Working model
 
