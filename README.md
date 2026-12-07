@@ -135,7 +135,7 @@ a plugin component into `~/.claude`: it shadows the plugin agent by name and
 bills its description every turn.
 
 Stack and craft skill packs install on top of the baseline through
-[`scripts/claude-kit/install-skill-packs.sh`](scripts/claude-kit/install-skill-packs.sh): the fifteen
+[`scripts/claude-kit/install-skill-packs.sh`](scripts/claude-kit/install-skill-packs.sh): the eighteen
 [Beautiful-series packs](#34-the-beautiful-series),
 [`mattpocock-skills`](https://github.com/mattpocock/skills),
 `motionsites-web-builder`, the six
@@ -223,7 +223,6 @@ numbers.
 | [`cli-rust/`](cli-rust/) | [`PLAYBOOK_CLI_RUST.md`](cli-rust/PLAYBOOK_CLI_RUST.md) (plus `_PART2`/`_PART3`), [`PLAYBOOK_BACKEND.md`](cli-rust/PLAYBOOK_BACKEND.md), [`PLAYBOOK_TESTS.md`](cli-rust/PLAYBOOK_TESTS.md), [`PLAYBOOK_SECURITY.md`](cli-rust/PLAYBOOK_SECURITY.md), [`PLAYBOOK_URLS.md`](cli-rust/PLAYBOOK_URLS.md), [`PLAYBOOK_AUDIT.md`](cli-rust/PLAYBOOK_AUDIT.md), [`PLAYBOOK_CLAUDE_CODE.md`](cli-rust/PLAYBOOK_CLAUDE_CODE.md) |
 | [`devops-frontend/`](devops-frontend/) | [`PLAYBOOK_DEVOPS_FRONTEND.md`](devops-frontend/PLAYBOOK_DEVOPS_FRONTEND.md), [`PLAYBOOK_FRONTEND.md`](devops-frontend/PLAYBOOK_FRONTEND.md), [`PLAYBOOK_TESTS.md`](devops-frontend/PLAYBOOK_TESTS.md), [`PLAYBOOK_SECURITY.md`](devops-frontend/PLAYBOOK_SECURITY.md), [`PLAYBOOK_URLS.md`](devops-frontend/PLAYBOOK_URLS.md), [`PLAYBOOK_AUDIT.md`](devops-frontend/PLAYBOOK_AUDIT.md), [`PLAYBOOK_CLAUDE_CODE.md`](devops-frontend/PLAYBOOK_CLAUDE_CODE.md) |
 | [`desktop-gpui/`](desktop-gpui/) | [`PLAYBOOK_DESKTOP_GPUI.md`](desktop-gpui/PLAYBOOK_DESKTOP_GPUI.md) (plus `_PART2`–`_PART4`), [`PLAYBOOK_FRONTEND.md`](desktop-gpui/PLAYBOOK_FRONTEND.md), [`PLAYBOOK_TESTS.md`](desktop-gpui/PLAYBOOK_TESTS.md), [`PLAYBOOK_SECURITY.md`](desktop-gpui/PLAYBOOK_SECURITY.md), [`PLAYBOOK_URLS.md`](desktop-gpui/PLAYBOOK_URLS.md), [`PLAYBOOK_AUDIT.md`](desktop-gpui/PLAYBOOK_AUDIT.md), [`PLAYBOOK_CLAUDE_CODE.md`](desktop-gpui/PLAYBOOK_CLAUDE_CODE.md) |
-| [`desktop-gpui/`](desktop-gpui/) | [`PLAYBOOK_DESKTOP_GPUI.md`](desktop-gpui/PLAYBOOK_DESKTOP_GPUI.md) (plus `_PART2`/`_PART3`/`_PART4`), [`PLAYBOOK_FRONTEND.md`](desktop-gpui/PLAYBOOK_FRONTEND.md), [`PLAYBOOK_TESTS.md`](desktop-gpui/PLAYBOOK_TESTS.md), [`PLAYBOOK_SECURITY.md`](desktop-gpui/PLAYBOOK_SECURITY.md), [`PLAYBOOK_URLS.md`](desktop-gpui/PLAYBOOK_URLS.md), [`PLAYBOOK_AUDIT.md`](desktop-gpui/PLAYBOOK_AUDIT.md), [`PLAYBOOK_CLAUDE_CODE.md`](desktop-gpui/PLAYBOOK_CLAUDE_CODE.md) |
 
 The table lists the main entry for each contract; the `_PART<n>` companions
 are listed by that entry and ship with it.
@@ -277,7 +276,6 @@ Every kit also carries the adapted MIT skills, each with a 1:1 command and a
 | [`cli-rust/`](cli-rust/) | Runnable Rust CLI/TUI template (3-crate workspace: `cli`, `cli-core`, `cli-contracts`; clap mode router, layered config precedence, versioned exit-code + JSON envelope contracts, terminal output sanitizer, 53 unit/contract/architecture tests + 19 contract evals, three-OS CI, staged verify gate) + 10 agents, 19 skills/commands, schemas, manifest, installer and kit linters | Ready (Rust 1.93.1; clippy/fmt/deny and 17-stage verify green) |
 | [`devops-frontend/`](devops-frontend/) | Runnable static-frontend deployment kit (Vite + TypeScript SPA, artifact contract with runtime `config.json`/`version.json`/`_headers`/`_redirects`, Cloudflare/AWS/Nginx recipes, `seal-dist.sh` with checksums+SBOM+secrets scan, fail-closed `render-config.sh`, smoke probes, 32 tests + 21 contract evals, pnpm lockfile, staged verify gate) + agents, skills/commands, docs/ADRs | Ready (pnpm 11.10; `make ci`/`make verify` 17/17 green) |
 | [`desktop-gpui/`](desktop-gpui/) | Runnable Rust GPUI desktop template (portable crates + `ui`-feature-gated gpui crate, 170 tests + 19 contract evals, pinned lockfile, cargo-deny, 15-stage staged verify; the ui gate is opt-in and needs the platform deps) + agents/skills/commands, docs/ADRs, CI | Ready (default gate headless; ui gate needs libxkbcommon-x11 + GPU) |
-| [`desktop-gpui/`](desktop-gpui/) | Runnable GPUI desktop template (7-crate Rust workspace: `contracts`, `core`, `viewmodels`, `services`, `platform`, `ui_kit`, `gpui_app`; hexagonal layer wall with an architecture test, headless `UiStatus` view-models with no gpui dependency, two-tier gate — portable default and opt-in `ui` feature — committed `Cargo.lock` with four mandatory pins, per-OS packaging templates, 19 contract evals) + 10 agents, 21 skills/commands, docs/ADRs | Ready (Rust 1.93.1; the portable gate is green on a headless box) |
 
 The [Go directory](golang/) is the reference implementation for the backend kits; the
 [extension kit](extension/) is the reference for the client kits.
@@ -339,7 +337,6 @@ directions and the registry are in
 | [`PLAYBOOK_CHROME_EXTENSION.md`](PLAYBOOK_CHROME_EXTENSION.md) | [beautiful-extension](https://github.com/Facta-Dev/beautiful-extension) | Chrome MV3 + TypeScript |
 | [`PLAYBOOK_DESKTOP_QT.md`](PLAYBOOK_DESKTOP_QT.md) | [beautiful-qt](https://github.com/Facta-Dev/beautiful-qt) | Qt 6 + C++20 |
 | [`PLAYBOOK_DESKTOP_ELECTRON.md`](PLAYBOOK_DESKTOP_ELECTRON.md) | [beautiful-electron](https://github.com/Facta-Dev/beautiful-electron) | Electron 45 + TypeScript |
-| [`PLAYBOOK_DESKTOP_GPUI.md`](PLAYBOOK_DESKTOP_GPUI.md) | [beautiful-desktop-gpui](https://github.com/Facta-Dev/beautiful-desktop-gpui) | Rust + GPUI desktop |
 | [`PLAYBOOK_FRONTEND_MOBILE.md`](PLAYBOOK_FRONTEND_MOBILE.md) | [beautiful-react-native](https://github.com/Facta-Dev/beautiful-react-native) | React Native + Expo |
 | [`PLAYBOOK_MOBILE_ANDROID_KOTLIN.md`](PLAYBOOK_MOBILE_ANDROID_KOTLIN.md) | [beautiful-android](https://github.com/Facta-Dev/beautiful-android) | Kotlin + Compose |
 | [`PLAYBOOK_MOBILE_IOS_SWIFT.md`](PLAYBOOK_MOBILE_IOS_SWIFT.md) | [beautiful-ios](https://github.com/Facta-Dev/beautiful-ios) | Swift 6 + SwiftUI |
@@ -348,7 +345,6 @@ directions and the registry are in
 | [`PLAYBOOK_MCP_CODE_MODE_RUST.md`](PLAYBOOK_MCP_CODE_MODE_RUST.md) | [beautiful-mcp](https://github.com/Facta-Dev/beautiful-mcp) | Rust MCP + Code Mode (implementation; no kit) |
 | [`PLAYBOOK_DEVOPS_INFRA.md`](PLAYBOOK_DEVOPS_INFRA.md) | [beautiful-devops](https://github.com/Facta-Dev/beautiful-devops) | Platform and infrastructure (implementation; no kit) |
 | [`PLAYBOOK_DEVOPS_FRONTEND.md`](PLAYBOOK_DEVOPS_FRONTEND.md) | [beautiful-devops-frontend](https://github.com/Facta-Dev/beautiful-devops-frontend) | Static frontend deployment |
-| [`PLAYBOOK_DESKTOP_GPUI.md`](PLAYBOOK_DESKTOP_GPUI.md) | [beautiful-desktop-gpui](https://github.com/Facta-Dev/beautiful-desktop-gpui) | Rust GPUI desktop |
 
 The shared contracts — [`PLAYBOOK_URLS.md`](PLAYBOOK_URLS.md), [`PLAYBOOK_TESTS.md`](PLAYBOOK_TESTS.md),
 [`PLAYBOOK_SECURITY.md`](PLAYBOOK_SECURITY.md), [`PLAYBOOK_AUDIT.md`](PLAYBOOK_AUDIT.md) and [`PLAYBOOK_CLAUDE_CODE.md`](PLAYBOOK_CLAUDE_CODE.md) —
@@ -357,8 +353,35 @@ shape, the same "unbreakable contract" wording, and a CI workflow, and every
 rule it enforces cites the playbook it comes from. All repositories are public
 under <https://github.com/Facta-Dev> and link to each other as the 1:n series
 described in [`PLAYBOOK_MASTER_PART3.md` §12](PLAYBOOK_MASTER_PART3.md). The
-fifteen companion repositories are also listed under skills in [§4.1](#41-skills-and-factory-packs).
+eighteen companion repositories are also listed under skills in [§4.1](#41-skills-and-factory-packs).
 
+
+### 3.5 Siblings
+
+The eighteen companion repositories, each of which links back to this
+repository and to every other sibling:
+
+[beautiful-android](https://github.com/Facta-Dev/beautiful-android),
+[beautiful-cli](https://github.com/Facta-Dev/beautiful-cli),
+[beautiful-cli-rust](https://github.com/Facta-Dev/beautiful-cli-rust),
+[beautiful-desktop-gpui](https://github.com/Facta-Dev/beautiful-desktop-gpui),
+[beautiful-devops](https://github.com/Facta-Dev/beautiful-devops),
+[beautiful-devops-frontend](https://github.com/Facta-Dev/beautiful-devops-frontend),
+[beautiful-electron](https://github.com/Facta-Dev/beautiful-electron),
+[beautiful-extension](https://github.com/Facta-Dev/beautiful-extension),
+[beautiful-go](https://github.com/Facta-Dev/beautiful-go),
+[beautiful-ios](https://github.com/Facta-Dev/beautiful-ios),
+[beautiful-j2ee](https://github.com/Facta-Dev/beautiful-j2ee),
+[beautiful-mcp](https://github.com/Facta-Dev/beautiful-mcp),
+[beautiful-nodejs](https://github.com/Facta-Dev/beautiful-nodejs),
+[beautiful-python](https://github.com/Facta-Dev/beautiful-python),
+[beautiful-qt](https://github.com/Facta-Dev/beautiful-qt),
+[beautiful-react](https://github.com/Facta-Dev/beautiful-react),
+[beautiful-react-native](https://github.com/Facta-Dev/beautiful-react-native),
+[beautiful-rust](https://github.com/Facta-Dev/beautiful-rust).
+
+The relationship is bidirectional: this repository is the normative source, and
+each sibling reports a gap back here instead of patching the contract silently.
 
 ## 4. Skills, tooling and references
 

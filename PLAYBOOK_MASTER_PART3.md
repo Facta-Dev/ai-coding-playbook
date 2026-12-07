@@ -317,7 +317,6 @@ courtesies.
 | [`beautiful-react-native`](https://github.com/Facta-Dev/beautiful-react-native) | React Native + Expo | `PLAYBOOK_FRONTEND_MOBILE.md` |
 | [`beautiful-qt`](https://github.com/Facta-Dev/beautiful-qt) | Qt 6 + C++20 | `PLAYBOOK_DESKTOP_QT.md` |
 | [`beautiful-electron`](https://github.com/Facta-Dev/beautiful-electron) | Electron 45 + TypeScript | `PLAYBOOK_DESKTOP_ELECTRON.md` |
-| [`beautiful-desktop-gpui`](https://github.com/Facta-Dev/beautiful-desktop-gpui) | Rust + GPUI desktop | `PLAYBOOK_DESKTOP_GPUI.md` |
 | [`beautiful-android`](https://github.com/Facta-Dev/beautiful-android) | Kotlin + Jetpack Compose | `PLAYBOOK_MOBILE_ANDROID_KOTLIN.md` |
 | [`beautiful-ios`](https://github.com/Facta-Dev/beautiful-ios) | Swift 6 + SwiftUI | `PLAYBOOK_MOBILE_IOS_SWIFT.md` |
 | [`beautiful-mcp`](https://github.com/Facta-Dev/beautiful-mcp) | Rust MCP + Code Mode (implementation; no kit) | `PLAYBOOK_MCP_CODE_MODE_RUST.md` |
