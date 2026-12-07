@@ -23,6 +23,11 @@
 
 set -euo pipefail
 
+# BSD sed (macOS) requires an explicit backup suffix for -i; GNU sed does not.
+sed_i() {
+  if sed --version >/dev/null 2>&1; then sed -i "$@"; else sed -i '' "$@"; fi
+}
+
 if [[ $# -ne 2 ]]; then
   echo "Usage: bash scripts/rename.sh <new-app-slug> <new-org-scope>" >&2
   echo "  e.g. bash scripts/rename.sh mycompany acme" >&2
@@ -67,7 +72,7 @@ files=$(find . \
 
 while IFS= read -r f; do
   if grep -qE '<app>|<APP>|<scope>' "$f" 2>/dev/null; then
-    sed -i \
+    sed_i \
       -e "s/<scope>/${NEW_SCOPE}/g" \
       -e "s/<APP>/${NEW_APP_UPPER}/g" \
       -e "s/<app>/${NEW_APP}/g" \

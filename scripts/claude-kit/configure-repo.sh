@@ -135,7 +135,9 @@ GITIGNORE_ENTRIES=(
   '.claude/costs.json'
 )
 
-DOTCLAUDE_README="$(cat <<'EOF'
+# bash 3.2 (macOS) misparses quotes inside a heredoc nested in "$( ... )";
+# a plain `read -d ''` assignment avoids the bug.
+IFS= read -r -d '' DOTCLAUDE_README <<'EOF' || true
 # .claude — this repo's Claude Code kit
 
 The playbooks live in the playbook repo, not here. Read them there; do not
@@ -158,7 +160,6 @@ live here too. Verify the wiring with:
 bash ~/ai-coding-playbook/scripts/claude-kit/configure-repo.sh <repo> --check
 ```
 EOF
-)"
 
 TOUCHED=()
 SKIPPED=()
