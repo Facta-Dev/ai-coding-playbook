@@ -3,6 +3,16 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-07 — 1.9.7
+
+### Added
+- `kit/rules/diagrams.md`: architecture diagrams are generated with the
+  Archify skill into `docs/architecture/` (HTML plus the typed JSON source),
+  with the standard C4/slices/auth/outbox/dataflow/lifecycle set.
+- `PLAYBOOK_INSTALL.md` section 4.3: Archify installation and use, plus Terrain
+  as an optional evaluation (desktop/CLI commands, freshness and scope rules).
+- Every Beautiful pack ships the same Archify diagram rule.
+
 ## 2026-12-06 — 1.9.6
 
 ### Changed

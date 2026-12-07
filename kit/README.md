@@ -11,7 +11,7 @@ versioned files. `scripts/claude-kit/install-user-kit.sh` copies it into
 | `skills/*/SKILL.md` | user-owned content, repo-canonical (8 SDD + audit + `recon` + `blueprint`) |
 | `templates/*/*.md` | user-owned content, repo-canonical (`sdd/` for the spec flow, `blueprint/` for pre-repo design) |
 | `hooks/*` | managed helper scripts copied to `~/.claude/hooks/`; `codegraph_gate.py` is wired as a PreToolUse `Read|Bash` hook by `install-ai-tools.sh` (deny-once with the exact `codegraph node`/`explore` call; fail-open without an index) |
-| `rules/*.md` | managed user rules (always-loaded; e.g. `memory-ops.md` — memory-first protocol backed by the `knowledge-sync` PostToolUse hook in `scripts/hooks/`) |
+| `rules/*.md` | managed user rules; path-scoped files (e.g. `diagrams.md`, Archify architecture diagrams) activate only on matching paths. `memory-ops.md` stays always-loaded: memory-first protocol backed by the `knowledge-sync` PostToolUse hook in `scripts/hooks/` |
 | `settings.fragment.json` | managed — base fragment (default model + deny list), merged into `settings.json` on every machine |
 | `settings.ollama.json` | managed — Ollama-only fragment (tier aliases, endpoint, subagent model), merged when Ollama is the provider |
 

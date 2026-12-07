@@ -372,6 +372,42 @@ Graphify first.
 These tools, the cost tracker and the kit all edit the same control plane;
 every script backs up `settings.json` and merges instead of replacing.
 
+### 4.3 Optional evaluation: Archify and Terrain
+
+**Archify** generates the architecture diagrams every project keeps in
+`docs/architecture/`: C4 containers, slices and lint walls, auth and outbox
+sequences/workflows, data flow and runtime lifecycle, as explorable standalone
+HTML plus the typed JSON source. Install the skill at user scope:
+
+```bash
+npx -y skills add tt-a1i/archify --skill archify --agent claude-code --global --copy --yes
+```
+
+Ask the agent to read the repository and refresh the diagram set after a
+structural change. `kit/rules/diagrams.md` carries the output convention, and
+every Beautiful pack ships the same rule so its diagrams stay source-backed and
+current. Nothing under `docs/` is imported by the application; the diagrams are
+documentation, not a build dependency.
+
+**Terrain** (`sopaco/terrain`) is an optional engineering-environment tool:
+C4 documentation, an agent context pack and `terrain env apply` for tooling. It
+is **not** part of the default install. Evaluate it on one repository first:
+
+```bash
+# desktop installer from GitHub Releases, or build from source on Linux:
+git clone https://github.com/sopaco/terrain.git && cd terrain && bun install
+cargo build --release && ./target/release/terrain --help
+terrain init <repo>          # scan + C4 docs + agent context under .terrain/
+terrain refresh <repo>       # cheap refresh, skips doc generation
+terrain project overview --project <slug>
+terrain ask query "<question>" --project <slug>
+terrain env status|plan|apply
+```
+
+Read `.terrain/agent/context.md` and the freshness scores before adopting it;
+keep `.terrain/` out of the build and CI until the team decides. No Terrain
+asset is required by any playbook or kit.
+
 ## 5. Verify the install
 
 All zero-token, except one cheap-tier probe.
