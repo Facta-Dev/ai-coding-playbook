@@ -8,7 +8,7 @@
 PNPM ?= pnpm
 
 .DEFAULT_GOAL := help
-.PHONY: help install build seal render-config smoke typecheck lint test evals format format-check verify ci clean
+.PHONY: help install build seal render-config smoke deploy-frontend typecheck lint test evals format format-check verify ci clean
 
 help: ## Show targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "};{printf "  %-14s %s\n",$$1,$$2}'
@@ -18,6 +18,10 @@ install: ## Install dependencies (frozen lockfile)
 
 build: ## Bundle the SPA into dist/
 	$(PNPM) run build
+
+deploy-frontend: ## Build FRONTEND=../frontend into dist/ and seal it (ENV=staging)
+	@test -n "$(FRONTEND)" || { echo "make: FRONTEND is required, e.g. make deploy-frontend FRONTEND=../frontend"; exit 2; }
+	bash scripts/deploy-frontend.sh "$(FRONTEND)" $(if $(ENV),--env=$(ENV),)
 
 seal: ## Seal the artifact (version.json, checksums, SBOM, secrets scan)
 	bash scripts/seal-dist.sh

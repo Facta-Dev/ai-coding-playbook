@@ -3,6 +3,21 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-06 — 1.9.6
+
+### Changed
+- `PLAYBOOK_FRONTEND.md` translated to English end to end (frontmatter, structure,
+  code, tables and diagram geometry preserved); the nine kit copies and the two
+  Beautiful playbook copies were re-synced.
+- The frontend/app and frontend/deploy contracts are linked:
+  `PLAYBOOK_DEVOPS_FRONTEND.md` section 3.3 defines the handoff from the
+  application build, `PLAYBOOK_FRONTEND.md` section 9.1 points at the deploy
+  contract, and `devops-frontend/scripts/deploy-frontend.sh` (plus
+  `make deploy-frontend`) builds the app, replaces `dist/`, seals it and renders
+  the runtime config in one command.
+- `beautiful-react` 0.3.3 and `beautiful-devops-frontend` 0.1.1 cross-reference
+  the deploy pair and carry the handoff rule.
+
 ## 2026-12-06 — 1.9.5
 
 ### Changed

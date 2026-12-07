@@ -91,6 +91,16 @@ the workflows 1:1: the five SDD core skills (`spec`, `plan`, `review`,
 delegating to the skill of the same slug; new slugs are discovered by walking
 the tree.
 
+## Deploy
+
+This kit produces the application artifact; it does not run the deployment.
+`npm ci && npm run build` writes `dist/` with content-hashed assets, and the
+deployment contract (`PLAYBOOK_DEVOPS_FRONTEND.md`, kit `devops-frontend/`)
+seals that tree, renders `config.json` per environment, applies the cache and
+security headers, probes and rolls back. The build stays environment-agnostic;
+per-environment values live in `config.json`. The reference pair is
+`beautiful-react` (app) -> `beautiful-devops-frontend` (deploy).
+
 ## Gates
 
 | Command | What it checks |

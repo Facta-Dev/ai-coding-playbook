@@ -25,6 +25,15 @@ alongside it.
   measures; it ships no budget checker (see
   [Performance Gates](10-performance-gates.md)).
 
+## Handoff from the application build
+
+This kit does not own the app build. The frontend contract
+(`PLAYBOOK_FRONTEND.md`, kit `frontend/`) runs `npm ci && npm run build` and
+leaves `dist/`; `scripts/deploy-frontend.sh <frontend-repo> [--env=NAME]`
+builds it, replaces this kit's `dist/` with that artifact, seals it and renders
+the runtime config. A rebuild per environment is an anti-pattern: only
+`config.json` and the edge configuration change.
+
 ## The seal
 
 `scripts/seal-dist.sh` runs after the build and writes three files into

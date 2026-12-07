@@ -10,6 +10,23 @@ artifact real (`seal-dist.sh`, `render-config.sh`, `smoke.sh`), the CI
 workflows that build once and promote the same bytes, and a `.claude` plane
 with 11 agents, 20 skills and 20 commands.
 
+## Deploying the React app
+
+The application is built by the frontend contract (`PLAYBOOK_FRONTEND.md`,
+kit `frontend/`, pack `beautiful-react`), not here. Build it and seal the same
+bytes:
+
+```bash
+bash scripts/deploy-frontend.sh ../frontend --env=staging
+# builds the app, replaces dist/ with its artifact, seals it and renders config
+make smoke BASE_URL=https://staging.example.com
+```
+
+`deploy-frontend.sh` accepts `--dry-run` to print the commands. The kit never
+rebuilds per environment: `config.json` and the edge configuration are the only
+differences. Reference pair: `beautiful-react` (app) ->
+`beautiful-devops-frontend` (deploy).
+
 ## The rule everything else follows
 
 **One artifact, many environments.** The build reads no environment variable.
