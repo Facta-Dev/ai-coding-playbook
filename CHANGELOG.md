@@ -3,6 +3,15 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-06 — 1.9.4
+
+### Added
+- `frontend/.claude`: path-scoped `frontend`, `landings`, `urls` and `security`
+  rules, the `landing-reviewer` and `react-performance-reviewer` agents, and the
+  `premium-landing` skill + command, adapted from facta_frontend's rules and
+  roles to this kit's React 19 / Vite 7 / CSS-var / per-page-i18n / declarative
+  D3 / ProductSheet implementation. Plugin-component skills were not copied.
+
 ## 2026-12-06 — 1.9.3
 
 ### Added
