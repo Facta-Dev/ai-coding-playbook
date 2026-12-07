@@ -424,6 +424,35 @@ Cloned for study or as vendored dependencies, not owned or contributed to:
 ([ChatDev](https://github.com/Facta-Dev/ChatDev), [Fooocus](https://github.com/Facta-Dev/Fooocus), [FreeCAD](https://github.com/Facta-Dev/FreeCAD), [HunyuanVideo](https://github.com/Facta-Dev/HunyuanVideo), [MinerU](https://github.com/Facta-Dev/MinerU), [Wav2Lip](https://github.com/Facta-Dev/Wav2Lip),
 [facefusion](https://github.com/Facta-Dev/facefusion), …).
 
+### 4.4 The AI toolchain
+
+The kit installs and wires the same code-intelligence and token stack into every
+working-set repository; [`PLAYBOOK_INSTALL.md` §4.2](PLAYBOOK_INSTALL.md#42-code-intelligence-and-token-tools)
+is the install reference.
+
+| Tool | Role |
+| --- | --- |
+| [Archify](https://github.com/tt-a1i/archify) | Architecture, workflow, sequence, dataflow and lifecycle diagrams as explorable HTML, typed JSON and SVG under `docs/architecture/`; installed as a user-scope skill. |
+| [Graphify](https://github.com/Graphify-Labs/graphify) | Repository knowledge graph at `graphify-out/graph.json`; `/graphify` plus `graphify query`, `path` and `explain` answer cross-file and document questions. |
+| [CodeGraph](https://github.com/colbymchenry/codegraph) | Symbol graph at `.codegraph/`; `codegraph explore`, `impact` and `affected`, plus the `codegraph_explore` MCP tool, answer structural questions before grep. |
+| [RTK](https://github.com/rtk-ai/rtk) | Token-optimized shell proxy: the `PreToolUse` hook rewrites Bash commands; `rtk gain` reports savings and `rtk discover` finds missed opportunities. |
+| [claudectx](https://github.com/Horilla/claudectx) | Context audit: `npx claudectx analyze` reports what loads and what it costs; `optimize --apply` is the only mutating command. |
+| [Codebase Memory MCP](https://github.com/DeusData/codebase-memory-mcp) | Optional second code graph over MCP; the installer sets `CBM_STARTUP_TIMEOUT_MS` and `MCP_TIMEOUT` for its large binary. |
+| [Understand Anything](https://github.com/Egonex-AI/Understand-Anything) | Codebase-comprehension plugin: layers, guided tours and the knowledge-graph dashboard. |
+| [claude-code-cli-cost-tracker](https://github.com/Facta-Dev/claude-code-cli-cost-tracker) | Stop-hook accounting: per-model input, output, cache-read, cache-write and total tokens, with USD, in `.claude/costs.json`. |
+
+`configure-repo.sh` wires the per-repo `scripts/hooks/knowledge-sync.sh` and
+`scripts/hooks/cost-sync.sh`; the `memory-ops` rule makes the graph-first order
+binding: CodeGraph and Graphify before grep, the repository `MEMORY.md` before
+re-deriving history. The indexes and the cost file are local and gitignored;
+only the Archify HTML, JSON and SVG set is committed.
+
+Verified on 2026-12-07: Archify 3.3.5, Graphify 0.9.124, CodeGraph 1.6.4,
+RTK 0.47.0, claudectx 1.1.5, Codebase Memory 0.12.1 and Understand Anything
+2.9.8. Terrain stays an optional evaluation
+([`PLAYBOOK_INSTALL.md` §4.3](PLAYBOOK_INSTALL.md#43-optional-evaluation-archify-and-terrain));
+it is not part of the default install.
+
 ---
 
 ## 5. Adding a repo to the inventory
