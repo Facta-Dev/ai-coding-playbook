@@ -103,7 +103,9 @@ cloning anything private; `gh auth login` when it does not.
    bash ~/ai-coding-playbook/scripts/claude-kit/install-user-kit.sh --no-settings                 # leave settings.json untouched
    ```
 
-   It installs `kit/CLAUDE.md`, `kit/agents`, `kit/skills` and `kit/templates/sdd` into `~/.claude/`, and **never overwrites user-owned files**: an existing destination is skipped, not replaced. Backups land in `~/.claude/backups/install-<UTC timestamp>/`.
+   It installs `kit/CLAUDE.md`, `kit/agents`, `kit/skills`, `kit/templates/sdd` and `kit/model-router.json` into `~/.claude/`, and is **non-destructive**: an unedited file is refreshed on update, an edited one is kept with a warning, and every overwrite is backed up to `~/.claude/backups/install-<UTC timestamp>/`.
+
+   **Updating an existing install.** The installer records the kit version and a per-file hash in `~/.claude/kit-state.txt` (`kit/VERSION` is the source). Re-running it refreshes files you have not edited, keeps edited files with a warning, and backs up every overwrite. An install from before 1.10.0 has no record: kit-owned files (`agents/`, `skills/`, `templates/`, `rules/`, `hooks/`, `scripts/`) are updated with a backup, while `CLAUDE.md` and `model-router.json` are kept unless `--force` is given.
 
    It also merges the settings fragments into `~/.claude/settings.json`. The provider is an explicit decision, never a detection: `--provider=ollama` merges `kit/settings.fragment.json` plus `kit/settings.ollama.json` (tier env + endpoint); `--provider=anthropic` merges only the base fragment (no endpoint pinning). Both merge the `model: sonnet` default, `tui: fullscreen` (the right-side diff
 panel) and the `permissions.deny` list. Existing keys win; the installer warns when `model` is not `sonnet`, because a bare `claude` then runs the escalation model. `--no-settings` skips the merge entirely.
@@ -465,7 +467,7 @@ Accepted gap: the deny list covers `Read`, so `cat .env` through Bash is **not**
 | --- | --- | --- |
 | Clone fails with 403/404 | not authenticated or missing repo scope | `gh auth status`; `gh auth login`; add the repo to the org |
 | Clone fails with `repository not found` | wrong org prefix | Check the owner in the clone URL: `https://github.com/<your-org>/<repo>.git` |
-| `install-user-kit.sh` refuses to overwrite | destination is user-owned | That is the contract; use `--force` only for installer-owned files. A `settings.json` merge conflict is resolved from the backup at `~/.claude/backups/install-<UTC timestamp>/settings.json`; only `permissions.deny` is merged |
+| `install-user-kit.sh` keeps an edited file | the destination differs from the recorded install hash | That is the contract: edit the kit source and reinstall, or pass `--force` for that file set. Every overwrite is backed up under `~/.claude/backups/install-<UTC timestamp>/`; a `settings.json` merge conflict is resolved from the same backup, and only `permissions.deny` is merged |
 | `kit_check.py` exits 2 | findings with level `error` | Read the `area` field: `agents`, `skills`, `rules`, `claude-md`, `settings`, `commands`, `links` |
 | Deny probe passes through | project-relative pattern at user scope | User-scope denies must anchor `//` or `~/` (`Read(//**/.env)`), never `./.env` |
 | Deny probe passes through | expecting `allow` to block | Under `bypassPermissions`, `deny` is enforced and `allow` is inert |
@@ -484,5 +486,6 @@ Accepted gap: the deny list covers `Read`, so `cat .env` through Bash is **not**
 | Undo a repo configuration | `bash ~/ai-coding-playbook/scripts/claude-kit/configure-repo.sh <path> --dry-run` to review before writing; the routing block is marker-guarded, so remove the `<!-- model-routing:ollama -->` section by hand |
 | Drop a clone | `rm -rf ~/work/<repo>` — shallow clones hold no local work |
 
-`install-user-kit.sh` never deletes: it skips user-owned destinations and
-keeps backups, so a rollback is a copy, not an undo.
+`install-user-kit.sh` never deletes: it keeps user-edited files, records the
+installed version and hashes in `~/.claude/kit-state.txt`, and backs up every
+overwrite, so a rollback is a copy, not an undo.

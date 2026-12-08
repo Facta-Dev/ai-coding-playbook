@@ -3,6 +3,15 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-08 — 1.10.0
+
+### Added
+- `install-user-kit.sh` is versioned: `kit/VERSION` plus a per-file hash
+  record in `<dest>/kit-state.txt`. Re-running updates unedited files, keeps
+  edited ones with a warning, and backs up every overwrite. A pre-1.10.0
+  install updates kit-owned files automatically and keeps `CLAUDE.md` and
+  `model-router.json` unless `--force` is given.
+
 ## 2026-12-08 — 1.9.9
 
 ### Added

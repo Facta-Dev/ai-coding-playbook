@@ -4,9 +4,12 @@
 # (kit/) into a machine's ~/.claude. PURE BASH: no jq, no node. python3 is
 # used only for the settings.json deep merge.
 #
-# Idempotent and non-destructive: a file that already exists at the
-# destination is skipped with a recorded warning unless --force is given.
-# Anything overwritten is backed up to <dest>/backups/install-<UTC stamp>/.
+# Versioned and non-destructive: the installer records the kit version and a
+# per-file hash in <dest>/kit-state.txt. Re-running it updates files you have
+# not edited, keeps edited files with a warning, and backs up every overwrite.
+# A pre-version install has no record: kit-owned files (agents/, skills/,
+# templates/, rules/, hooks/, scripts/) are updated with a backup, while
+# CLAUDE.md and model-router.json are kept unless --force is given.
 #
 # Usage:
 #   bash scripts/claude-kit/install-user-kit.sh [--dry-run] [--force]
@@ -78,14 +81,59 @@ fi
 
 STAMP="$(date -u +%Y%m%d-%H%M%SZ)"
 BACKUP_DIR="$DEST/backups/install-$STAMP"
+STATE_FILE="$DEST/kit-state.txt"
+KIT_VERSION="$(cat "$KIT_DIR/VERSION" 2>/dev/null || true)"
+[[ -n "$KIT_VERSION" ]] || KIT_VERSION="unknown"
 
 COPIED=0
-SKIPPED=0
+UPDATED=0
 OVERWRITTEN=0
+CURRENT=0
+SKIPPED=0
 WARNINGS=0
 
 say() { echo "install-user-kit: $*"; }
 warn() { echo "install-user-kit: WARN — $*" >&2; WARNINGS=$((WARNINGS + 1)); }
+
+hash_file() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | cut -d' ' -f1
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" | cut -d' ' -f1
+  else
+    cksum "$1" | cut -d' ' -f1
+  fi
+}
+
+state_hash_for() {
+  # state_hash_for <relative path> — the hash recorded at the last install.
+  [[ -f "$STATE_FILE" ]] || return 0
+  awk -v f="$1" '$2 == f { print $1; exit }' "$STATE_FILE"
+}
+
+kit_owned() {
+  # Files the kit owns outright; root files are user-editable and protected.
+  case "$1" in
+    agents/*|skills/*|templates/*|rules/*|hooks/*|scripts/*) return 0;;
+    *) return 1;;
+  esac
+}
+
+NEW_STATE="$(mktemp)"
+trap 'rm -f "$NEW_STATE"' EXIT
+record_file() {
+  # record_file <relative path> <hash>
+  printf '%s  %s\n' "$2" "$1" >> "$NEW_STATE"
+}
+
+OLD_VERSION="$(sed -n 's/^version=//p' "$STATE_FILE" 2>/dev/null | head -1 || true)"
+if [[ -n "$OLD_VERSION" && "$OLD_VERSION" != "$KIT_VERSION" ]]; then
+  say "upgrading kit v$OLD_VERSION -> v$KIT_VERSION"
+elif [[ -n "$OLD_VERSION" ]]; then
+  say "kit v$KIT_VERSION already installed; verifying files"
+else
+  say "installing kit v$KIT_VERSION (no previous record)"
+fi
 
 backup_file() {
   # backup_file <abs source path> <path relative to dest>
@@ -99,6 +147,19 @@ backup_file() {
   say "backup $src -> $BACKUP_DIR/$rel"
 }
 
+update_file() {
+  # update_file <src> <dst> <rel> — backup the destination, then copy.
+  local src="$1" dst="$2" rel="$3"
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    say "update $dst"
+    return 0
+  fi
+  backup_file "$dst" "$rel"
+  mkdir -p "$(dirname "$dst")"
+  cp -p "$src" "$dst"
+  say "update $dst"
+}
+
 install_file() {
   # install_file <src> <relative path under dest>
   local src="$1" rel="$2" dst="$DEST/$2"
@@ -106,32 +167,60 @@ install_file() {
     warn "missing source $src"
     return 0
   fi
-  if [[ -e "$dst" ]]; then
-    if [[ "$FORCE" -eq 1 ]]; then
-      backup_file "$dst" "$rel"
-      if [[ "$DRY_RUN" -eq 1 ]]; then
-        say "overwrite $dst"
-      else
-        mkdir -p "$(dirname "$dst")"
-        cp -p "$src" "$dst"
-        say "overwrite $dst"
-      fi
-      OVERWRITTEN=$((OVERWRITTEN + 1))
+  local src_hash dst_hash old_hash
+  src_hash="$(hash_file "$src")"
+  if [[ ! -e "$dst" ]]; then
+    if [[ "$DRY_RUN" -eq 1 ]]; then
+      say "install $dst"
     else
-      say "skip (exists) $dst"
-      warn "skipped $rel — pass --force to overwrite"
-      SKIPPED=$((SKIPPED + 1))
+      mkdir -p "$(dirname "$dst")"
+      cp -p "$src" "$dst"
+      say "install $dst"
     fi
+    record_file "$rel" "$src_hash"
+    COPIED=$((COPIED + 1))
     return 0
   fi
+  dst_hash="$(hash_file "$dst")"
+  if [[ "$dst_hash" == "$src_hash" ]]; then
+    say "current $dst"
+    record_file "$rel" "$src_hash"
+    CURRENT=$((CURRENT + 1))
+    return 0
+  fi
+  if [[ "$FORCE" -eq 0 ]]; then
+    old_hash="$(state_hash_for "$rel")"
+    if [[ -n "$old_hash" && "$dst_hash" == "$old_hash" ]]; then
+      # Unmodified since the recorded install: safe to update.
+      update_file "$src" "$dst" "$rel"
+      record_file "$rel" "$src_hash"
+      UPDATED=$((UPDATED + 1))
+      return 0
+    fi
+    if [[ -z "$old_hash" ]] && kit_owned "$rel"; then
+      # Pre-version install: kit-owned files are replaced with a backup.
+      update_file "$src" "$dst" "$rel"
+      record_file "$rel" "$src_hash"
+      UPDATED=$((UPDATED + 1))
+      warn "pre-version install: updated $rel (backup kept)"
+      return 0
+    fi
+    say "skip (modified) $dst"
+    warn "kept local $rel — pass --force to overwrite (backup taken)"
+    [[ -n "$old_hash" ]] && record_file "$rel" "$old_hash"
+    SKIPPED=$((SKIPPED + 1))
+    return 0
+  fi
+  backup_file "$dst" "$rel"
   if [[ "$DRY_RUN" -eq 1 ]]; then
-    say "install $dst"
+    say "overwrite $dst"
   else
     mkdir -p "$(dirname "$dst")"
     cp -p "$src" "$dst"
-    say "install $dst"
+    say "overwrite $dst"
   fi
-  COPIED=$((COPIED + 1))
+  record_file "$rel" "$src_hash"
+  OVERWRITTEN=$((OVERWRITTEN + 1))
 }
 
 # --- copy the kit files ------------------------------------------------------
@@ -284,6 +373,20 @@ else
   say "skip settings merge (--no-settings)"
 fi
 
+# --- state -------------------------------------------------------------------
+# The state file is what makes the next run an update instead of a blind
+# overwrite: version + one hash per installed file.
+if [[ "$DRY_RUN" -eq 0 ]]; then
+  mkdir -p "$DEST"
+  {
+    printf 'version=%s\n' "$KIT_VERSION"
+    printf 'installed_at=%s\n' "$STAMP"
+    cat "$NEW_STATE"
+  } > "$STATE_FILE.tmp"
+  mv "$STATE_FILE.tmp" "$STATE_FILE"
+  say "state $STATE_FILE (v$KIT_VERSION)"
+fi
+
 # --- summary -----------------------------------------------------------------
-say "done — installed=$COPIED overwritten=$OVERWRITTEN skipped=$SKIPPED warnings=$WARNINGS"
+say "done — installed=$COPIED updated=$UPDATED forced=$OVERWRITTEN current=$CURRENT skipped=$SKIPPED warnings=$WARNINGS"
 exit 0
