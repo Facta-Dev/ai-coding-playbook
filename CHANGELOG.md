@@ -3,6 +3,27 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-08 — 1.9.8
+
+### Added
+- Open Code Review (`ocr`, `Facta-Dev` fork): `install-ai-tools.sh --only=ocr`
+  builds the clone and installs the CLI; `tdd-cycle` runs the LLM-free
+  `ocr delegate preview|rule` gate per slice, and `spec-verify` runs a native
+  `ocr review` with a tier different from the implementer.
+- `CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md` section 5.1 documents
+  `~/.claude/model-router.json`: review and OCR prompts extend the `debugging`
+  class (`opus`/`high`), with the OCR tier table (delegate = no model).
+- `README.md` section 4.4 and `PLAYBOOK_INSTALL.md` section 4.2 list the tool;
+  `install/repos.txt` registers it under `tools`.
+
+### Changed
+- The eighteen Beautiful review skills (repo-local and distributable) carry the
+  same Open Code Review pre-pass; each pack's README toolchain table and
+  CHANGELOG record it.
+- All eighteen Beautiful repositories were scanned with Open Code Review over
+  `scripts/` and `tests/`: 371 findings, 162 fixed, 212 skipped with a reason,
+  every suite green.
+
 ## 2026-12-07 — 1.9.7
 
 ### Added
