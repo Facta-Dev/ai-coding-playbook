@@ -168,6 +168,11 @@ for f in "$KIT_DIR"/rules/*.md; do
   install_file "$f" "rules/$(basename "$f")"
 done
 
+# Router config for the claude-model-router-hook plugin: review and OCR
+# prompts extend the debugging class (opus/high). Skipped when the machine
+# already has one, so a local override survives.
+install_file "$KIT_DIR/model-router.json" "model-router.json"
+
 # PreToolUse helpers shipped by the kit: codegraph_gate.py routes source reads
 # and symbol greps through the code graph. install-ai-tools.sh wires it into
 # settings.json, and only on machines where codegraph is installed.

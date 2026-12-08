@@ -48,10 +48,11 @@ knowledge-sync hook keeps both fresh after edits.
 - `ocr` install: `install-ai-tools.sh --only=ocr` builds the clone
   (`OCR_SRC`, `../work/open-code-review`, or `~/work/open-code-review`) and
   installs `dist/opencodereview` as `~/.local/bin/ocr`; npm is the fallback.
-- Review routing: `~/.claude/model-router.json` extends the `debugging` class
-  (`opus`/`high`) with OCR and review keywords/patterns; the runbook section
-  5.1 is the source. Native `ocr` calls are not billed into
-  `.claude/costs.json`; the delegation gate is LLM-free.
+- Review routing: `kit/model-router.json` is the template (installed by
+  `install-user-kit.sh` to `~/.claude/model-router.json`); it extends the
+  `debugging` class (`opus`/`high`) with OCR and review keywords/patterns.
+  The runbook section 5.1 is the source. Native `ocr` calls are not billed
+  into `.claude/costs.json`; the delegation gate is LLM-free.
   Native review resolves `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN` from the
   Claude Code env plus `--model` — no `~/.opencodereview/config.json` needed.
 - Attribution: `kit/skills/blueprint/CREDITS.md`; provenance row

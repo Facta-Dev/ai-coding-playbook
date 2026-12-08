@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "apply_mode": "warn",
+  "subagent_enforcement": "on",
+  "classes": {
+    "debugging": {
+      "mode": "extend",
+      "keywords": [
+        "open-code-review",
+        "open code review",
+        "ocr review",
+        "ocr scan",
+        "ocr delegate",
+        "code review",
+        "pre-landing review"
+      ],
+      "patterns": [
+        "\\bocr\\s+(review|scan|delegate)\\b",
+        "\\bopen[- ]code[- ]review\\b",
+        "\\bcode\\s+review\\b"
+      ]
+    }
+  }
+}

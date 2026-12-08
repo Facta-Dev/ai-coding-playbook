@@ -365,6 +365,11 @@ upstream fix is to persist the fingerprint cache keyed by the executable's
 stat identity. Drop the tool from a machine with
 `--only=rtk,graphify,understand-anything,codegraph` when CodeGraph suffices.
 
+**Hooks.** `knowledge-sync` and `cost-sync` are hooks, not CLIs: the installer
+copies `scripts/hooks/*.sh` into `~/.claude/hooks/` and merges the
+`PostToolUse` and `Stop` entries (idempotent, with `settings.json` backed up
+first). `configure-repo.sh` wires the same two hooks into each repository.
+
 **Order matters.** `graphify install` rewrites `~/.claude/CLAUDE.md` and drops
 blocks it does not own; the script runs it before CodeGraph and only while the
 skill is missing, so the `CODEGRAPH` block survives. Installing by hand: run

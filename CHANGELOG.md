@@ -3,6 +3,22 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-08 — 1.9.9
+
+### Added
+- `install-ai-tools.sh --only=cost-sync`: installs the user-scope Stop hook
+  and merges it into `settings.json` (idempotent, backed up), matching
+  `knowledge-sync`.
+- `kit/model-router.json`: the model-router v2 template (review and OCR
+  prompts extend `debugging` -> `opus`/`high`), installed by
+  `install-user-kit.sh` and documented in the routing runbook section 5.1.
+
+### Fixed
+- `.claude/.costs.json.*` is ignored in the playbook, every kit and every
+  Beautiful repo; `configure-repo.sh` writes the entry for new repos.
+- The canonical `scripts/hooks/cost-sync.sh` serializes its read-merge-write;
+  all eighteen Beautiful repos carry byte-identical hook copies.
+
 ## 2026-12-08 — 1.9.8
 
 ### Added

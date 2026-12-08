@@ -12,6 +12,7 @@
 #   claudectx            context/token audit CLI
 #   codebase-memory      local code-memory MCP (overlaps CodeGraph; plugin route)
 #   ocr                  Open Code Review: deterministic file/rule selection + agent review
+#   cost-sync            Stop hook: per-session token/cost accounting into .claude/costs.json
 #
 # Order matters: `graphify install` rewrites ~/.claude/CLAUDE.md and drops
 # blocks it does not own, so Graphify runs before CodeGraph and only while its
@@ -20,7 +21,7 @@
 # Usage:
 #   bash scripts/claude-kit/install-ai-tools.sh [--only=LIST] [--dry-run]
 #     --only=    comma list of rtk,graphify,understand-anything,codegraph,
-#                claudectx,codebase-memory,knowledge-sync,ocr
+#                claudectx,codebase-memory,knowledge-sync,cost-sync,ocr
 #                (default: all of them)
 #     --dry-run  print the commands, change nothing
 #
@@ -31,7 +32,7 @@ set -euo pipefail
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 SETTINGS="$CLAUDE_DIR/settings.json"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ONLY="rtk,graphify,understand-anything,codegraph,claudectx,codebase-memory,knowledge-sync,ocr"
+ONLY="rtk,graphify,understand-anything,codegraph,claudectx,codebase-memory,knowledge-sync,cost-sync,ocr"
 DRY_RUN=0
 FAILED=0
 
@@ -499,14 +500,15 @@ install_codegraph() {
   fi
 }
 
-merge_knowledge_sync_hook() {
-  # Append the knowledge-sync PostToolUse hook; idempotent on the exact
-  # command string. The hook script must exist before this runs — kit_check
-  # flags settings hook commands that point at a missing file.
-  python3 - "$SETTINGS" <<'PY' || FAILED=1
+merge_hook() {
+  # merge_hook <event> <matcher> <command> <script> <label>
+  # Append a hook to settings.json; idempotent on the exact command string.
+  # The hook script must exist before this runs — kit_check flags settings
+  # hook commands that point at a missing file.
+  local event="$1" matcher="$2" cmd="$3" script="$4" label="$5"
+  python3 - "$SETTINGS" "$event" "$matcher" "$cmd" "$script" "$label" <<'PY' || FAILED=1
 import json, os, shutil, sys, datetime, time
-path = sys.argv[1]
-cmd = "bash " + os.path.expanduser("~/.claude/hooks/knowledge-sync.sh")
+path, event, matcher, cmd, script, label = sys.argv[1:7]
 try:
     with open(path) as fh:
         target = json.load(fh)
@@ -515,30 +517,32 @@ except FileNotFoundError:
 except (OSError, ValueError) as exc:
     sys.exit("install-ai-tools: ERROR — invalid settings.json: %s" % exc)
 
-groups = target.setdefault("hooks", {}).setdefault("PostToolUse", [])
+groups = target.setdefault("hooks", {}).setdefault(event, [])
 if any(entry.get("command") == cmd
        for group in groups if isinstance(group, dict)
        for entry in group.get("hooks", []) if isinstance(entry, dict)):
-    print("install-ai-tools: knowledge-sync hook already configured")
+    print("install-ai-tools: %s hook already configured" % label)
     sys.exit(0)
 
-if not os.path.exists(os.path.expanduser("~/.claude/hooks/knowledge-sync.sh")):
-    sys.exit("install-ai-tools: ERROR — ~/.claude/hooks/knowledge-sync.sh missing; "
-             "install the hook script before merging settings")
+if not os.path.exists(os.path.expanduser(script)):
+    sys.exit("install-ai-tools: ERROR — %s missing; install the hook script "
+             "before merging settings" % script)
 
-groups.append({"matcher": "Write|Edit|MultiEdit|NotebookEdit",
-               "hooks": [{"type": "command", "command": cmd}]})
+group = {"hooks": [{"type": "command", "command": cmd}]}
+if matcher:
+    group["matcher"] = matcher
+groups.append(group)
 if os.path.exists(path):
     stamp = datetime.datetime.now(datetime.UTC).strftime("%Y%m%d-%H%M%SZ")
     backup = os.path.join(os.path.expanduser("~/.claude"), "backups",
-                          "settings-pre-knowledge-sync-%d.json" % int(time.time()))
+                          "settings-pre-%s-%d.json" % (label, int(time.time())))
     os.makedirs(os.path.dirname(backup), exist_ok=True)
     shutil.copy2(path, backup)
     os.chmod(backup, 0o600)
 with open(path, "w") as fh:
     json.dump(target, fh, indent=2)
     fh.write("\n")
-print("install-ai-tools: merged the knowledge-sync hook into %s" % path)
+print("install-ai-tools: merged the %s hook into %s" % (label, path))
 PY
   [[ -f "$SETTINGS" ]] && chmod 600 "$SETTINGS" 2>/dev/null || true
 }
@@ -615,8 +619,36 @@ install_knowledge_sync() {
   if grep -q '"bash .*hooks/knowledge-sync.sh"' "$SETTINGS" 2>/dev/null; then
     say "install-knowledge-sync: settings merged (already present)"
   else
-    merge_knowledge_sync_hook
+    merge_hook PostToolUse "Write|Edit|MultiEdit|NotebookEdit" \
+      "bash $CLAUDE_DIR/hooks/knowledge-sync.sh" "$CLAUDE_DIR/hooks/knowledge-sync.sh" knowledge-sync
     say "install-knowledge-sync: settings merged"
+  fi
+}
+
+# install_cost_sync — Stop hook that bills each session's transcript into the
+# repo's .claude/costs.json. Repo wiring is configure-repo.sh; this installs
+# the user-scope copy and the Stop entry so the accounting is always on.
+install_cost_sync() {
+  mkdir -p "$CLAUDE_DIR/hooks"
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "+ cp -f $ROOT_DIR/scripts/hooks/cost-sync.sh $CLAUDE_DIR/hooks/"
+    echo "+ merge the cost-sync Stop hook into $SETTINGS"
+    return
+  fi
+  if [[ -f "$ROOT_DIR/scripts/hooks/cost-sync.sh" ]]; then
+    cp -f "$ROOT_DIR/scripts/hooks/cost-sync.sh" "$CLAUDE_DIR/hooks/cost-sync.sh"
+    chmod +x "$CLAUDE_DIR/hooks/cost-sync.sh"
+    say "install-cost-sync: hook installed"
+  else
+    warn "install-cost-sync: scripts/hooks/cost-sync.sh missing — hook not installed"
+    FAILED=1
+    return
+  fi
+  if grep -q '"bash .*hooks/cost-sync.sh"' "$SETTINGS" 2>/dev/null; then
+    say "install-cost-sync: settings merged (already present)"
+  else
+    merge_hook Stop "" "bash $CLAUDE_DIR/hooks/cost-sync.sh" "$CLAUDE_DIR/hooks/cost-sync.sh" cost-sync
+    say "install-cost-sync: settings merged"
   fi
 }
 
@@ -628,5 +660,6 @@ want claudectx           && install_claudectx
 want codebase-memory     && install_codebase_memory
 want ocr                 && install_ocr
 want knowledge-sync      && install_knowledge_sync
+want cost-sync           && install_cost_sync
 
 exit "$FAILED"
