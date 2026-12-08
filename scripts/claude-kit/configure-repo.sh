@@ -133,6 +133,7 @@ GITIGNORE_ENTRIES=(
   '.claude/backups/'
   '.claude/logs/'
   '.claude/costs.json'
+  '.claude/.costs.json.*'
 )
 
 # bash 3.2 (macOS) misparses quotes inside a heredoc nested in "$( ... )";
