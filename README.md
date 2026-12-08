@@ -410,6 +410,7 @@ use, not authored here.
 | [Facta-Dev/ai-coding-playbook](https://github.com/Facta-Dev/ai-coding-playbook) | This repo: working model, plugins, playbooks |
 | [Facta-Dev/aws-ec2-setup](https://github.com/Facta-Dev/aws-ec2-setup) | Declarative Ubuntu infrastructure stack (PostgreSQL 17 + pgvector) |
 | [Facta-Dev/claude-code-cli-cost-tracker](https://github.com/Facta-Dev/claude-code-cli-cost-tracker) | Cost tracking for the `claude` CLI |
+| [Facta-Dev/open-code-review](https://github.com/Facta-Dev/open-code-review) | Code review CLI (`ocr`): deterministic file and rule selection plus an agent that reviews diffs with line-level findings |
 | [matiasbaglieri/terrain](https://github.com/matiasbaglieri/terrain) | Agent tooling: RTK-style read/grep, skills and codegraph wiring |
 | [Facta-Dev/OmniRoute](https://github.com/Facta-Dev/OmniRoute) | Model/gateway routing dashboard (private working copy of [diegosouzapw/OmniRoute](https://github.com/diegosouzapw/OmniRoute)) |
 | [contextzero/repomix](https://github.com/contextzero/repomix) | Private working copy of [yamadashy/repomix](https://github.com/yamadashy/repomix) with local changes on `main` |
@@ -440,6 +441,7 @@ is the install reference.
 | [Codebase Memory MCP](https://github.com/DeusData/codebase-memory-mcp) | Optional second code graph over MCP; the installer sets `CBM_STARTUP_TIMEOUT_MS` and `MCP_TIMEOUT` for its large binary. |
 | [Understand Anything](https://github.com/Egonex-AI/Understand-Anything) | Codebase-comprehension plugin: layers, guided tours and the knowledge-graph dashboard. |
 | [claude-code-cli-cost-tracker](https://github.com/Facta-Dev/claude-code-cli-cost-tracker) | Stop-hook accounting: per-model input, output, cache-read, cache-write and total tokens, with USD, in `.claude/costs.json`. |
+| [Open Code Review](https://github.com/Facta-Dev/open-code-review) | `ocr` CLI: deterministic file and rule selection (`ocr delegate`, LLM-free) plus the agent review pipeline (`ocr review`); native mode reuses the Claude Code env endpoint with `--model`. Gates TDD slices and spec verification. |
 
 `configure-repo.sh` wires the per-repo `scripts/hooks/knowledge-sync.sh` and
 `scripts/hooks/cost-sync.sh`; the `memory-ops` rule makes the graph-first order
@@ -448,8 +450,8 @@ re-deriving history. The indexes and the cost file are local and gitignored;
 only the Archify HTML, JSON and SVG set is committed.
 
 Verified on 2026-12-07: Archify 3.3.5, Graphify 0.9.124, CodeGraph 1.6.4,
-RTK 0.47.0, claudectx 1.1.5, Codebase Memory 0.12.1 and Understand Anything
-2.9.8. Terrain stays an optional evaluation
+RTK 0.47.0, claudectx 1.1.5, Codebase Memory 0.12.1, Understand Anything
+2.9.8 and Open Code Review 22cfc24. Terrain stays an optional evaluation
 ([`PLAYBOOK_INSTALL.md` §4.3](PLAYBOOK_INSTALL.md#43-optional-evaluation-archify-and-terrain));
 it is not part of the default install.
 

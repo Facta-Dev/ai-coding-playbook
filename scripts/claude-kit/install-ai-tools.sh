@@ -11,6 +11,7 @@
 #   codegraph            MCP code graph (codegraph_explore)
 #   claudectx            context/token audit CLI
 #   codebase-memory      local code-memory MCP (overlaps CodeGraph; plugin route)
+#   ocr                  Open Code Review: deterministic file/rule selection + agent review
 #
 # Order matters: `graphify install` rewrites ~/.claude/CLAUDE.md and drops
 # blocks it does not own, so Graphify runs before CodeGraph and only while its
@@ -19,8 +20,8 @@
 # Usage:
 #   bash scripts/claude-kit/install-ai-tools.sh [--only=LIST] [--dry-run]
 #     --only=    comma list of rtk,graphify,understand-anything,codegraph,
-#                claudectx,codebase-memory
-#                (default: all six)
+#                claudectx,codebase-memory,knowledge-sync,ocr
+#                (default: all of them)
 #     --dry-run  print the commands, change nothing
 #
 # Exit 0 = installed/verified, 1 = an install or the settings merge failed.
@@ -30,7 +31,7 @@ set -euo pipefail
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 SETTINGS="$CLAUDE_DIR/settings.json"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ONLY="rtk,graphify,understand-anything,codegraph,claudectx,codebase-memory,knowledge-sync"
+ONLY="rtk,graphify,understand-anything,codegraph,claudectx,codebase-memory,knowledge-sync,ocr"
 DRY_RUN=0
 FAILED=0
 
@@ -252,6 +253,73 @@ install_claudectx() {
   [[ "$DRY_RUN" -eq 1 ]] && return
   command -v claudectx >/dev/null 2>&1 \
     || warn "claudectx not on PATH after install — check the npm global prefix"
+}
+
+install_ocr() {
+  # `ocr`: deterministic file/rule selection (`ocr delegate`, LLM-free) plus
+  # the agent review pipeline. Native review resolves its endpoint from the
+  # Claude Code env (ANTHROPIC_BASE_URL/ANTHROPIC_AUTH_TOKEN) plus `--model`,
+  # so it runs against the Ollama endpoint with no config file.
+  if command -v ocr >/dev/null 2>&1; then
+    local version
+    # `ocr` is a generic name (Tesseract wrappers use it too): verify identity.
+    # `|| true` keeps a foreign binary that rejects --version from aborting
+    # the script under errexit/pipefail.
+    version="$(ocr --version 2>&1 | head -1 || true)"
+    [[ -n "$version" ]] || version="unrecognized --version output"
+    if [[ "$version" == open-code-review* ]]; then
+      say "ocr on PATH: $version"
+      return
+    fi
+    warn "a different 'ocr' is on PATH ($version) — move it aside so Open Code Review wins"
+    FAILED=1
+    return
+  fi
+  # Source of truth is the Facta-Dev fork. Build it when a clone is present:
+  # OCR_SRC, or the working-set layout beside this repo.
+  local src candidate
+  for candidate in "${OCR_SRC:-}" "$ROOT_DIR/../work/open-code-review" "$HOME/work/open-code-review"; do
+    [[ -n "$candidate" && -f "$candidate/cmd/opencodereview/main.go" ]] && { src="$candidate"; break; }
+  done
+  if [[ -n "${src:-}" ]] && command -v go >/dev/null 2>&1; then
+    run make -C "$src" build
+    if [[ "$DRY_RUN" -eq 1 ]]; then
+      echo "+ install -m 755 $src/dist/opencodereview \$HOME/.local/bin/ocr"
+      return
+    fi
+    if [[ -x "$src/dist/opencodereview" ]]; then
+      mkdir -p "$HOME/.local/bin"
+      install -m 755 "$src/dist/opencodereview" "$HOME/.local/bin/ocr"
+      if command -v ocr >/dev/null 2>&1; then
+        say "ocr built from $src and installed to ~/.local/bin/ocr"
+      else
+        warn "ocr installed to ~/.local/bin but not on PATH — add ~/.local/bin to PATH"
+        FAILED=1
+      fi
+      return
+    fi
+    warn "ocr: build produced no binary at $src/dist/opencodereview"
+    FAILED=1
+    return
+  fi
+  if [[ -n "${src:-}" ]]; then
+    warn "ocr: $src needs Go — falling back to npm"
+  fi
+  # Fallback: the fork mirrors upstream 1:1, so the upstream npm package ships
+  # the same CLI. Prefer a clone so the installed binary matches the source.
+  if ! command -v npm >/dev/null 2>&1; then
+    warn "ocr: no buildable clone and no npm — clone Facta-Dev/open-code-review and install Go or Node"
+    return
+  fi
+  run npm install -g @alibaba-group/open-code-review
+  [[ "$DRY_RUN" -eq 1 ]] && return
+  # package.json declares {"bin":{"ocr":"bin/ocr.js"}}; verify, don't assume.
+  if command -v ocr >/dev/null 2>&1; then
+    say "ocr installed via npm"
+  else
+    warn "ocr not on PATH after install — check the npm global prefix"
+    FAILED=1
+  fi
 }
 
 install_codebase_memory() {
@@ -558,6 +626,7 @@ want understand-anything && install_understand_anything
 want codegraph           && install_codegraph
 want claudectx           && install_claudectx
 want codebase-memory     && install_codebase_memory
+want ocr                 && install_ocr
 want knowledge-sync      && install_knowledge_sync
 
 exit "$FAILED"

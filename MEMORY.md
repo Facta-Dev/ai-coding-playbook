@@ -23,6 +23,12 @@ knowledge-sync hook keeps both fresh after edits.
   `configure-repo.sh` (generic wiring) plus its Beautiful skill pack.
   `configure-repo.sh --kit` fails on purpose — never reintroduce kit installs
   into existing repos (placeholders and duplicate agent names).
+- Code review is part of the loop via **Open Code Review** (`ocr`, fork
+  `Facta-Dev/open-code-review`, mirror of upstream `22cfc24`): `tdd-cycle`
+  runs the LLM-free `ocr delegate preview|rule` gate per slice; `spec-verify`
+  runs native `ocr review` with a model tier different from the implementer
+  and records critical/high findings in `verify.md`. OCR excludes docs
+  (`.md` is `unsupported_ext`), so a docs-only slice has nothing to review.
 
 ## Constraints
 
@@ -39,6 +45,11 @@ knowledge-sync hook keeps both fresh after edits.
   `kit/agents/stack-researcher.md`, `kit/templates/blueprint/`.
 - Control: `scripts/claude-kit/blueprint-lint.py` (`--self-test` covers 27
   cases; a broken bundle exits 2).
+- `ocr` install: `install-ai-tools.sh --only=ocr` builds the clone
+  (`OCR_SRC`, `../work/open-code-review`, or `~/work/open-code-review`) and
+  installs `dist/opencodereview` as `~/.local/bin/ocr`; npm is the fallback.
+  Native review resolves `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN` from the
+  Claude Code env plus `--model` — no `~/.opencodereview/config.json` needed.
 - Attribution: `kit/skills/blueprint/CREDITS.md`; provenance row
   `V-BLUEPRINT-1`.
 - Series registry: **eighteen implementations, sixteen kits**. `beautiful-mcp`

@@ -346,8 +346,9 @@ runs it after the cost tracker.
 | `codegraph` | the vendor `install.sh` (self-contained bundle) then `codegraph install` | `mcpServers.codegraph`, `permissions.allow`, the `CODEGRAPH` `CLAUDE.md` block |
 | `claudectx` | `npm install -g claudectx`, or `npx claudectx` with no install | nothing on install; `analyze`/`report` are read-only, `optimize --apply` edits `CLAUDE.md`, `.claudeignore` and hooks and backs up to `~/.claudectx/backups/` |
 | `codebase-memory` | the vendor's prebuilt release tarball (`gh release download` or the `releases/latest/download/<os>-<arch>.tar.gz` URL), then a `mcpServers` entry | `~/.claude.json` → `mcpServers.codebase-memory-mcp` (`CBM_STARTUP_TIMEOUT_MS=90000`); `~/.claude/settings.json` → `env.MCP_TIMEOUT=180000` when absent |
+| `ocr` | `make build` in a clone of `facta-dev/open-code-review` (found via `OCR_SRC`, `../work/open-code-review`, or `~/work/open-code-review`) and install `dist/opencodereview` as `~/.local/bin/ocr`; upstream npm only as fallback | nothing; `ocr delegate` is LLM-free, and `ocr review` resolves its endpoint from the Claude Code env (`ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN`) plus `--model` |
 
-**The six together.** The default set installs all six; `--only=` selects a
+**The seven together.** The default set installs all seven; `--only=` selects a
 subset when a machine must skip one. `claudectx` is the context audit
 (`npx claudectx analyze` prints what is loading and what it costs) — the
 script installs the CLI and never runs a mutating command. `codebase-memory`

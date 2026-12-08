@@ -14,7 +14,13 @@ argument-hint: <slug>
    (`scripts/tdd/run-tests` → `scripts/tdd/slice-test` → `go.mod` /
    `Cargo.toml` / `pyproject.toml` / `package.json`; stop if none).
 3. Build the traceability table: AC → test file → last result.
-4. Write `specs/<slug>/verify.md` with the table, the commands run, the date,
+4. **Review gate** — when `ocr` (Open Code Review) is on `PATH`, run a native
+   review over the spec's changes with a model tier *different* from the one
+   that implemented them:
+   `ocr review --audience agent --format json --from <base> --to HEAD --analysis --model <tier> --output /tmp/ocr-verify.json`.
+   Add its critical/high findings to `verify.md`; each one must be fixed or
+   dismissed with a reason.
+5. Write `specs/<slug>/verify.md` with the table, the commands run, the date,
    and any AC that lacks a test or a green result.
 5. Report gaps plainly. Do not claim coverage you did not observe.
 6. Propose `status: verified` — **change the status only after the user

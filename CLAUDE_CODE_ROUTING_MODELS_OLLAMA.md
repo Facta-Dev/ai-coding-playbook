@@ -159,6 +159,46 @@ back to `sonnet` when done.
   (playbook §2.4).
 ```
 
+## 5.1 `~/.claude/model-router.json` — review and OCR route to opus/high
+
+The `claude-model-router-hook` plugin classifies each prompt and suggests a
+tier. Its user config adds the Open Code Review signals so a review request
+lands on the escalation tier without a manual `/model opus`:
+
+```json
+{
+  "version": 2,
+  "apply_mode": "warn",
+  "subagent_enforcement": "on",
+  "classes": {
+    "debugging": {
+      "mode": "extend",
+      "keywords": ["open-code-review", "open code review", "ocr review",
+                   "ocr scan", "ocr delegate", "code review", "pre-landing review"],
+      "patterns": ["\\bocr\\s+(review|scan|delegate)\\b",
+                   "\\bopen[- ]code[- ]review\\b", "\\bcode\\s+review\\b"]
+    }
+  }
+}
+```
+
+A review is a defect hunt, so the signals extend the `debugging` class
+(`opus`/`high`); `implementation` stays `opus`/`medium`. `apply_mode: warn`
+keeps the router advisory — use `autoswitch` only when the router should write
+the model for the next session.
+
+Open Code Review does not read this file: `ocr review --model <tier>` picks the
+model per run, and `ocr delegate` calls no model at all.
+
+| Use | Command | Tier |
+| --- | --- | --- |
+| TDD slice gate | `ocr delegate preview` / `ocr delegate rule` | none (LLM-free) |
+| Spec verification | `ocr review ... --model deepseek-v4-pro:cloud` | opus, different from the implementer |
+| Cheap smoke | `ocr review ... --model minimax-m3.1-flash:cloud` | haiku |
+
+Native OCR calls go straight to the provider and are **not** billed into
+`.claude/costs.json`; the delegation gate costs only the host agent's tokens.
+
 ## 6. Per-repo block
 
 Each repo's `CLAUDE.md` carries the routing rule so it survives on a machine
