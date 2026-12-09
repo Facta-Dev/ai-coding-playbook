@@ -9,12 +9,14 @@
 #
 # Usage:
 #   bash scripts/claude-kit/configure-repo.sh <repo-path>
-#        [--provider=ollama|anthropic] [--check] [--dry-run]
+#        [--provider=ollama|anthropic] [--check] [--dry-run] [--no-index]
 #     <repo-path   repository root (must be a git work tree)
 #     --provider=P routing block variant: ollama|anthropic (required; the
 #                  provider is never auto-detected)
 #     --check      verify the repo, write nothing; exit 1 on drift
 #     --dry-run    print the diff it would apply, write nothing
+#     --no-index   do not build the initial .codegraph/ and graphify-out/
+#                  indexes (the knowledge-sync hook only updates existing ones)
 #
 # Stack kits are templates, not installers: the kit's .claude plane carries
 # <app>/<APP>/<scope> placeholders and template-specific architecture paths,
@@ -55,6 +57,7 @@ KIT=""
 PROVIDER=""
 CHECK=0
 DRY_RUN=0
+INDEX=1
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -64,6 +67,7 @@ while [[ $# -gt 0 ]]; do
     --provider)   PROVIDER="${2:-}"; shift 2;;
     --check)   CHECK=1; shift;;
     --dry-run) DRY_RUN=1; shift;;
+    --no-index) INDEX=0; shift;;
     -h|--help) sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
     -*)        echo "configure-repo: unknown arg '$1'" >&2; exit 1;;
     *)         REPO="$1"; shift;;
@@ -72,6 +76,16 @@ done
 
 say() { echo "configure-repo: $*"; }
 die() { echo "configure-repo: ERROR — $*" >&2; exit 1; }
+
+# bounded <seconds> <cmd...>: GNU timeout when present, plain run otherwise.
+bounded() {
+  local secs="$1"; shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$secs" "$@"
+  else
+    "$@"
+  fi
+}
 
 [[ -n "$REPO" ]] || die "repo path required"
 [[ -d "$REPO" ]] || die "no such directory: $REPO"
@@ -134,6 +148,8 @@ GITIGNORE_ENTRIES=(
   '.claude/logs/'
   '.claude/costs.json'
   '.claude/.costs.json.*'
+  '.codegraph/'
+  'graphify-out/'
 )
 
 # bash 3.2 (macOS) misparses quotes inside a heredoc nested in "$( ... )";
@@ -472,6 +488,16 @@ if [[ "$CHECK" -eq 1 ]]; then
   else
     note_drift ".gitignore entries missing"
   fi
+  if [[ -d "$REPO/.codegraph" ]]; then
+    say "ok   .codegraph index"
+  else
+    say "warn .codegraph index missing (run without --check to build it)"
+  fi
+  if [[ -f "$REPO/graphify-out/graph.json" ]]; then
+    say "ok   graphify index"
+  else
+    say "warn graphify index missing (run without --check to build it)"
+  fi
   if [[ ${#DRIFT[@]} -eq 0 ]]; then
     say "done — no drift"
     exit 0
@@ -572,6 +598,38 @@ if [[ -f "$GITIGNORE" ]] && diff -q "$GITIGNORE" "$WORK/gitignore" >/dev/null; t
 else
   cp "$WORK/gitignore" "$GITIGNORE"
   note_touched ".gitignore"
+fi
+
+# --- initial indexes ---------------------------------------------------------
+# The knowledge-sync hook only updates an index that already exists, so a fresh
+# repo would never get one. Build both here once; --no-index skips the wait.
+if [[ "$INDEX" -eq 1 ]]; then
+  if [[ -d "$REPO/.codegraph" ]]; then
+    say "ok   .codegraph index"
+  elif command -v codegraph >/dev/null 2>&1; then
+    say "building the CodeGraph index (first run; usually under a minute)"
+    if bounded 900 codegraph init "$REPO" >/dev/null 2>&1; then
+      note_touched ".codegraph/ (index)"
+    else
+      say "warn codegraph init failed; run: codegraph init $REPO"
+    fi
+  else
+    say "warn codegraph not installed; .codegraph index not built"
+  fi
+  if [[ -f "$REPO/graphify-out/graph.json" ]]; then
+    say "ok   graphify index"
+  elif command -v graphify >/dev/null 2>&1; then
+    say "building the Graphify index (first run; can take 10+ minutes)"
+    if bounded 1800 graphify update "$REPO" >/dev/null 2>&1; then
+      note_touched "graphify-out/ (index)"
+    else
+      say "warn graphify update failed; run: graphify update $REPO"
+    fi
+  else
+    say "warn graphify not installed; graphify-out index not built"
+  fi
+else
+  say "skip index build (--no-index)"
 fi
 
 # --- summary -----------------------------------------------------------------

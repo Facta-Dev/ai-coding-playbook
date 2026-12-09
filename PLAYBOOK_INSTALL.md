@@ -343,7 +343,7 @@ runs it after the cost tracker.
 | Tool | Installed by | Configuration it writes |
 | --- | --- | --- |
 | `rtk` | `npm i -g @terrain-ai/rtk`, or a binary on `PATH` | `~/.claude/RTK.md`, the `@RTK.md` import, the `PreToolUse` hook, `chmod 600` |
-| `graphify` | `pipx install graphifyy` then `graphify install` | `~/.claude/skills/graphify/SKILL.md` and a `CLAUDE.md` section |
+| `graphify` | `pipx install "graphifyy[sql]"` then `graphify install` (the extra adds the SQL grammar) | `~/.claude/skills/graphify/SKILL.md` and a `CLAUDE.md` section |
 | `understand-anything` | `claude plugin marketplace add Egonex-AI/Understand-Anything`, then `plugin install` | `enabledPlugins` and the marketplace entry |
 | `codegraph` | the vendor `install.sh` (self-contained bundle) then `codegraph install` | `mcpServers.codegraph`, `permissions.allow`, the `CODEGRAPH` `CLAUDE.md` block |
 | `claudectx` | `npm install -g claudectx`, or `npx claudectx` with no install | nothing on install; `analyze`/`report` are read-only, `optimize --apply` edits `CLAUDE.md`, `.claudeignore` and hooks and backs up to `~/.claudectx/backups/` |
@@ -370,7 +370,11 @@ stat identity. Drop the tool from a machine with
 **Hooks.** `knowledge-sync` and `cost-sync` are hooks, not CLIs: the installer
 copies `scripts/hooks/*.sh` into `~/.claude/hooks/` and merges the
 `PostToolUse` and `Stop` entries (idempotent, with `settings.json` backed up
-first). `configure-repo.sh` wires the same two hooks into each repository.
+first). `configure-repo.sh` wires the same two hooks into each repository and
+builds the initial `.codegraph/` and `graphify-out/` indexes on first run — the
+hook only updates indexes that already exist. Pass `--no-index` to skip the
+wait (the first Graphify build can take 10+ minutes); both paths are added to
+the repository's `.gitignore`.
 
 **Order matters.** `graphify install` rewrites `~/.claude/CLAUDE.md` and drops
 blocks it does not own; the script runs it before CodeGraph and only while the

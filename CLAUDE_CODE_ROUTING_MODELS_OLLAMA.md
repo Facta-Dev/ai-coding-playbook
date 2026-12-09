@@ -187,6 +187,15 @@ A review is a defect hunt, so the signals extend the `debugging` class
 keeps the router advisory — use `autoswitch` only when the router should write
 the model for the next session.
 
+Autoswitch writes `~/.claude/settings.json`. The kit's expected default is
+`"model": "sonnet"` (`kit/settings.fragment.json`), and `install-user-kit.sh`
+warns when the file differs; a persisted `"opus"` makes a bare `claude` run the
+escalation model, so re-check after enabling autoswitch. Workflow `agent()`
+calls do not pass through the router's `Agent` hook, and an explicit `model`
+always wins: set the tier per task in the workflow script (haiku for
+mechanical work, sonnet for implementation, opus for review) instead of one
+tier for every agent.
+
 Open Code Review does not read this file: `ocr review --model <tier>` picks the
 model per run, and `ocr delegate` calls no model at all.
 

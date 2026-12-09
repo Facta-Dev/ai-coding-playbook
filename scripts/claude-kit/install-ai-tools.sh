@@ -211,11 +211,18 @@ install_graphify() {
         return
       fi
     fi
-    run pipx install graphifyy
+    # The SQL grammar is an extra: without it every .sql file contributes
+    # nothing to the graph (tree_sitter_sql missing).
+    run pipx install "graphifyy[sql]"
   fi
   if ! command -v graphify >/dev/null 2>&1; then
     warn "graphify not on PATH — run: pipx ensurepath, then open a new shell"
     return
+  fi
+  if command -v pipx >/dev/null 2>&1; then
+    if ! pipx runpip graphify list 2>/dev/null | grep -qi 'tree[-_]sitter[-_]sql'; then
+      warn 'graphify lacks the SQL grammar; run: pipx install --force "graphifyy[sql]" (SQL files index as empty otherwise)'
+    fi
   fi
   if [[ -f "$CLAUDE_DIR/skills/graphify/SKILL.md" ]]; then
     say "graphify skill registered"

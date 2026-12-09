@@ -445,7 +445,7 @@ is the install reference.
 | Tool | Role |
 | --- | --- |
 | [Archify](https://github.com/tt-a1i/archify) | Architecture, workflow, sequence, dataflow and lifecycle diagrams as explorable HTML, typed JSON and SVG under `docs/architecture/`; installed as a user-scope skill. |
-| [Graphify](https://github.com/Graphify-Labs/graphify) | Repository knowledge graph at `graphify-out/graph.json`; `/graphify` plus `graphify query`, `path` and `explain` answer cross-file and document questions. |
+| [Graphify](https://github.com/Graphify-Labs/graphify) | Repository knowledge graph at `graphify-out/graph.json` (installed as `graphifyy[sql]`, so migrations index too); `/graphify` plus `graphify query`, `path` and `explain` answer cross-file and document questions. |
 | [CodeGraph](https://github.com/colbymchenry/codegraph) | Symbol graph at `.codegraph/`; `codegraph explore`, `impact` and `affected`, plus the `codegraph_explore` MCP tool, answer structural questions before grep. |
 | [RTK](https://github.com/rtk-ai/rtk) | Token-optimized shell proxy: the `PreToolUse` hook rewrites Bash commands; `rtk gain` reports savings and `rtk discover` finds missed opportunities. |
 | [claudectx](https://github.com/Horilla/claudectx) | Context audit: `npx claudectx analyze` reports what loads and what it costs; `optimize --apply` is the only mutating command. |
@@ -455,7 +455,9 @@ is the install reference.
 | [Open Code Review](https://github.com/Facta-Dev/open-code-review) | `ocr` CLI: deterministic file and rule selection (`ocr delegate`, LLM-free) plus the agent review pipeline (`ocr review`); native mode reuses the Claude Code env endpoint with `--model`. Gates TDD slices and spec verification. |
 
 `configure-repo.sh` wires the per-repo `scripts/hooks/knowledge-sync.sh` and
-`scripts/hooks/cost-sync.sh`; the `memory-ops` rule makes the graph-first order
+`scripts/hooks/cost-sync.sh`, builds the initial `.codegraph/` and
+`graphify-out/` indexes (`--no-index` skips; the hook only updates indexes that
+already exist), and ignores both paths; the `memory-ops` rule makes the graph-first order
 binding: CodeGraph and Graphify before grep, the repository `MEMORY.md` before
 re-deriving history. The indexes and the cost file are local and gitignored;
 only the Archify HTML, JSON and SVG set is committed.
