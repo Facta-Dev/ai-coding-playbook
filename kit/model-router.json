@@ -3,6 +3,13 @@
   "apply_mode": "warn",
   "subagent_enforcement": "on",
   "classes": {
+    "implementation": {
+      "mode": "extend",
+      "target": {
+        "model": "sonnet",
+        "effort": "medium"
+      }
+    },
     "debugging": {
       "mode": "extend",
       "keywords": [

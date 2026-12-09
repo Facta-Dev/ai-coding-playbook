@@ -50,7 +50,9 @@ knowledge-sync hook keeps both fresh after edits.
   installs `dist/opencodereview` as `~/.local/bin/ocr`; npm is the fallback.
 - Review routing: `kit/model-router.json` is the template (installed by
   `install-user-kit.sh` to `~/.claude/model-router.json`); it extends the
-  `debugging` class (`opus`/`high`) with OCR and review keywords/patterns.
+  `debugging` class (`opus`/`high`) with OCR and review keywords/patterns and
+  pins `implementation` to `sonnet`/`medium` (2026-12-09: routine work on
+  `opus` exhausted the Ollama weekly quota and a 429 killed a running loop).
   The runbook section 5.1 is the source. Native `ocr` calls are not billed
   into `.claude/costs.json`; the delegation gate is LLM-free.
   Native review resolves `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN` from the

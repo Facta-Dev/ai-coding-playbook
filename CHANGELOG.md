@@ -3,6 +3,28 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-09 — 1.10.2
+
+### Fixed
+- `kit/model-router.json`: `implementation` now targets `sonnet`/`medium`
+  instead of the built-in `opus`/`medium`. Routine feature work on the
+  escalation tier exhausted the Ollama weekly quota, and the first 429 killed
+  a running implementation loop. `debugging`, `architecture` and `extreme`
+  stay on `opus`; the router's session table is rendered from these targets,
+  so the advertised tier follows the config.
+  `CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md` §5.1 documents the target.
+- Installed machines: a persisted `"model": "opus"` in
+  `~/.claude/settings.json` (the documented autoswitch side effect) made every
+  bare `claude` start on the escalation model. Reset it to `sonnet`; the kit
+  installer already warns on the drift.
+- `scripts/claude-kit/install-ai-tools.sh`: the graphify SQL-grammar check now
+  reads the shim's shebang and repairs through the owning installer (pipx or
+  `uv tool`). A `uv tool`-managed graphify previously got a pipx-only warning
+  and kept indexing `.sql` files as empty.
+- `kit/rules/memory-ops.md`: the cross-session cost view uses
+  `cccost models --repo <name> --last 7`; the `--last` window now skips old
+  transcripts before parsing.
+
 ## 2026-12-08 — 1.10.1
 
 ### Added

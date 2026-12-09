@@ -199,6 +199,24 @@ install_rtk() {
   fi
 }
 
+graphify_has_sql() {
+  # The shim's shebang names the interpreter that owns the tool, so the check
+  # works for pipx and `uv tool install` alike.
+  local py
+  py="$(head -1 "$(command -v graphify)" 2>/dev/null | sed 's/^#!//' | awk '{print $1}')"
+  [ -n "$py" ] && [ -x "$py" ] && "$py" -c 'import tree_sitter_sql' 2>/dev/null
+}
+
+repair_graphify_sql() {
+  if command -v pipx >/dev/null 2>&1 && pipx list 2>/dev/null | grep -q 'graphifyy'; then
+    run pipx install --force "graphifyy[sql]"
+  elif command -v uv >/dev/null 2>&1 && uv tool list 2>/dev/null | grep -q '^graphifyy'; then
+    run uv tool install --force "graphifyy[sql]"
+  else
+    warn 'graphify lacks the SQL grammar and its installer is unknown; reinstall it with the sql extra (pipx or uv tool)'
+  fi
+}
+
 install_graphify() {
   if ! command -v graphify >/dev/null 2>&1; then
     if ! command -v pipx >/dev/null 2>&1; then
@@ -219,10 +237,9 @@ install_graphify() {
     warn "graphify not on PATH — run: pipx ensurepath, then open a new shell"
     return
   fi
-  if command -v pipx >/dev/null 2>&1; then
-    if ! pipx runpip graphify list 2>/dev/null | grep -qi 'tree[-_]sitter[-_]sql'; then
-      warn 'graphify lacks the SQL grammar; run: pipx install --force "graphifyy[sql]" (SQL files index as empty otherwise)'
-    fi
+  if ! graphify_has_sql; then
+    repair_graphify_sql
+    graphify_has_sql || warn 'graphify still lacks the SQL grammar (SQL files index as empty otherwise)'
   fi
   if [[ -f "$CLAUDE_DIR/skills/graphify/SKILL.md" ]]; then
     say "graphify skill registered"

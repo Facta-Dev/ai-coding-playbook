@@ -171,6 +171,10 @@ lands on the escalation tier without a manual `/model opus`:
   "apply_mode": "warn",
   "subagent_enforcement": "on",
   "classes": {
+    "implementation": {
+      "mode": "extend",
+      "target": {"model": "sonnet", "effort": "medium"}
+    },
     "debugging": {
       "mode": "extend",
       "keywords": ["open-code-review", "open code review", "ocr review",
@@ -183,9 +187,13 @@ lands on the escalation tier without a manual `/model opus`:
 ```
 
 A review is a defect hunt, so the signals extend the `debugging` class
-(`opus`/`high`); `implementation` stays `opus`/`medium`. `apply_mode: warn`
-keeps the router advisory — use `autoswitch` only when the router should write
-the model for the next session.
+(`opus`/`high`). `implementation` is pinned to `sonnet`/`medium` — the
+workhorse tier — so routine feature work does not consume the escalation
+model's weekly quota; only `debugging`, `architecture` and `extreme` stay on
+`opus`. The router renders its session table from these targets, so the
+advertised tier and the tier it picks cannot drift. `apply_mode: warn` keeps
+the router advisory — use `autoswitch` only when the router should write the
+model for the next session.
 
 Autoswitch writes `~/.claude/settings.json`. The kit's expected default is
 `"model": "sonnet"` (`kit/settings.fragment.json`), and `install-user-kit.sh`
