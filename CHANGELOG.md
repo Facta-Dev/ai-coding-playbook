@@ -3,6 +3,12 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-08 — 1.10.1
+
+### Added
+- README: an 8-second looping WebP demo at the top, linking to the full
+  60-second film on YouTube.
+
 ## 2026-12-08 — 1.10.0
 
 ### Added

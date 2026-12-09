@@ -8,6 +8,17 @@ their own repos; this one is about how the work gets done.
 The playbooks are language-agnostic — every project adopts them by adapting
 the stack profiles, not the rules.
 
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=PpSNjBaPWl0">
+    <img src="docs/media/ai-coding-playbook-en-loop.webp"
+         alt="AI Coding Playbook — 60-second demo (looping)" width="960">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=PpSNjBaPWl0">View full version</a>
+</p>
+
 ---
 
 ## 0. Start here — the install decision tree
