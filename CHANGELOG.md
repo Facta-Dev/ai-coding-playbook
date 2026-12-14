@@ -37,6 +37,17 @@ the set uses semantic versioning per playbook and a dated entry per change.
   every example to the pack's own play sections, cites its provenance line,
   and credits the source package in the pack's CREDITS.md; each pack's README
   carries the attribution sentence.
+- **Platform review agents for the devops series** (Facta-Dev authored from
+  the plays, not ei2 — no platform methodology exists there):
+  `terraform-reviewer`, `kubernetes-reviewer` and `github-actions-reviewer`
+  in `beautiful-devops` (INFRA §3-§4/§5/§12 + Appendices A-D: OIDC trust for
+  CI on AWS with the GCP/Azure equivalents named), `cloud-deploy-reviewer` in
+  `beautiful-devops-frontend` (the §4 recipes for Cloudflare Workers, AWS
+  S3+CloudFront, GCP/Azure and self-hosted), and `container-image-reviewer`
+  in `beautiful-devops-cli` (Docker channel §5.5-§5.6, signed-image posture).
+  Each is the judgment layer above the packs' existing machine rules —
+  `devops-mobile` and `devops-extension` deliberately carry none: their
+  delivery surfaces are store-native with no cloud-infrastructure scope.
 - The series registry sweep: all eighteen older Beautiful siblings were
   updated to the twenty-one-companion registry (the three delivery packs
   added) and pushed to `Facta-Dev`; each repo records its own dated
