@@ -38,6 +38,14 @@ bare `claude` must stay on `sonnet`.
   `~/.claude/proposals/` and need human approval.
 - Never store secrets, tokens, or credentials in memory, docs, or settings.
 
+## Changelog
+
+Every change to this repository ships a dated entry in its `CHANGELOG.md` in
+the same change, once its work is finished (Keep a Changelog format, newest
+first; create the file on the first change). `README.md` links the changelog
+and carries a short synthesis of what the latest change did and what it is
+for.
+
 ## Multi-session etiquette
 
 One topic per session; write shared state into the repo (specs, ADRs, plan

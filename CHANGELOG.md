@@ -20,6 +20,9 @@ the set uses semantic versioning per playbook and a dated entry per change.
   `prompt.md` (the prompt wins).
 
 ### Changed
+- The changelog convention is now stated in `kit/CLAUDE.md` too, so every
+  newly configured repository adopts it with the kit. All twenty-one
+  Beautiful packs carry the convention this round (their own commits).
 - The series registry sweep: all eighteen older Beautiful siblings were
   updated to the twenty-one-companion registry (the three delivery packs
   added) and pushed to `Facta-Dev`; each repo records its own dated
