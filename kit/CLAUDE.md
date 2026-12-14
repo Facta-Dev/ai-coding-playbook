@@ -5,12 +5,14 @@ specs, commit messages, agent and skill definitions, documentation. Non-English
 text appears only in user-facing localization. State this once in each repo's
 `CLAUDE.md`. The repo-level `CLAUDE.md` carries the project-specific commands.
 
-## Model tiers (Ollama)
+## Model tiers (provider overlays)
 
-Aliases resolve through `ANTHROPIC_DEFAULT_*` (settings.json): `opus` =
-escalation (`deepseek-v4-pro:cloud`), `sonnet` = workhorse
-(`glm-5.3-flash:cloud`), `haiku` = cheap digging (`minimax-m3.1-flash:cloud`).
-A bare `claude` must stay on `sonnet`.
+Tier aliases resolve through the active provider overlay. `claude-ollama` uses
+`~/.claude/providers/ollama.json`: `opus` = escalation
+(`deepseek-v4-pro:cloud`), `sonnet` = workhorse (`glm-5.3-flash:cloud`),
+`haiku` = cheap digging (`minimax-m3.1-flash:cloud`). `claude-anthropic` uses
+the native Claude aliases; a bare `claude` follows the settings default. A
+bare `claude` must stay on `sonnet`.
 
 - Escalate with `/model opus` for design work or after the same solution failed
   twice; return to `sonnet` when done.

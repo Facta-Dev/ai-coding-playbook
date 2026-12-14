@@ -271,7 +271,7 @@
       "dot": "emerald",
       "title": "Scope: the same shell steps",
       "items": [
-        "user kit: install-user-kit.sh [--provider=ollama|anthropic|auto]",
+        "user kit: install-user-kit.sh [--provider=ollama|anthropic|both]",
         "kit check: kit_check.py (0 errors required)",
         "working set: clone-repos.sh --group=selected --dir ~/work",
         "skill packs: install-skill-packs.sh --dir ~/work",

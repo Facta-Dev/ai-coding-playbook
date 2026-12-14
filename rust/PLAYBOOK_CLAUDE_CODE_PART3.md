@@ -189,10 +189,12 @@ only for judgment calls.
 
 **`kit/` ships the user-scope layer** — the files installed into `~/.claude`:
 `kit/CLAUDE.md` (instructions), `kit/agents/` (`advisor`, `kit-curator`),
-`kit/skills/` (the SDD and audit skills), `kit/templates/sdd/` and the settings
-fragments (`kit/settings.fragment.json` — default model and the deny list;
-`kit/settings.ollama.json` — the Ollama tier env, merged only when Ollama is
-the provider; both merged into `settings.json`, never a replacement for it).
+`kit/skills/` (the SDD and audit skills), `kit/templates/sdd/` and the
+provider settings (`kit/settings.fragment.json` — default model and the deny
+list, merged into `settings.json`; `kit/providers/ollama.json` and
+`kit/providers/anthropic.json` — selected per session by the `claude-ollama` /
+`claude-anthropic` launchers, with the Ollama overlay also merged into
+`settings.json` when it is the install default).
 
 **`scripts/claude-kit/` ships the install scripts:**
 

@@ -48,12 +48,12 @@ bash ~/ai-coding-playbook/scripts/claude-kit/bootstrap.sh             # install
                   still applies; native --advisor available (runbook §7)
                        │
               SCOPE — the same shell steps on both paths
-             ├─ user kit      install-user-kit.sh [--provider=ollama|anthropic|auto]
+             ├─ user kit      install-user-kit.sh [--provider=ollama|anthropic|both]
              ├─ kit check     kit_check.py            (0 errors required)
              ├─ working set   clone-repos.sh --group=selected --dir ~/work
              ├─ skill packs   install-skill-packs.sh --dir ~/work
              ├─ cost tracker  ~/work/claude-code-cli-cost-tracker/install.sh
-             └─ each repo     configure-repo.sh <repo> --provider=<ollama|anthropic>
+             └─ each repo     configure-repo.sh <repo> --provider=<ollama|anthropic|both>
 
 VERIFY: kit_check.py · deny probe (PLAYBOOK_INSTALL §5) · routing probes (§9)
         · /context · /doctor
@@ -63,8 +63,12 @@ VERIFY: kit_check.py · deny probe (PLAYBOOK_INSTALL §5) · routing probes (§9
 
 The image above is the same tree rendered with [Archify](https://github.com/tt-a1i/archify); click it for the interactive version. Source: [`install-decision-tree.workflow.json`](docs/architecture/install-decision-tree.workflow.json).
 
-The provider branch changes only which settings env lands in
-`~/.claude/settings.json`; everything downstream is identical shell work.
+The provider branch changes which settings env lands in
+`~/.claude/settings.json` and therefore what a bare `claude` uses; every mode
+installs both provider overlays (`~/.claude/providers/`) and the
+`claude-anthropic` / `claude-ollama` launchers, so a machine with both a
+subscription and an Ollama plan runs `--provider=both`. Everything downstream
+is identical shell work.
 [`bootstrap.sh`](scripts/claude-kit/bootstrap.sh) runs the four chain steps and prints the two judgment-call
 steps it does not automate (per-repo wiring and the tracker's own installer).
 
@@ -250,8 +254,10 @@ machine is one command away; [`scripts/claude-kit/`](scripts/claude-kit/) is the
 | [`kit/skills/`](kit/skills/) | The 8 SDD + audit skills: [`spec-new`](kit/skills/spec-new/), [`spec-clarify`](kit/skills/spec-clarify/), [`spec-plan`](kit/skills/spec-plan/), [`spec-tasks`](kit/skills/spec-tasks/), [`tdd-cycle`](kit/skills/tdd-cycle/), [`spec-verify`](kit/skills/spec-verify/), [`retro`](kit/skills/retro/), [`kit-audit`](kit/skills/kit-audit/), plus [`blueprint`](kit/skills/blueprint/) (pre-repo design, six modes) |
 | [`kit/templates/sdd/`](kit/templates/sdd/) | Spec, plan, tasks and lessons templates; [`kit/templates/blueprint/`](kit/templates/blueprint/) carries the blueprint and task-manifest skeletons |
 | [`kit/settings.fragment.json`](kit/settings.fragment.json) | Base settings fragment merged into `~/.claude/settings.json` on every machine: default model (`sonnet` — the cost lever) and the deny list. Provider-agnostic |
-| [`kit/settings.ollama.json`](kit/settings.ollama.json) | Ollama-only fragment, merged on top when Ollama is the provider: tier aliases (`opus`/`sonnet`/`haiku` → Ollama cloud models), local endpoint and the fixed literal token `ollama`, cheap subagent routing |
-| [`scripts/claude-kit/`](scripts/claude-kit/) | [`bootstrap.sh`](scripts/claude-kit/bootstrap.sh) (decision tree: OS + Ollama/Claude detection, chains the installers), [`install-user-kit.sh`](scripts/claude-kit/install-user-kit.sh) (kit into `~/.claude`, `--provider` picks the settings env), [`clone-repos.sh`](scripts/claude-kit/clone-repos.sh) (working set by group), [`install-skill-packs.sh`](scripts/claude-kit/install-skill-packs.sh) (register + install the skill-pack plugins), [`configure-repo.sh`](scripts/claude-kit/configure-repo.sh) (wire one repo, `--check` to verify), [`kit_check.py`](scripts/claude-kit/kit_check.py) (read-only validator), [`blueprint-lint.py`](scripts/claude-kit/blueprint-lint.py) (structural checks for an emitted blueprint, M1–M10), [`check-playbook-copies.sh`](scripts/claude-kit/check-playbook-copies.sh) (copy-drift gate), [`split-playbook.py`](scripts/split-playbook.py) (split an oversized playbook into parts), [`playbook-lint.py`](scripts/playbook-lint.py) (set lint: front matter, manifest, links, size), [`generate-playbook-rules.py`](scripts/claude-kit/generate-playbook-rules.py) (path-scoped rules), [`pin-actions.py`](scripts/claude-kit/pin-actions.py) (Action SHA pinning), [`dedupe_plugins.py`](scripts/claude-kit/dedupe_plugins.py) (move user copies of plugin components aside) — flags and the no-delete contract: [scripts/claude-kit/README.md](scripts/claude-kit/README.md) |
+| [`kit/providers/ollama.json`](kit/providers/ollama.json) | Ollama overlay, used by `claude-ollama` and merged into `settings.json` only when Ollama is the default: tier aliases (`opus`/`sonnet`/`haiku` → Ollama cloud models), local endpoint and the fixed literal token `ollama`, cheap subagent routing |
+| [`kit/providers/anthropic.json`](kit/providers/anthropic.json) | Anthropic overlay, used by `claude-anthropic`: neutralizes the Ollama model pins per session and leaves endpoint/token to the user settings (gateway-friendly) |
+| [`kit/bin/`](kit/bin/) | `claude-ollama` and `claude-anthropic` launchers: `claude --settings <provider overlay>`, installed into `~/.claude/bin/` and symlinked into `~/.local/bin` |
+| [`scripts/claude-kit/`](scripts/claude-kit/) | [`bootstrap.sh`](scripts/claude-kit/bootstrap.sh) (decision tree: OS + provider, chains the installers), [`install-user-kit.sh`](scripts/claude-kit/install-user-kit.sh) (kit into `~/.claude`, `--provider` picks the default settings env, both launchers always installed), [`clone-repos.sh`](scripts/claude-kit/clone-repos.sh) (working set by group), [`install-skill-packs.sh`](scripts/claude-kit/install-skill-packs.sh) (register + install the skill-pack plugins), [`configure-repo.sh`](scripts/claude-kit/configure-repo.sh) (wire one repo, `--check` to verify), [`kit_check.py`](scripts/claude-kit/kit_check.py) (read-only validator), [`blueprint-lint.py`](scripts/claude-kit/blueprint-lint.py) (structural checks for an emitted blueprint, M1–M10), [`check-playbook-copies.sh`](scripts/claude-kit/check-playbook-copies.sh) (copy-drift gate), [`split-playbook.py`](scripts/split-playbook.py) (split an oversized playbook into parts), [`playbook-lint.py`](scripts/playbook-lint.py) (set lint: front matter, manifest, links, size), [`generate-playbook-rules.py`](scripts/claude-kit/generate-playbook-rules.py) (path-scoped rules), [`pin-actions.py`](scripts/claude-kit/pin-actions.py) (Action SHA pinning), [`dedupe_plugins.py`](scripts/claude-kit/dedupe_plugins.py) (move user copies of plugin components aside) — flags and the no-delete contract: [scripts/claude-kit/README.md](scripts/claude-kit/README.md) |
 | [`install/repos.txt`](install/repos.txt) | The working-set inventory — one `group\|org/repo\|why` per line, mirrored from §4. Single source of truth for [`clone-repos.sh`](scripts/claude-kit/clone-repos.sh) |
 
 The installers never delete and never overwrite without `--force`; see
@@ -480,7 +486,7 @@ A repo belongs here when it is actively worked on. To add one:
 3. Enable only the project-level plugins the baseline does not cover.
 4. Point the repo's [`CLAUDE.md`](CLAUDE.md) at the playbooks in [§3](#3-standard-playbooks) instead of restating
    them — through a path-scoped rule, never an `@`-import (§3.3).
-5. Configure it with [`scripts/claude-kit/configure-repo.sh`](scripts/claude-kit/configure-repo.sh) `<repo> --provider=ollama|anthropic`
+5. Configure it with [`scripts/claude-kit/configure-repo.sh`](scripts/claude-kit/configure-repo.sh) `<repo> --provider=ollama|anthropic|both`
    and confirm with `--check`; then run [`kit_check.py`](scripts/claude-kit/kit_check.py) and confirm the repo
    carries no user-scope duplicate of a plugin command or agent. A stack kit
    is a template, not an install: a new app copies `<kit>/` and runs its

@@ -13,18 +13,22 @@ versioned files. `scripts/claude-kit/install-user-kit.sh` copies it into
 | `hooks/*` | managed helper scripts copied to `~/.claude/hooks/`; `codegraph_gate.py` is wired as a PreToolUse `Read|Bash` hook by `install-ai-tools.sh` (deny-once with the exact `codegraph node`/`explore` call; fail-open without an index) |
 | `rules/*.md` | managed user rules; path-scoped files (e.g. `diagrams.md`, Archify architecture diagrams) activate only on matching paths. `memory-ops.md` stays always-loaded: memory-first protocol backed by the `knowledge-sync` PostToolUse hook in `scripts/hooks/` |
 | `settings.fragment.json` | managed — base fragment (default model + deny list), merged into `settings.json` on every machine |
-| `settings.ollama.json` | managed — Ollama-only fragment (tier aliases, endpoint, subagent model), merged when Ollama is the provider |
+| `providers/ollama.json` | managed — Ollama overlay (tier aliases, endpoint, subagent model), used by `claude-ollama`; also merged into `settings.json` when Ollama is the install default |
+| `providers/anthropic.json` | managed — Anthropic overlay, used by `claude-anthropic`: neutralizes the Ollama model pins per session and leaves endpoint/token to the user settings |
+| `bin/claude-ollama`, `bin/claude-anthropic` | managed — launchers installed into `~/.claude/bin/` and symlinked into `~/.local/bin`; each runs `claude --settings <provider overlay>` |
 
 User-owned = the installer skips an existing destination unless `--force`;
 managed = the installer writes it. Overwrites are always backed up.
 
 `kit/` is the single source of truth for the user scope: edit here, then
 reinstall — do not hand-edit `~/.claude`. No secrets and no `@`-imports of
-playbooks in this directory. `settings.ollama.json` carries the Ollama
-endpoint and the fixed literal token `ollama` (not a secret), so a bare
-`claude` reaches Ollama on a fresh machine; the installer merges it only when
-the install passes `--provider=ollama` — the provider is never auto-detected. See
-`CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md` §3.
+playbooks in this directory. `providers/ollama.json` carries the Ollama
+endpoint and the fixed literal token `ollama` (not a secret), so
+`claude-ollama` reaches Ollama on a fresh machine; the installer merges it
+into `settings.json` only when the install passes `--provider=ollama` — the
+provider is never auto-detected. `--provider=both` keeps the settings neutral
+and installs both launchers. See `CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md` §3 and
+§3.1.
 
 `kit/CLAUDE.md` does not import `@RTK.md`: RTK is optional machine tooling.
 On a machine that uses it, keep (or add) `@RTK.md` as the first line of

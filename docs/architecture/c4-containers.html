@@ -6748,7 +6748,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
         <ul>
           <li>bootstrap.sh reads the machine and chains the installers: install-user-kit.sh (kit into ~/.claude), kit_check.py, install-plugins.sh, clone-repos.sh --group, install-skill-packs.sh, install-cost-tracker.sh, install-ai-tools.sh, configure-repo.sh</li>
-          <li>the provider branch (--provider=ollama|anthropic, never auto-detected) changes only which settings env merges into ~/.claude/settings.json; downstream work is identical</li>
+          <li>the provider branch (--provider=ollama|anthropic|both, never auto-detected) selects the settings env merged into ~/.claude/settings.json and the default launcher; both provider overlays and the claude-ollama / claude-anthropic launchers are always installed; downstream work is identical</li>
           <li>stack kits are templates, not installs: a new app is cp -R &lt;kit&gt;/ plus rename.sh; configure-repo.sh --kit is rejected</li>
         </ul>
       </div>

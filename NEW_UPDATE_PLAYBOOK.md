@@ -300,7 +300,7 @@ Find the changed surface in the left column; touch only the mapped files.
 
 | Change | 1 — playbook files | n — Beautiful files |
 |---|---|---|
-| Model IDs, tiers, pricing, context window | `CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md`, `PLAYBOOK_CLAUDE_CODE` model sections, kit `settings.fragment.json` / `settings.ollama.json`, agent front matter | `.claude/agents/*`, model names in skills, `README` routing claims |
+| Model IDs, tiers, pricing, context window | `CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md`, `PLAYBOOK_CLAUDE_CODE` model sections, kit `settings.fragment.json` / `providers/ollama.json` / `providers/anthropic.json`, agent front matter | `.claude/agents/*`, model names in skills, `README` routing claims |
 | Hooks, permissions, settings, worktrees | `PLAYBOOK_CLAUDE_CODE` control/coordination sections, kit `settings`, hooks, role/ownership guards | `.claude/settings`, `.claude/hooks`, agent permissions |
 | Skills/agents/commands format | `PLAYBOOK_CLAUDE_CODE` capability section, every kit's agents/skills/commands, `check-skill` | `skills/*/SKILL.md`, `.claude/agents`, `.claude/skills`, `.claude/commands`, `plugin.json` |
 | Memory, context, compaction, instruction budget | `PLAYBOOK_CLAUDE_CODE` memory section, `PLAYBOOK_MASTER` §3, kit `CLAUDE.md`/`AGENTS.md`/rules | `.claude/rules/playbooks.md`, `CLAUDE.md`, skill descriptions |

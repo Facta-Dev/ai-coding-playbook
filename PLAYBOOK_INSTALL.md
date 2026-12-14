@@ -17,7 +17,7 @@ costs zero model tokens; the model is only asked to make judgment calls.
 
 **Entry point: `bash scripts/claude-kit/bootstrap.sh`** walks the decision
 tree — OS (Linux / macOS / WSL2, with native Windows stopped at the gate) and
-provider (explicit `--provider=ollama|anthropic`; nothing is probed) — then chains the steps below with the matching
+provider (explicit `--provider=ollama|anthropic|both`; nothing is probed) — then chains the steps below with the matching
 settings merge, and finally configures the playbook checkout itself. `--dry-run` prints the plan. The steps remain runnable by
 hand; this file is the install path only.
 
@@ -99,6 +99,7 @@ cloning anything private; `gh auth login` when it does not.
    bash ~/ai-coding-playbook/scripts/claude-kit/install-user-kit.sh --provider=ollama --dry-run   # preview (Ollama)
    bash ~/ai-coding-playbook/scripts/claude-kit/install-user-kit.sh --provider=ollama             # install on an Ollama machine
    bash ~/ai-coding-playbook/scripts/claude-kit/install-user-kit.sh --provider=anthropic          # install on an Anthropic/gateway machine
+   bash ~/ai-coding-playbook/scripts/claude-kit/install-user-kit.sh --provider=both               # subscription + Ollama on one machine
    bash ~/ai-coding-playbook/scripts/claude-kit/install-user-kit.sh --provider=ollama --force     # overwrite installer-owned files
    bash ~/ai-coding-playbook/scripts/claude-kit/install-user-kit.sh --no-settings                 # leave settings.json untouched
    ```
@@ -107,8 +108,26 @@ cloning anything private; `gh auth login` when it does not.
 
    **Updating an existing install.** The installer records the kit version and a per-file hash in `~/.claude/kit-state.txt` (`kit/VERSION` is the source). Re-running it refreshes files you have not edited, keeps edited files with a warning, and backs up every overwrite. An install from before 1.10.0 has no record: kit-owned files (`agents/`, `skills/`, `templates/`, `rules/`, `hooks/`, `scripts/`) are updated with a backup, while `CLAUDE.md` and `model-router.json` are kept unless `--force` is given.
 
-   It also merges the settings fragments into `~/.claude/settings.json`. The provider is an explicit decision, never a detection: `--provider=ollama` merges `kit/settings.fragment.json` plus `kit/settings.ollama.json` (tier env + endpoint); `--provider=anthropic` merges only the base fragment (no endpoint pinning). Both merge the `model: sonnet` default, `tui: fullscreen` (the right-side diff
+   It also merges the settings fragments into `~/.claude/settings.json` and installs the provider launchers. The provider is an explicit decision, never a detection: `--provider=ollama` merges `kit/settings.fragment.json` plus `kit/providers/ollama.json` (tier env + endpoint), so a bare `claude` keeps today's Ollama default; `--provider=anthropic` merges only the base fragment (no endpoint pinning), so a bare `claude` uses the subscription; `--provider=both` does the same as `anthropic` and is the mode for a machine with both accounts. Both merge the `model: sonnet` default, `tui: fullscreen` (the right-side diff
 panel) and the `permissions.deny` list. Existing keys win; the installer warns when `model` is not `sonnet`, because a bare `claude` then runs the escalation model. `--no-settings` skips the merge entirely.
+
+   Every mode installs both overlays under `~/.claude/providers/` and both
+   launchers under `~/.claude/bin/`, symlinked into `~/.local/bin`:
+
+   - `claude-ollama` runs `claude --settings ~/.claude/providers/ollama.json`
+     (endpoint, fixed token `ollama`, tier aliases, cheap subagent model);
+   - `claude-anthropic` runs `claude --settings
+     ~/.claude/providers/anthropic.json` (the Ollama model pins neutralized;
+     endpoint and token are not overridden, so a hand-configured gateway
+     survives).
+
+   Both share one config directory: the same kit, memory, history, plugins and
+   `/login`. On an `anthropic|both` merge, the installer removes the provider
+   env keys whose value still equals the shipped Ollama overlay, after a
+   backup; a user-modified endpoint or token is never removed. The launchers
+   honor `CLAUDE_CONFIG_DIR`; if you install with `--dest`, point that variable
+   at the same directory. `--bin-dir=DIR` changes where the symlinks go, and
+   the installer warns when that directory is not on `PATH`.
 
 3. Validate the user scope:
 
@@ -238,7 +257,7 @@ separate flows:
 
 The script is idempotent and does exactly this:
 
-- appends the `<!-- model-routing:ollama -->` or `<!-- model-routing:anthropic -->` block (`--provider=ollama|anthropic`, required — the provider is never auto-detected) to the repo's `CLAUDE.md` **only when neither marker is present** (text: `CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md §6`);
+- appends the `<!-- model-routing:ollama -->`, `<!-- model-routing:anthropic -->` or `<!-- model-routing:both -->` block (`--provider=ollama|anthropic|both`, required — the provider is never auto-detected) to the repo's `CLAUDE.md` **only when neither marker is present** (text: `CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md §6`);
 - writes `.claude/README.md` pointing at the playbooks instead of restating them;
 - seeds `MEMORY.md` when absent (memory-ops protocol + Decisions/Constraints/
   Pointers headings); user-owned after creation, never overwritten;

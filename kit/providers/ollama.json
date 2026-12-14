@@ -7,5 +7,6 @@
     "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "1000000",
     "ANTHROPIC_BASE_URL": "http://127.0.0.1:11434",
     "ANTHROPIC_AUTH_TOKEN": "ollama"
-  }
+  },
+  "model": "sonnet"
 }

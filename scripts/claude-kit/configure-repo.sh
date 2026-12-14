@@ -9,9 +9,9 @@
 #
 # Usage:
 #   bash scripts/claude-kit/configure-repo.sh <repo-path>
-#        [--provider=ollama|anthropic] [--check] [--dry-run] [--no-index]
+#        [--provider=ollama|anthropic|both] [--check] [--dry-run] [--no-index]
 #     <repo-path   repository root (must be a git work tree)
-#     --provider=P routing block variant: ollama|anthropic (required; the
+#     --provider=P routing block variant: ollama|anthropic|both (required; the
 #                  provider is never auto-detected)
 #     --check      verify the repo, write nothing; exit 1 on drift
 #     --dry-run    print the diff it would apply, write nothing
@@ -109,10 +109,10 @@ BACKUP_DIR="$DOTCLAUDE/backups/configure-$(date -u +%Y-%m-%d)"
 
 # Routing block variant: the caller chooses, never a probe.
 case "$PROVIDER" in
-  ollama|anthropic) ;;
-  "") die "--provider is required: choose ollama or anthropic (no auto-detection)";;
-  auto) die "--provider=auto is not supported; choose ollama or anthropic";;
-  *) die "unknown provider '$PROVIDER' (ollama|anthropic)";;
+  ollama|anthropic|both) ;;
+  "") die "--provider is required: choose ollama, anthropic or both (no auto-detection)";;
+  auto) die "--provider=auto is not supported; choose ollama, anthropic or both";;
+  *) die "unknown provider '$PROVIDER' (ollama|anthropic|both)";;
 esac
 MARKER="<!-- model-routing:$PROVIDER -->"
 # A repo already carrying either variant counts as configured.

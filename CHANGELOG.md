@@ -3,6 +3,37 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-10 — 1.11.0
+
+### Added
+- **Dual-provider launchers.** A machine with both a Claude subscription and
+  an Ollama plan runs `install-user-kit.sh --provider=both`: the user settings
+  stay provider-neutral, both overlays land in `~/.claude/providers/`
+  (`ollama.json`, `anthropic.json`), and the `claude-ollama` /
+  `claude-anthropic` wrappers land in `~/.claude/bin/` with symlinks in
+  `~/.local/bin` (`--bin-dir` overrides). Both share one config directory —
+  kit, agents, memory, history, plugins and `/login` — and each runs
+  `claude --settings <overlay>`; `claude-ollama` keeps the three Ollama tiers,
+  `claude-anthropic` neutralizes the Ollama model pins for the subscription.
+  `bootstrap.sh` and `configure-repo.sh` accept `both`; a repo gets the
+  `<!-- model-routing:both -->` block (routing runbook §6).
+- `install-user-kit.sh --self-test`: 42 assertions over the install matrix
+  (fresh dual install, legacy migration, gateway passthrough, Ollama default,
+  `--no-settings`, `--dry-run`, idempotent re-run, bootstrap/configure
+  wiring), run in a temporary directory; wired into CI.
+
+### Changed
+- `--provider=anthropic|both` now removes the provider env keys whose value
+  still equals the shipped Ollama overlay from `settings.json`, after a
+  backup. This migrates an existing `--provider=ollama` install without
+  touching a user-modified endpoint or token.
+- `kit/settings.ollama.json` moved to `kit/providers/ollama.json`;
+  `kit/providers/anthropic.json` is new. The installer references, the README
+  file table and the install guide follow the new paths.
+- `kit/CLAUDE.md` and `CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md` document the
+  overlay/launcher pair; `ollama launch claude` is marked superseded by
+  `claude-ollama` (it still works but flattens the tiers).
+
 ## 2026-12-09 — 1.10.2
 
 ### Fixed

@@ -20,6 +20,9 @@
 #        |- --provider=anthropic   -> ANTHROPIC path (Anthropic login or gateway)
 #        |    settings env: none (no endpoint pinning); the `model: sonnet`
 #        |    default still applies; native `--advisor` available (runbook §7)
+#        |- --provider=both        -> DUAL path (subscription + Ollama on one
+#        |    machine): neutral settings, both provider overlays and the
+#        |    `claude-anthropic` / `claude-ollama` launchers
 #        |
 #   SCOPE?
 #        |- prereqs         install-prereqs.sh (git, curl, python3, node/npm, claude)
@@ -38,10 +41,10 @@
 # downstream is identical shell work (zero model tokens).
 #
 # Usage:
-#   bash scripts/claude-kit/bootstrap.sh --provider=ollama|anthropic [other flags]
+#   bash scripts/claude-kit/bootstrap.sh --provider=ollama|anthropic|both [other flags]
 #        [--group=selected|core|tools|reference|all]
 #        [--dir=DIR] [--dry-run]
-#     --provider=   required: ollama or anthropic (no auto-detection)
+#     --provider=   required: ollama, anthropic or both (no auto-detection)
 #     --group=      clone-repos group (default: selected)
 #     --dir=        working-set root (default: ~/work)
 #     --dry-run     print the plan, run nothing
@@ -78,15 +81,15 @@ done
 # settings env (Ollama tier aliases + endpoint vs. base fragment only), so a
 # machine must say which one it is before anything is installed.
 case "$PROVIDER" in
-  ollama|anthropic) ;;
+  ollama|anthropic|both) ;;
   "")
-    echo "bootstrap: ERROR — choose --provider=ollama or --provider=anthropic explicitly; there is no auto-detection." >&2
+    echo "bootstrap: ERROR — choose --provider=ollama, --provider=anthropic or --provider=both explicitly; there is no auto-detection." >&2
     exit 1;;
   auto)
-    echo "bootstrap: ERROR — --provider=auto is not supported; pick ollama or anthropic explicitly." >&2
+    echo "bootstrap: ERROR — --provider=auto is not supported; pick ollama, anthropic or both explicitly." >&2
     exit 1;;
   *)
-    echo "bootstrap: ERROR — unknown provider '$PROVIDER' (ollama|anthropic)" >&2
+    echo "bootstrap: ERROR — unknown provider '$PROVIDER' (ollama|anthropic|both)" >&2
     exit 1;;
 esac
 
@@ -149,6 +152,7 @@ PROVIDER_FINAL="$PROVIDER"
 case "$PROVIDER_FINAL" in
   ollama)    say "provider: ollama (tier env + endpoint will be merged)";;
   anthropic) say "provider: anthropic (base settings only, no endpoint pinning)";;
+  both)      say "provider: both (neutral settings, two overlays, two launchers)";;
 esac
 
 # --- 4. the install chain ----------------------------------------------------------

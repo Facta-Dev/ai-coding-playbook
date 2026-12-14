@@ -112,7 +112,7 @@ acceptance checklist).
 | 21 | Managed settings / managed CLAUDE.md (organizations) | Optional (org level) | 14.5 |
 | 22 | Output styles, status line | Optional | 6.7 |
 | 23 | `kit/CLAUDE.md` — user-scope instructions (installed at `~/.claude/CLAUDE.md`) | Required (user scope) | 20 |
-| 24 | `kit/settings.fragment.json` + `kit/settings.ollama.json` — base fragment (default model + deny list) merged everywhere; Ollama-only fragment (tier env + endpoint) merged when Ollama is the provider — into `~/.claude/settings.json` | Required (user scope) | 20 |
+| 24 | `kit/settings.fragment.json` + `kit/providers/ollama.json` + `kit/providers/anthropic.json` — base fragment (default model + deny list) merged everywhere; the provider overlays are selected per session by the `claude-ollama` / `claude-anthropic` launchers, and the Ollama overlay is also merged into `~/.claude/settings.json` when Ollama is the install default | Required (user scope) | 20 |
 
 ---
 

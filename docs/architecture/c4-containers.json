@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "AI Coding Playbook — System Boundary",
+    "title": "AI Coding Playbook \u2014 System Boundary",
     "quality_profile": "showcase",
     "output": "c4-containers.html",
     "repository": {
@@ -14,115 +14,187 @@
       {
         "id": "all",
         "label": "All",
-        "focus": ["playbooks", "kit", "install", "sync-hooks", "rules", "agent-runtime", "working-set", "user-scope"],
+        "focus": [
+          "playbooks",
+          "kit",
+          "install",
+          "sync-hooks",
+          "rules",
+          "agent-runtime",
+          "working-set",
+          "user-scope"
+        ],
         "note": "The repo's four layers on the left; the runtime and the working set on the right."
       },
       {
         "id": "contract",
         "label": "Contract",
-        "focus": ["playbooks", "kit", "rules", "working-set"],
+        "focus": [
+          "playbooks",
+          "kit",
+          "rules",
+          "working-set"
+        ],
         "note": "Playbooks are the normative source; kit/ ships the user scope; the working set is governed 1:n."
       },
       {
         "id": "install",
         "label": "Install",
-        "focus": ["install", "kit", "working-set", "user-scope"],
+        "focus": [
+          "install",
+          "kit",
+          "working-set",
+          "user-scope"
+        ],
         "note": "bootstrap.sh chains the installers: kit into ~/.claude, working set by group, settings merged."
       },
       {
         "id": "sync",
         "label": "Sync",
-        "focus": ["agent-runtime", "sync-hooks", "user-scope", "rules"],
+        "focus": [
+          "agent-runtime",
+          "sync-hooks",
+          "user-scope",
+          "rules"
+        ],
         "note": "PostToolUse/Stop hooks refresh codegraph+graphify and write costs.json."
       }
     ]
   },
-  "layout": { "mode": "auto" },
+  "layout": {
+    "mode": "auto"
+  },
   "components": [
     {
       "id": "playbooks",
       "type": "backend",
       "label": "Playbook contracts",
-      "sublabel": "PLAYBOOK_*.md · the normative source",
+      "sublabel": "PLAYBOOK_*.md \u00b7 the normative source",
       "sources": [
-        { "path": "manifest.json", "line": 1, "end_line": 6 }
+        {
+          "path": "manifest.json",
+          "line": 1,
+          "end_line": 6
+        }
       ]
     },
     {
       "id": "kit",
       "type": "backend",
-      "label": "kit/ — user-scope layer",
-      "sublabel": "agents · skills · templates · rules · settings",
+      "label": "kit/ \u2014 user-scope layer",
+      "sublabel": "agents \u00b7 skills \u00b7 templates \u00b7 rules \u00b7 settings",
       "sources": [
-        { "path": "kit/README.md", "line": 3, "end_line": 16 }
+        {
+          "path": "kit/README.md",
+          "line": 3,
+          "end_line": 16
+        }
       ]
     },
     {
       "id": "install",
       "type": "backend",
-      "label": "scripts/claude-kit/ — install layer",
+      "label": "scripts/claude-kit/ \u2014 install layer",
       "sublabel": "bootstrap.sh chains the installers",
       "sources": [
-        { "path": "scripts/claude-kit/bootstrap.sh", "line": 154, "end_line": 186 }
+        {
+          "path": "scripts/claude-kit/bootstrap.sh",
+          "line": 154,
+          "end_line": 186
+        }
       ]
     },
     {
       "id": "sync-hooks",
       "type": "backend",
-      "label": "scripts/hooks/ — sync hooks",
-      "sublabel": "knowledge-sync · cost-sync",
+      "label": "scripts/hooks/ \u2014 sync hooks",
+      "sublabel": "knowledge-sync \u00b7 cost-sync",
       "sources": [
-        { "path": "scripts/hooks/knowledge-sync.sh", "line": 1, "end_line": 28 },
-        { "path": "scripts/hooks/cost-sync.sh", "line": 1, "end_line": 18 }
+        {
+          "path": "scripts/hooks/knowledge-sync.sh",
+          "line": 1,
+          "end_line": 28
+        },
+        {
+          "path": "scripts/hooks/cost-sync.sh",
+          "line": 1,
+          "end_line": 18
+        }
       ]
     },
     {
       "id": "rules",
       "type": "security",
       "label": ".claude/rules/",
-      "sublabel": "memory-ops · diagrams",
+      "sublabel": "memory-ops \u00b7 diagrams",
       "sources": [
-        { "path": ".claude/rules/memory-ops.md", "line": 1, "end_line": 10 }
+        {
+          "path": ".claude/rules/memory-ops.md",
+          "line": 1,
+          "end_line": 10
+        }
       ]
     },
     {
       "id": "agent-runtime",
       "type": "external",
       "label": "Claude Code agent",
-      "sublabel": "loads the kit · fires the hooks",
+      "sublabel": "loads the kit \u00b7 fires the hooks",
       "sources": [
-        { "path": "kit/README.md", "line": 9, "end_line": 14 }
+        {
+          "path": "kit/README.md",
+          "line": 9,
+          "end_line": 14
+        }
       ]
     },
     {
       "id": "working-set",
       "type": "external",
       "label": "Working-set repos",
-      "sublabel": "Beautiful series · tracker · tools",
+      "sublabel": "Beautiful series \u00b7 tracker \u00b7 tools",
       "sources": [
-        { "path": "install/repos.txt", "line": 1, "end_line": 14 }
+        {
+          "path": "install/repos.txt",
+          "line": 1,
+          "end_line": 14
+        }
       ]
     },
     {
       "id": "user-scope",
       "type": "database",
       "label": "~/.claude user scope",
-      "sublabel": "settings.json · hooks · costs.json",
+      "sublabel": "settings.json \u00b7 hooks \u00b7 costs.json",
       "sources": [
-        { "path": "kit/README.md", "line": 15, "end_line": 16 }
+        {
+          "path": "kit/README.md",
+          "line": 15,
+          "end_line": 16
+        }
       ]
     }
   ],
   "boundaries": [
     {
       "kind": "region",
-      "label": "This repo — the operating contract",
-      "wraps": ["playbooks", "kit", "install", "sync-hooks", "rules"]
+      "label": "This repo \u2014 the operating contract",
+      "wraps": [
+        "playbooks",
+        "kit",
+        "install",
+        "sync-hooks",
+        "rules"
+      ]
     },
     {
       "kind": "region",
-      "label": "External — runtime, machines, repos",
-      "wraps": ["agent-runtime", "working-set", "user-scope"]
+      "label": "External \u2014 runtime, machines, repos",
+      "wraps": [
+        "agent-runtime",
+        "working-set",
+        "user-scope"
+      ]
     }
   ],
   "connections": [
@@ -130,7 +202,7 @@
       "id": "c1",
       "from": "agent-runtime",
       "to": "kit",
-      "label": "loads agents · skills · rules",
+      "label": "loads agents \u00b7 skills \u00b7 rules",
       "variant": "emphasis"
     },
     {
@@ -178,7 +250,7 @@
       "id": "c8",
       "from": "kit",
       "to": "user-scope",
-      "label": "fragment.json · ollama.json"
+      "label": "fragment.json \u00b7 ollama.json"
     },
     {
       "id": "c9",
@@ -190,7 +262,7 @@
       "id": "c10",
       "from": "sync-hooks",
       "to": "user-scope",
-      "label": "writes .claude/costs.json · refreshes indexes"
+      "label": "writes .claude/costs.json \u00b7 refreshes indexes"
     }
   ],
   "cards": [
@@ -198,9 +270,9 @@
       "dot": "cyan",
       "title": "The operating contract",
       "items": [
-        "this repo is not an application: it is the operating contract — which plugins to run, which playbook governs each kind of implementation, and which repositories make up the working set",
+        "this repo is not an application: it is the operating contract \u2014 which plugins to run, which playbook governs each kind of implementation, and which repositories make up the working set",
         "playbooks are language-agnostic and are the single normative source; each stack adopts them by adapting stack profiles, never by editing the rules",
-        "the four repo layers — playbooks, kit/, scripts/claude-kit/, scripts/hooks/ — are versioned here so a new machine is one command away"
+        "the four repo layers \u2014 playbooks, kit/, scripts/claude-kit/, scripts/hooks/ \u2014 are versioned here so a new machine is one command away"
       ]
     },
     {
@@ -208,7 +280,7 @@
       "title": "Install: shell only, zero model tokens",
       "items": [
         "bootstrap.sh reads the machine and chains the installers: install-user-kit.sh (kit into ~/.claude), kit_check.py, install-plugins.sh, clone-repos.sh --group, install-skill-packs.sh, install-cost-tracker.sh, install-ai-tools.sh, configure-repo.sh",
-        "the provider branch (--provider=ollama|anthropic, never auto-detected) changes only which settings env merges into ~/.claude/settings.json; downstream work is identical",
+        "the provider branch (--provider=ollama|anthropic|both, never auto-detected) selects the settings env merged into ~/.claude/settings.json and the default launcher; both provider overlays and the claude-ollama / claude-anthropic launchers are always installed; downstream work is identical",
         "stack kits are templates, not installs: a new app is cp -R <kit>/ plus rename.sh; configure-repo.sh --kit is rejected"
       ]
     },
@@ -216,8 +288,8 @@
       "dot": "rose",
       "title": "Sync and trust",
       "items": [
-        "there is no authentication here: trust is the settings fragment (default model + deny list) and the memory-ops rule, merged into ~/.claude/settings.json — not a login flow",
-        "there is no transactional outbox here: the asynchronous path is the sync hooks — knowledge-sync (PostToolUse) refreshes the codegraph and graphify indexes in the background, cost-sync (Stop) writes per-model token sums to .claude/costs.json",
+        "there is no authentication here: trust is the settings fragment (default model + deny list) and the memory-ops rule, merged into ~/.claude/settings.json \u2014 not a login flow",
+        "there is no transactional outbox here: the asynchronous path is the sync hooks \u2014 knowledge-sync (PostToolUse) refreshes the codegraph and graphify indexes in the background, cost-sync (Stop) writes per-model token sums to .claude/costs.json",
         "cost-sync reuses claude-code-cli-cost-tracker, so the numbers match cccost models --repo <name>"
       ]
     },
@@ -225,7 +297,7 @@
       "dot": "violet",
       "title": "What is external",
       "items": [
-        "the Claude Code agent runtime, the ~/.claude user scope, and the working-set repos are outside this repo — this repo supplies their content and wiring",
+        "the Claude Code agent runtime, the ~/.claude user scope, and the working-set repos are outside this repo \u2014 this repo supplies their content and wiring",
         "the working set is listed in install/repos.txt as one group|org/repo|why line; it is the single source of truth for clone-repos.sh"
       ]
     }

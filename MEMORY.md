@@ -68,6 +68,16 @@ knowledge-sync hook keeps both fresh after edits.
   `beautiful-desktop-gpui` (kit `desktop-gpui`, `PLAYBOOK_DESKTOP_GPUI.md`),
   so `KITS` and `SERIES_PAIRS` stand at sixteen. All five packs are registered
   in `install-skill-packs.sh`.
+- Dual-provider launchers (kit 1.11.0, 2026-12-13): `--provider=both` keeps
+  `~/.claude/settings.json` neutral and installs both overlays
+  (`~/.claude/providers/`) plus the `claude-ollama` / `claude-anthropic`
+  launchers — one config dir, per-session provider switch. Runbook §3.1; spec
+  `specs/dual-provider-launcher/`; `install-user-kit.sh --self-test` (42
+  assertions) runs in CI.
+- Pending: `PLAYBOOK_DEVOPS_CLI/MOBILE/CHROME_EXTENSION.md` are untracked and
+  unregistered — `playbook-lint.py` FAILs a new top-level play that is absent
+  from `manifest.json` or whose `depends_on` parent does not exist. Land them
+  only together with the manifest registration.
 - `DEVOPS_INFRA` is a root-only platform contract (no kit, no Beautiful repo);
   the pack self-test's `UNPACKED` set lists tool clones that ship a marketplace
   but are not skills packs (`repomix`, `codebase-memory-mcp`, the scenario

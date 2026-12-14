@@ -6274,11 +6274,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <rect x="966.5" y="380" width="10" height="48" rx="3" class="c-backend" stroke-width="1"/>
 
         <!-- Messages -->
-        <g data-edge-from="user" data-edge-to="bootstrap" data-edge-label="bash bootstrap.sh --provider=ollama|anthropic" data-edge-key="0" data-edge-id="m1">
+        <g data-edge-from="user" data-edge-to="bootstrap" data-edge-label="bash bootstrap.sh --provider=ollama|anthropic|both" data-edge-key="0" data-edge-id="m1">
           <path data-composition-edge-from="user" data-composition-edge-to="bootstrap" data-composition-edge-id="m1" data-composition-points="124.5,170;252.83333333333337,170" d="M 124.5 170 L 252.83333333333337 170" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <g data-detail="context">
-          <rect x="34.166666666666686" y="150" width="309" height="18" rx="3" class="c-mask"/>
-          <text x="188.66666666666669" y="160" class="t-edge-emphasis" font-size="11" text-anchor="middle">bash bootstrap.sh --provider=ollama|anthropic</text>
+          <rect x="17.666666666666686" y="150" width="342" height="18" rx="3" class="c-mask"/>
+          <text x="188.66666666666669" y="160" class="t-edge-emphasis" font-size="11" text-anchor="middle">bash bootstrap.sh --provider=ollama|anthropic|both</text>
         </g>
         </g>
 
@@ -6290,11 +6290,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </g>
         </g>
 
-        <g data-edge-from="kit" data-edge-to="settings" data-edge-label="merge settings.fragment.json (+ settings.ollama.json on ollama)" data-edge-key="2" data-edge-id="m3">
+        <g data-edge-from="kit" data-edge-to="settings" data-edge-label="merge base fragment (+ providers/ollama.json on ollama)" data-edge-key="2" data-edge-id="m3">
           <path data-composition-edge-from="kit" data-composition-edge-to="settings" data-composition-edge-id="m3" data-composition-points="409.1666666666667,242;537.5,242" d="M 409.1666666666667 242 L 537.5 242" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <g data-detail="context">
-          <rect x="259.4333333333334" y="222" width="427.79999999999995" height="18" rx="3" class="c-mask"/>
-          <text x="473.33333333333337" y="232" class="t-muted" font-size="11" text-anchor="middle">merge settings.fragment.json (+ settings.ollama.json on ollama)</text>
+          <rect x="285.83333333333337" y="222" width="375" height="18" rx="3" class="c-mask"/>
+          <text x="473.33333333333337" y="232" class="t-muted" font-size="11" text-anchor="middle">merge base fragment (+ providers/ollama.json on ollama)</text>
         </g>
         </g>
 
@@ -6655,7 +6655,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>The provider is a decision, not a detection</h3>
         </div>
         <ul>
-          <li>bootstrap.sh exits 1 unless --provider=ollama or --provider=anthropic is given; --provider=auto is rejected outright</li>
+          <li>bootstrap.sh exits 1 unless --provider=ollama, --provider=anthropic or --provider=both is given; --provider=auto is rejected outright</li>
           <li>the two paths differ only in which settings env is merged: the Ollama tier aliases + endpoint + literal token `ollama`, or the base fragment only</li>
           <li>everything downstream is identical shell work, so the install costs zero model tokens</li>
         </ul>

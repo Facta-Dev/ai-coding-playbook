@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Claude Code on Ollama: tier aliases, local endpoint, fixed bearer token.
+# Installed by scripts/claude-kit/install-user-kit.sh; edit the kit source.
+exec claude --settings "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/providers/ollama.json" "$@"
