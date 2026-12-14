@@ -131,9 +131,10 @@
       "col": 3,
       "type": "security",
       "label": "Provider?",
-      "sublabel": "Ollama :11434? else Anthropic",
+      "sublabel": "explicit --provider= ollama | anthropic | both",
       "tag": "decision",
-      "icon": "decision"
+      "icon": "decision",
+      "width": 202
     },
     {
       "id": "ollama",
@@ -151,7 +152,7 @@
       "col": 4,
       "type": "backend",
       "label": "Anthropic path",
-      "sublabel": "no endpoint · sonnet · advisor",
+      "sublabel": "no endpoint · sonnet · launchers",
       "tag": "settings env",
       "icon": "security"
     },
@@ -161,7 +162,7 @@
       "col": 5,
       "type": "backend",
       "label": "Scope: install",
-      "sublabel": "same shell steps on both paths",
+      "sublabel": "same shell steps on every path",
       "tag": "user kit → repos → kits",
       "icon": "backend"
     },
@@ -217,14 +218,14 @@
       "id": "e-provider-ollama",
       "from": "provider",
       "to": "ollama",
-      "label": "Ollama answers",
+      "label": "--provider=ollama",
       "role": "branch"
     },
     {
       "id": "e-provider-anthropic",
       "from": "provider",
       "to": "anthropic",
-      "label": "login / gateway",
+      "label": "--provider=anthropic | both",
       "role": "branch"
     },
     {
@@ -238,7 +239,7 @@
       "id": "e-anthropic-scope",
       "from": "anthropic",
       "to": "scope",
-      "label": "ANTHROPIC path",
+      "label": "ANTHROPIC / BOTH path",
       "role": "main"
     },
     {
@@ -256,7 +257,7 @@
       "items": [
         "git · python3 ≥ 3.9 · claude ≥ 2.1.251 · gh auth",
         "native Windows is not supported directly: use WSL2 first and re-run the bootstrap inside it",
-        "the provider branch changes only which settings env lands in ~/.claude/settings.json"
+        "the provider choice decides which settings env lands in ~/.claude/settings.json and what a bare `claude` uses; every mode installs both overlays and the launchers"
       ]
     },
     {
@@ -264,7 +265,8 @@
       "title": "Provider paths",
       "items": [
         "OLLAMA: tier aliases (opus / sonnet / haiku → Ollama cloud models), endpoint, literal token `ollama`, cheap subagent routing; verify with the §9 probes",
-        "ANTHROPIC: no endpoint pinning; `model: sonnet` still applies; native `--advisor` is available (runbook §7)"
+        "ANTHROPIC: no endpoint pinning; `model: sonnet` still applies; native `--advisor` is available (runbook §7)",
+        "BOTH: same neutral settings; per-session switch with the claude-anthropic / claude-ollama launchers (runbook §3.1)"
       ]
     },
     {
@@ -276,7 +278,7 @@
         "working set: clone-repos.sh --group=selected --dir ~/work",
         "skill packs: install-skill-packs.sh --dir ~/work",
         "cost tracker: ~/work/claude-code-cli-cost-tracker/install.sh",
-        "each repo: configure-repo.sh <repo> --provider=<ollama|anthropic> (generic wiring; stack kits are templates, not installs)"
+        "each repo: configure-repo.sh <repo> --provider=<ollama|anthropic|both> (generic wiring; stack kits are templates, not installs)"
       ]
     },
     {

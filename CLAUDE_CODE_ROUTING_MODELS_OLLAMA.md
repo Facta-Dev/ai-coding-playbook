@@ -189,12 +189,12 @@ override it in turn.
 > kept inline so this runbook stands alone; edit the kit file first.
 
 ```markdown
-## Model tiers (Ollama)
+## Model tiers (provider overlays)
 
-Aliases resolve through `ANTHROPIC_DEFAULT_*` (settings.json): `opus` =
-escalation, `sonnet` = workhorse, `haiku` = cheap. Escalate with `/model opus`
-when the problem is design-related or the same solution has failed twice; go
-back to `sonnet` when done.
+Tier aliases resolve through the active provider overlay. `claude-ollama` uses
+`~/.claude/providers/ollama.json`: `opus` = escalation, `sonnet` = workhorse,
+`haiku` = cheap. `claude-anthropic` uses the native Claude aliases; a bare
+`claude` follows the settings default — on `sonnet`.
 
 - Consult the `advisor` agent before locking a plan, when the same error
   reappears twice, and before declaring a task done.

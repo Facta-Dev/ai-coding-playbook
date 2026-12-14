@@ -38,14 +38,17 @@ bash ~/ai-coding-playbook/scripts/claude-kit/bootstrap.sh             # install
              ├─ Linux / macOS / WSL2 ──────► continue
              └─ native Windows ─► use WSL2 first, re-run inside it
                        │
-              PROVIDER?
-             ├─ Ollama answers at 127.0.0.1:11434 ──► OLLAMA path
+              PROVIDER?   (explicit flag, never a probe)
+             ├─ --provider=ollama ─────► OLLAMA path
              │    settings env = tier aliases (opus/sonnet/haiku → Ollama
              │    cloud models) + endpoint + literal token `ollama` + cheap
              │    subagent routing.  Verify: §9 probes of the routing runbook.
-             └─ otherwise (Anthropic login / gateway) ─► ANTHROPIC path
-                  settings env = none (no endpoint pinning); `model: sonnet`
-                  still applies; native --advisor available (runbook §7)
+             ├─ --provider=anthropic ──► ANTHROPIC / BOTH path
+             │    settings env = none (no endpoint pinning); `model: sonnet`
+             │    still applies; native --advisor available (runbook §7)
+             └─ --provider=both ───────► subscription + Ollama on one machine
+                  same neutral settings env + both overlays and the
+                  claude-anthropic / claude-ollama launchers (runbook §3.1)
                        │
               SCOPE — the same shell steps on both paths
              ├─ user kit      install-user-kit.sh [--provider=ollama|anthropic|both]
@@ -92,7 +95,7 @@ JSON links: [`docs/architecture/README.md`](docs/architecture/README.md).
 |---|---|---|---|
 | [c4-containers](docs/architecture/c4-containers.html) | architecture | The operating contract as a system boundary: the playbook contracts, the `kit/` user-scope layer, the `scripts/claude-kit/` install layer and the sync hooks inside, with the Claude Code agent, the working-set repos and `~/.claude` as the actors they wire | [svg](docs/architecture/c4-containers.svg) |
 | [services-slices](docs/architecture/services-slices.architecture.html) | architecture | Kit module topology: the `PLAYBOOK_*.md` contracts and their per-kit copies, the `kit/` user scope (agents, skills, rules, hooks, settings fragments), the `scripts/claude-kit/` install layer and `scripts/hooks/`, with `install/repos.txt` and the machine gates framing the edges | [svg](docs/architecture/services-slices.architecture.svg) |
-| [install-decision-tree](docs/architecture/install-decision-tree.workflow.html) | workflow | The bootstrap path: preflight, the OS branch, the provider probe, the scope steps and the verify gates | [svg](docs/architecture/install-decision-tree.workflow.svg) |
+| [install-decision-tree](docs/architecture/install-decision-tree.workflow.html) | workflow | The bootstrap path: preflight, the OS branch, the provider choice, the scope steps and the verify gates | [svg](docs/architecture/install-decision-tree.workflow.svg) |
 | [install-workflow](docs/architecture/install-workflow.workflow.html) | workflow | The concrete install chain from `bootstrap.sh`, grouped into steps - prereqs, user kit + kit check, plugins · clones · packs, tracker · ai-tools, per-repo configure and verify - each step citing its `bootstrap.sh` lines | [svg](docs/architecture/install-workflow.workflow.svg) |
 | [sync-workflow](docs/architecture/sync-workflow.workflow.html) | workflow | The async knowledge-sync path: a Write/Edit/MultiEdit triggers the PostToolUse hook, which debounces, takes a flock and runs `codegraph sync` + `graphify update`; the Stop hook reads the transcript and writes per-model token totals to `.claude/costs.json` | [svg](docs/architecture/sync-workflow.workflow.svg) |
 | [install-sequence](docs/architecture/install-sequence.html) | sequence | Install in time order: the operator runs `bootstrap.sh`, the kit lands in `~/.claude` with the merged `settings.json`, `kit_check.py` validates it, then the working set is cloned and the repo configured | [svg](docs/architecture/install-sequence.svg) |

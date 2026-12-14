@@ -6306,16 +6306,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
         <!-- Edge paths -->
-        <path data-edge-from="anthropic" data-edge-to="scope" data-edge-label="ANTHROPIC path" data-edge-key="0" data-edge-id="e-anthropic-scope" data-composition-routing="workflow-v2-auto" data-edge-role="main" data-composition-points="850.4000000000001,658;850.4000000000001,750;894.4000000000001,750" d="M 850.4000000000001 658 L 850.4000000000001 742 Q 850.4000000000001 750 858.4000000000001 750 L 894.4000000000001 750" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="anthropic" data-edge-to="scope" data-edge-label="ANTHROPIC / BOTH path" data-edge-key="0" data-edge-id="e-anthropic-scope" data-composition-routing="workflow-v2-auto" data-edge-role="main" data-composition-points="850.4000000000001,658;850.4000000000001,750;894.4000000000001,750" d="M 850.4000000000001 658 L 850.4000000000001 742 Q 850.4000000000001 750 858.4000000000001 750 L 894.4000000000001 750" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="ollama" data-edge-to="scope" data-edge-label="OLLAMA path" data-edge-key="1" data-edge-id="e-ollama-scope" data-composition-routing="workflow-v2-auto" data-edge-role="main" data-composition-points="918.4000000000001,498;970.4000000000001,498;970.4000000000001,716" d="M 918.4000000000001 498 L 962.4000000000001 498 Q 970.4000000000001 498 970.4000000000001 506 L 970.4000000000001 716" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="os" data-edge-to="provider" data-edge-label="Linux / macOS / WSL2" data-edge-key="2" data-edge-id="e-os-provider" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="690.4000000000001,120;706.4000000000001,120;706.4000000000001,219;730.4000000000001,219;730.4000000000001,338" d="M 690.4000000000001 120 L 698.4000000000001 120 Q 706.4000000000001 120 706.4000000000001 128 L 706.4000000000001 211 Q 706.4000000000001 219 714.4000000000001 219 L 722.4000000000001 219 Q 730.4000000000001 219 730.4000000000001 227 L 730.4000000000001 338" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="os" data-edge-to="wsl2" data-edge-label="native Windows" data-edge-key="3" data-edge-id="e-os-wsl2" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="610.4000000000001,154;610.4000000000001,212" d="M 610.4000000000001 154 L 610.4000000000001 212" class="a-security" data-animate="edge" style="--step:10" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
         <path data-edge-from="preconditions" data-edge-to="os" data-edge-label="preflight passes" data-edge-key="4" data-edge-id="e-pre-os" data-composition-routing="workflow-v2-auto" data-edge-role="main" data-composition-points="435.6,120;530.4000000000001,120" d="M 435.6 120 L 530.4000000000001 120" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="provider" data-edge-to="anthropic" data-edge-label="login / gateway" data-edge-key="5" data-edge-id="e-provider-anthropic" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="723.4000000000001,406;723.4000000000001,624;774.4000000000001,624" d="M 723.4000000000001 406 L 723.4000000000001 616 Q 723.4000000000001 624 731.4000000000001 624 L 774.4000000000001 624" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="provider" data-edge-to="ollama" data-edge-label="Ollama answers" data-edge-key="6" data-edge-id="e-provider-ollama" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="754.4000000000001,406;754.4000000000001,432;850.4000000000001,432;850.4000000000001,464" d="M 754.4000000000001 406 L 754.4000000000001 424 Q 754.4000000000001 432 762.4000000000001 432 L 842.4000000000001 432 Q 850.4000000000001 432 850.4000000000001 440 L 850.4000000000001 464" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="provider" data-edge-to="anthropic" data-edge-label="--provider=anthropic | both" data-edge-key="5" data-edge-id="e-provider-anthropic" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="723.4000000000001,406;723.4000000000001,483;752.4000000000001,483;752.4000000000001,624;768.4000000000001,624" d="M 723.4000000000001 406 L 723.4000000000001 475 Q 723.4000000000001 483 731.4000000000001 483 L 744.4000000000001 483 Q 752.4000000000001 483 752.4000000000001 491 L 752.4000000000001 616 Q 752.4000000000001 624 760.4000000000001 624 L 768.4000000000001 624" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="provider" data-edge-to="ollama" data-edge-label="--provider=ollama" data-edge-key="6" data-edge-id="e-provider-ollama" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="754.4000000000001,338;754.4000000000001,288;850.4000000000001,288;850.4000000000001,464" d="M 754.4000000000001 338 L 754.4000000000001 296 Q 754.4000000000001 288 762.4000000000001 288 L 842.4000000000001 288 Q 850.4000000000001 288 850.4000000000001 296 L 850.4000000000001 464" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="scope" data-edge-to="verify" data-edge-label="run gates" data-edge-key="7" data-edge-id="e-scope-verify" data-composition-routing="workflow-v2-auto" data-edge-role="main" data-composition-points="970.4000000000001,784;970.4000000000001,842" d="M 970.4000000000001 784 L 970.4000000000001 842" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="start" data-edge-to="preconditions" data-edge-label="bootstrap.sh" data-edge-key="8" data-edge-id="e-start-pre" data-composition-routing="workflow-v2-auto" data-edge-role="main" data-composition-points="196,120;271.6,120" d="M 196 120 L 271.6 120" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="wsl2" data-edge-to="provider" data-edge-label="re-run inside WSL2" data-edge-key="9" data-edge-id="e-wsl2-provider" data-composition-routing="workflow-v2-auto" data-edge-role="return" data-composition-points="610.4000000000001,280;610.4000000000001,372;656.4000000000001,372" d="M 610.4000000000001 280 L 610.4000000000001 364 Q 610.4000000000001 372 618.4000000000001 372 L 656.4000000000001 372" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="wsl2" data-edge-to="provider" data-edge-label="re-run inside WSL2" data-edge-key="9" data-edge-id="e-wsl2-provider" data-composition-routing="workflow-v2-auto" data-edge-role="return" data-composition-points="610.4000000000001,280;610.4000000000001,372;629.4000000000001,372" d="M 610.4000000000001 280 L 610.4000000000001 364 Q 610.4000000000001 372 618.4000000000001 372 L 629.4000000000001 372" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
 
         <!-- Nodes -->
         <g id="node-start" data-node-id="start" data-node-label="Start here" tabindex="0" role="button" aria-label="Focus Start here, one command reads the machine, Preflight › Preflight" aria-pressed="false" data-node-kind="external" data-node-sublabel="one command reads the machine" data-node-tag="shell only" data-node-context="Preflight › Preflight">
@@ -6367,15 +6367,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="fine" x="610.4000000000001" y="268" class="t-external" font-size="7" text-anchor="middle">branch</text>
         </g>
 
-        <g id="node-provider" data-node-id="provider" data-node-label="Provider?" tabindex="0" role="button" aria-label="Focus Provider?, Ollama :11434? else Anthropic, Provider › Provider" aria-pressed="false" data-node-kind="security" data-node-sublabel="Ollama :11434? else Anthropic" data-node-tag="decision" data-node-context="Provider › Provider">
-          <title>Provider? · Ollama :11434? else Anthropic · Provider › Provider · decision</title>
-          <rect x="656.4000000000001" y="338" width="148" height="68" rx="8" class="c-mask"/>
-          <rect x="656.4000000000001" y="338" width="148" height="68" rx="8" class="c-security" data-animate="node" style="--step:3" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="decision" class="semantic-sigil s-security" transform="translate(662.4000000000001 344) scale(0.6875)">
+        <g id="node-provider" data-node-id="provider" data-node-label="Provider?" tabindex="0" role="button" aria-label="Focus Provider?, explicit --provider= ollama | anthropic | both, Provider › Provider" aria-pressed="false" data-node-kind="security" data-node-sublabel="explicit --provider= ollama | anthropic | both" data-node-tag="decision" data-node-context="Provider › Provider">
+          <title>Provider? · explicit --provider= ollama | anthropic | both · Provider › Provider · decision</title>
+          <rect x="629.4000000000001" y="338" width="202" height="68" rx="8" class="c-mask"/>
+          <rect x="629.4000000000001" y="338" width="202" height="68" rx="8" class="c-security" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="decision" class="semantic-sigil s-security" transform="translate(635.4000000000001 344) scale(0.6875)">
             <path d="M8 2.2 13.8 8 8 13.8 2.2 8Z"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="730.4000000000001" y="359" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Provider?</text>
-          <text data-detail="context" x="730.4000000000001" y="376" class="t-muted" font-size="8" text-anchor="middle">Ollama :11434? else Anthropic</text>
+          <text data-detail="context" x="730.4000000000001" y="376" class="t-muted" font-size="7" text-anchor="middle">explicit --provider= ollama | anthropic | both</text>
         <text data-detail="fine" x="730.4000000000001" y="394" class="t-security" font-size="7" text-anchor="middle">decision</text>
         </g>
 
@@ -6391,28 +6391,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="fine" x="850.4000000000001" y="520" class="t-backend" font-size="7" text-anchor="middle">settings env</text>
         </g>
 
-        <g id="node-anthropic" data-node-id="anthropic" data-node-label="Anthropic path" tabindex="0" role="button" aria-label="Focus Anthropic path, no endpoint · sonnet · advisor, Anthropic path › Settings env" aria-pressed="false" data-node-kind="backend" data-node-sublabel="no endpoint · sonnet · advisor" data-node-tag="settings env" data-node-context="Anthropic path › Settings env">
-          <title>Anthropic path · no endpoint · sonnet · advisor · Anthropic path › Settings env · settings env</title>
-          <rect x="774.4000000000001" y="590" width="152" height="68" rx="8" class="c-mask"/>
-          <rect x="774.4000000000001" y="590" width="152" height="68" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-backend" transform="translate(780.4000000000001 596) scale(0.6875)">
+        <g id="node-anthropic" data-node-id="anthropic" data-node-label="Anthropic path" tabindex="0" role="button" aria-label="Focus Anthropic path, no endpoint · sonnet · launchers, Anthropic path › Settings env" aria-pressed="false" data-node-kind="backend" data-node-sublabel="no endpoint · sonnet · launchers" data-node-tag="settings env" data-node-context="Anthropic path › Settings env">
+          <title>Anthropic path · no endpoint · sonnet · launchers · Anthropic path › Settings env · settings env</title>
+          <rect x="768.4000000000001" y="590" width="164" height="68" rx="8" class="c-mask"/>
+          <rect x="768.4000000000001" y="590" width="164" height="68" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-backend" transform="translate(774.4000000000001 596) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="850.4000000000001" y="611" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Anthropic path</text>
-          <text data-detail="context" x="850.4000000000001" y="628" class="t-muted" font-size="8" text-anchor="middle">no endpoint · sonnet · advisor</text>
+          <text data-detail="context" x="850.4000000000001" y="628" class="t-muted" font-size="8" text-anchor="middle">no endpoint · sonnet · launchers</text>
         <text data-detail="fine" x="850.4000000000001" y="646" class="t-backend" font-size="7" text-anchor="middle">settings env</text>
         </g>
 
-        <g id="node-scope" data-node-id="scope" data-node-label="Scope: install" tabindex="0" role="button" aria-label="Focus Scope: install, same shell steps on both paths, Scope › Install + verify" aria-pressed="false" data-node-kind="backend" data-node-sublabel="same shell steps on both paths" data-node-tag="user kit → repos → kits" data-node-context="Scope › Install + verify">
-          <title>Scope: install · same shell steps on both paths · Scope › Install + verify · user kit → repos → kits</title>
+        <g id="node-scope" data-node-id="scope" data-node-label="Scope: install" tabindex="0" role="button" aria-label="Focus Scope: install, same shell steps on every path, Scope › Install + verify" aria-pressed="false" data-node-kind="backend" data-node-sublabel="same shell steps on every path" data-node-tag="user kit → repos → kits" data-node-context="Scope › Install + verify">
+          <title>Scope: install · same shell steps on every path · Scope › Install + verify · user kit → repos → kits</title>
           <rect x="894.4000000000001" y="716" width="152" height="68" rx="8" class="c-mask"/>
           <rect x="894.4000000000001" y="716" width="152" height="68" rx="8" class="c-backend" data-animate="node" style="--step:5" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(900.4000000000001 722) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="970.4000000000001" y="737" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Scope: install</text>
-          <text data-detail="context" x="970.4000000000001" y="754" class="t-muted" font-size="8" text-anchor="middle">same shell steps on both paths</text>
+          <text data-detail="context" x="970.4000000000001" y="754" class="t-muted" font-size="8" text-anchor="middle">same shell steps on every path</text>
         <text data-detail="fine" x="970.4000000000001" y="772" class="t-backend" font-size="7" text-anchor="middle">user kit → repos → kits</text>
         </g>
 
@@ -6430,9 +6430,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </g>
 
         <!-- Edge labels -->
-        <g data-detail="context" data-edge-from="anthropic" data-edge-to="scope" data-edge-label="ANTHROPIC path" data-edge-key="0" data-edge-id="e-anthropic-scope">
-          <rect x="811.8000000000001" y="694" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="850.4000000000001" y="704" class="t-muted" font-size="8" text-anchor="middle">ANTHROPIC path</text>
+        <g data-detail="context" data-edge-from="anthropic" data-edge-to="scope" data-edge-label="ANTHROPIC / BOTH path" data-edge-key="0" data-edge-id="e-anthropic-scope">
+          <rect x="795.0000000000001" y="694" width="110.8" height="14" rx="3" class="c-mask"/>
+          <text x="850.4000000000001" y="704" class="t-muted" font-size="8" text-anchor="middle">ANTHROPIC / BOTH path</text>
         </g>
         <g data-detail="context" data-edge-from="ollama" data-edge-to="scope" data-edge-label="OLLAMA path" data-edge-key="1" data-edge-id="e-ollama-scope">
           <rect x="939.0000000000001" y="597" width="62.8" height="14" rx="3" class="c-mask"/>
@@ -6450,13 +6450,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <rect x="439.6000000000001" y="100" width="86.8" height="14" rx="3" class="c-mask"/>
           <text x="483.00000000000006" y="110" class="t-muted" font-size="8" text-anchor="middle">preflight passes</text>
         </g>
-        <g data-detail="context" data-edge-from="provider" data-edge-to="anthropic" data-edge-label="login / gateway" data-edge-key="5" data-edge-id="e-provider-anthropic">
-          <rect x="682.4000000000001" y="505" width="82" height="14" rx="3" class="c-mask"/>
-          <text x="723.4000000000001" y="515" class="t-muted" font-size="8" text-anchor="middle">login / gateway</text>
+        <g data-detail="context" data-edge-from="provider" data-edge-to="anthropic" data-edge-label="--provider=anthropic | both" data-edge-key="5" data-edge-id="e-provider-anthropic">
+          <rect x="653.6000000000001" y="434.5" width="139.6" height="14" rx="3" class="c-mask"/>
+          <text x="723.4000000000001" y="444.5" class="t-muted" font-size="8" text-anchor="middle">--provider=anthropic | both</text>
         </g>
-        <g data-detail="context" data-edge-from="provider" data-edge-to="ollama" data-edge-label="Ollama answers" data-edge-key="6" data-edge-id="e-provider-ollama">
-          <rect x="763.8000000000001" y="412" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="802.4000000000001" y="422" class="t-muted" font-size="8" text-anchor="middle">Ollama answers</text>
+        <g data-detail="context" data-edge-from="provider" data-edge-to="ollama" data-edge-label="--provider=ollama" data-edge-key="6" data-edge-id="e-provider-ollama">
+          <rect x="756.6000000000001" y="268" width="91.6" height="14" rx="3" class="c-mask"/>
+          <text x="802.4000000000001" y="278" class="t-muted" font-size="8" text-anchor="middle">--provider=ollama</text>
         </g>
         <g data-detail="context" data-edge-from="scope" data-edge-to="verify" data-edge-label="run gates" data-edge-key="7" data-edge-id="e-scope-verify">
           <rect x="943.8000000000001" y="803" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
@@ -6694,7 +6694,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <ul>
           <li>git · python3 ≥ 3.9 · claude ≥ 2.1.251 · gh auth</li>
           <li>native Windows is not supported directly: use WSL2 first and re-run the bootstrap inside it</li>
-          <li>the provider branch changes only which settings env lands in ~/.claude/settings.json</li>
+          <li>the provider choice decides which settings env lands in ~/.claude/settings.json and what a bare `claude` uses; every mode installs both overlays and the launchers</li>
         </ul>
       </div>
 
@@ -6706,6 +6706,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <ul>
           <li>OLLAMA: tier aliases (opus / sonnet / haiku → Ollama cloud models), endpoint, literal token `ollama`, cheap subagent routing; verify with the §9 probes</li>
           <li>ANTHROPIC: no endpoint pinning; `model: sonnet` still applies; native `--advisor` is available (runbook §7)</li>
+          <li>BOTH: same neutral settings; per-session switch with the claude-anthropic / claude-ollama launchers (runbook §3.1)</li>
         </ul>
       </div>
 
@@ -6720,7 +6721,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <li>working set: clone-repos.sh --group=selected --dir ~/work</li>
           <li>skill packs: install-skill-packs.sh --dir ~/work</li>
           <li>cost tracker: ~/work/claude-code-cli-cost-tracker/install.sh</li>
-          <li>each repo: configure-repo.sh &lt;repo&gt; --provider=&lt;ollama|anthropic&gt; (generic wiring; stack kits are templates, not installs)</li>
+          <li>each repo: configure-repo.sh &lt;repo&gt; --provider=&lt;ollama|anthropic|both&gt; (generic wiring; stack kits are templates, not installs)</li>
         </ul>
       </div>
 

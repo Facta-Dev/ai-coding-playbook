@@ -153,7 +153,8 @@ panel) and the `permissions.deny` list. Existing keys win; the installer warns w
    bash ~/ai-coding-playbook/scripts/claude-kit/configure-repo.sh ~/ai-coding-playbook --provider=ollama
    ```
 
-   It adds the routing block (when neither marker is present),
+   It adds the routing block (when none of the three
+   `<!-- model-routing:* -->` markers is present),
    `.claude/README.md`, the project deny list and the `.gitignore` entries.
    Idempotent; `--check` verifies the checkout without writing.
 
@@ -257,7 +258,7 @@ separate flows:
 
 The script is idempotent and does exactly this:
 
-- appends the `<!-- model-routing:ollama -->`, `<!-- model-routing:anthropic -->` or `<!-- model-routing:both -->` block (`--provider=ollama|anthropic|both`, required — the provider is never auto-detected) to the repo's `CLAUDE.md` **only when neither marker is present** (text: `CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md §6`);
+- appends the `<!-- model-routing:ollama -->`, `<!-- model-routing:anthropic -->` or `<!-- model-routing:both -->` block (`--provider=ollama|anthropic|both`, required — the provider is never auto-detected) to the repo's `CLAUDE.md` **only when none of the three markers is present** (text: `CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md §6`);
 - writes `.claude/README.md` pointing at the playbooks instead of restating them;
 - seeds `MEMORY.md` when absent (memory-ops protocol + Decisions/Constraints/
   Pointers headings); user-owned after creation, never overwritten;
