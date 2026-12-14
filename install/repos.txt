@@ -86,4 +86,4 @@ reference|Facta-Dev/HunyuanVideo|Upstream fork in the Facta-Dev org, read-only
 reference|Facta-Dev/MinerU|Upstream fork in the Facta-Dev org, read-only
 reference|Facta-Dev/Wav2Lip|Upstream fork in the Facta-Dev org, read-only
 reference|Facta-Dev/facefusion|Upstream fork in the Facta-Dev org, read-only
-reference|soyenriquerocha/the-architect|Blueprint meta-agent library — the kit blueprint skill adapts it (MIT, Enrique Rocha)
+reference|Facta-Dev/the-architect|Blueprint meta-agent fork (upstream soyenriquerocha/the-architect, MIT — Enrique Rocha; sync: fetch upstream, merge --ff-only, push origin; fix bugs and PR them upstream)

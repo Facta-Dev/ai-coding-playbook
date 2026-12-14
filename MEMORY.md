@@ -117,9 +117,12 @@ knowledge-sync hook keeps both fresh after edits.
   media collection, `ponytail`).
 - Blueprint lineage: `kit/skills/blueprint` adapts **the-architect** (MIT,
   Enrique Rocha — upstream at `soyenriquerocha/the-architect`, was
-  `Hainrixz`; reference clone in `install/repos.txt`, not a machine-default
-  install). The upstream v2 carries the full knowledge corpora and three
-  subagents; the kit skill stays normative inside the set.
+  `Hainrixz`; the set tracks the **maintained fork** `Facta-Dev/the-architect`
+  (local clone wires `upstream` to the author and `origin` to the fork —
+  `fetch upstream`, fast-forward merge, push to the fork tracks upstream
+  evolution; bugs are fixed in the fork and PR'd upstream — not a
+  machine-default install). The upstream v2 carries the full knowledge
+  corpora and three subagents; the kit skill stays normative inside the set.
 - ei2 fragmentation (2026-12-14): every Beautiful pack carries ONE net-new
   methodology agent customized from the private ei2 library
   (`templates/ei2/agents/packages/`, 93 MIT packages — the pack agent names

@@ -79,8 +79,11 @@ the set uses semantic versioning per playbook and a dated entry per change.
   adapted from **the-architect** (MIT, Enrique Rocha) — its upstream moved to
   `soyenriquerocha/the-architect` (was `Hainrixz`), so the CREDITS source
   line was updated. The upstream is now a **reference clone**
-  (`install/repos.txt`, reference group; `playbook-lint`'s companion table
-  in `PLAYBOOK_BLUEPRINT.md` and the README §4.1 row registered): its
+  (`install/repos.txt`, **maintained fork** `Facta-Dev/the-architect` — the
+  local clone wires `upstream` to the author and `origin` to the fork, so
+  upstream evolution flows in with `fetch upstream` + fast-forward merge +
+  push, and bugs are fixed in the fork and PR'd upstream (the companion
+  table in `PLAYBOOK_BLUEPRINT.md` and the README §4.1 row registered): its
   plugin/clone mode carries the full v2 knowledge corpora (14 shapes, 5
   runtime tracks, 18 capabilities) and its own three subagents for
   standalone use — the kit skill stays normative inside this set. Registered
