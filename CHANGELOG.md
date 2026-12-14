@@ -24,6 +24,19 @@ the set uses semantic versioning per playbook and a dated entry per change.
 - The changelog convention is now stated in `kit/CLAUDE.md` too, so every
   newly configured repository adopts it with the kit. All twenty-one
   Beautiful packs carry the convention this round (their own commits).
+- **ei2 agent fragmentation.** Every Beautiful pack carries one net-new
+  methodology agent customized by Facta-Dev from the ei2 library
+  (https://facta.dev/products/ei2, MIT): robustness reviewers for the five
+  backend packs and the infrastructure pack (aap-robustness +
+  gar-component-spine), a design-critique reviewer for the eight UI packs
+  (specialist-design), a tool-surface reviewer for the MCP pack
+  (gar-tool-using), a CLI ergonomics reviewer for the two CLI packs
+  (specialist-engineering), channel-listing optimizers for the three
+  delivery packs and a deployed-site AEO auditor for the frontend delivery
+  pack (gtm archetypes). Each agent keeps the source methodology, re-anchors
+  every example to the pack's own play sections, cites its provenance line,
+  and credits the source package in the pack's CREDITS.md; each pack's README
+  carries the attribution sentence.
 - The series registry sweep: all eighteen older Beautiful siblings were
   updated to the twenty-one-companion registry (the three delivery packs
   added) and pushed to `Facta-Dev`; each repo records its own dated

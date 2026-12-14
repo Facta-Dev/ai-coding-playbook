@@ -106,3 +106,11 @@ knowledge-sync hook keeps both fresh after edits.
   the pack self-test's `UNPACKED` set lists tool clones that ship a marketplace
   but are not skills packs (`repomix`, `codebase-memory-mcp`, the scenario
   media collection, `ponytail`).
+- ei2 fragmentation (2026-12-14): every Beautiful pack carries ONE net-new
+  methodology agent customized from the private ei2 library
+  (`templates/ei2/agents/packages/`, 93 MIT packages — the pack agent names
+  its source; robustness ×6, design-critique ×8, tool-surface ×1, cli
+  ergonomics ×2, listing/AEO ×4). Methodology kept, plumbing dropped,
+  vocabulary re-anchored to the pack's play; provenance line + CREDITS row +
+  README attribution required on any future pack agent. The kit deliberately
+  gained no agents (per-session description budget).
