@@ -59,9 +59,9 @@ The rules that carry the whole file:
 
 | # | Decision | Recommendation | Rationale / alternatives |
 |---|---|---|---|
-| D1 | Cloud strategy | **One primary cloud** (AWS, GCP or Azure) with portable workload contracts; multi-cloud only by ADR | Avoid lowest-common-denominator platform tax |
+| D1 | Cloud strategy | **One primary cloud** (AWS, GCP, Azure or DigitalOcean) with portable workload contracts; multi-cloud only by ADR | Avoid lowest-common-denominator platform tax |
 | D2 | IaC | **OpenTofu or Terraform** with versioned modules, remote encrypted state, plan/apply pipelines | Section 4 |
-| D3 | Orchestration | **Managed Kubernetes** (EKS/GKE/AKS) as the minimum production substrate; **Docker Compose** only for local/dev; managed container platforms (Cloud Run/ECS Fargate/App Runner) for low-ops services by ADR | `DEVOPS_BACKEND` |
+| D3 | Orchestration | **Managed Kubernetes** (EKS/GKE/AKS/DOKS) as the minimum production substrate; **Docker Compose** only for local/dev; managed container platforms (Cloud Run/ECS Fargate/App Runner/App Platform) for low-ops services by ADR | `DEVOPS_BACKEND` |
 | D4 | Ingress | **Gateway API** with a conformant controller (cloud-managed, Envoy Gateway, Cilium, Istio or NGINX Gateway Fabric); **no Ingress NGINX** | Retired March 2026 |
 | D5 | GitOps | **Argo CD or Flux** reconciles cluster state from Git; progressive delivery via Argo Rollouts/Flagger or Gateway API traffic splitting | Section 5 |
 | D6 | Admission policy | **Kyverno or OPA Gatekeeper** enforcing Pod Security `restricted`, signed images, resource requests, no `latest` | Section 5.3 |
@@ -426,6 +426,12 @@ spec:
 A keyless attestor without `rekor.url` is skipped by Kyverno rather than enforced, so the policy must set it. The API group moved to `policies.kyverno.io/v1` in Kyverno 1.20 (verify against the installed version before copying the sketch), and the rule's `match` kind must agree with the path the pattern inspects (`Pod`, not `spec.template.spec`, unless the rule targets the workload object).
 
 ## Appendix D — OIDC trust for CI (Terraform sketch, AWS shown; equivalent on GCP/Azure)
+
+DigitalOcean note: there is no workload-identity-federation equivalent today
+**(verify before relying on it)** — CI deploys use scoped write-only API or
+deploy tokens stored in the CI secrets manager, rotated on schedule, with a
+least-privilege project scope. Everything else in this appendix (federated
+role assumption, one role per environment) applies to AWS/GCP/Azure.
 
 ```hcl
 resource "aws_iam_role" "ci_deploy_prod" {

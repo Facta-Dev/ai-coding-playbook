@@ -53,6 +53,14 @@ the set uses semantic versioning per playbook and a dated entry per change.
   added) and pushed to `Facta-Dev`; each repo records its own dated
   changelog entry.
 - `kit/VERSION` 1.12.1.
+- **DigitalOcean is a first-class deploy target.** `PLAYBOOK_DEVOPS_FRONTEND.md`
+  gains §4.8 (App Platform static or Spaces + CDN) inside §4's recipes, the
+  §4.2 selection matrix carries the row, `PLAYBOOK_DEVOPS_INFRA.md` D1/D3
+  name DO as a primary-cloud/substrate option (DOKS, App Platform) and
+  Appendix D states the honest CI-trust difference (scoped deploy tokens — no
+  workload-identity federation equivalent, verified 2026-12-14).
+  `cloud-deploy-reviewer` in `beautiful-devops-frontend` audits both DO
+  shapes; the kit copy and the pack mirror ship the same recipe.
 
 ## 2026-12-13 — 1.12.0
 
