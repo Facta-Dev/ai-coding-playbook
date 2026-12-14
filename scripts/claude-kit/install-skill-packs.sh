@@ -108,8 +108,11 @@ for row in rows:
 # `repomix` and `codebase-memory-mcp` are tool clones (MCP servers + commands),
 # not skills packs; the scenario media collection is installed on demand and
 # ships 23 plugins; `open-code-review` is the `ocr` CLI tool clone (installed
-# by install-ai-tools.sh --only=ocr), not a skills pack.
-UNPACKED = {"ponytail", "repomix", "codebase-memory-mcp", "skills-images-video-audio-3d", "open-code-review"}
+# by install-ai-tools.sh --only=ocr), not a skills pack; `archify` and
+# `the-architect` are reference clones installed on demand (archify as a
+# user-scope skill, the-architect via its own two plugin commands) — cloned
+# for study, not machine defaults.
+UNPACKED = {"ponytail", "repomix", "codebase-memory-mcp", "skills-images-video-audio-3d", "open-code-review", "archify", "the-architect"}
 listed = {row.split("|")[0] for row in rows}
 inventory_repos = set()
 try:

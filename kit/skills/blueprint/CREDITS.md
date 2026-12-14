@@ -4,8 +4,13 @@ The `blueprint` skill is adapted from **the-architect**, an MIT-licensed Claude
 Code plugin by Enrique Rocha.
 
 - Original work: the-architect — Enrique Rocha (@soyenriquerocha) ·
-  tododeia.com · github.com/Hainrixz · id er-121d9a6a
-- Source: https://github.com/Hainrixz/the-architect
+  tododeia.com · github.com/soyenriquerocha (previously github.com/Hainrixz)
+  · id er-121d9a6a
+- Source: https://github.com/soyenriquerocha/the-architect — v2 carries the
+  full plugin (marketplace, six commands, three subagents) and the knowledge
+  corpora (14 shapes, 5 runtime tracks, 18 capabilities) this adaptation did
+  not carry over; it is cloned as a reference library
+  (`install/repos.txt`, reference group) for standalone use.
 - License: MIT, Copyright (c) 2026 Enrique Rocha (@soyenriquerocha)
 
 What was adapted: the interview state machine (discovery → deep dive →

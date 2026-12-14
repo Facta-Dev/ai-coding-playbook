@@ -115,6 +115,11 @@ knowledge-sync hook keeps both fresh after edits.
   the pack self-test's `UNPACKED` set lists tool clones that ship a marketplace
   but are not skills packs (`repomix`, `codebase-memory-mcp`, the scenario
   media collection, `ponytail`).
+- Blueprint lineage: `kit/skills/blueprint` adapts **the-architect** (MIT,
+  Enrique Rocha — upstream at `soyenriquerocha/the-architect`, was
+  `Hainrixz`; reference clone in `install/repos.txt`, not a machine-default
+  install). The upstream v2 carries the full knowledge corpora and three
+  subagents; the kit skill stays normative inside the set.
 - ei2 fragmentation (2026-12-14): every Beautiful pack carries ONE net-new
   methodology agent customized from the private ei2 library
   (`templates/ei2/agents/packages/`, 93 MIT packages — the pack agent names

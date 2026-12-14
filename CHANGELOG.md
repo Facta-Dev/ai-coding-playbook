@@ -75,6 +75,17 @@ the set uses semantic versioning per playbook and a dated entry per change.
   substrate + CI-trust table) with a `deploy-intake` agent asking the
   owner's three questions (what: backend/frontend/both · where: provider ·
   form: the standard shape or a named add-on) before routing.
+- **The blueprint lineage is registered.** The kit's `blueprint` skill is
+  adapted from **the-architect** (MIT, Enrique Rocha) — its upstream moved to
+  `soyenriquerocha/the-architect` (was `Hainrixz`), so the CREDITS source
+  line was updated. The upstream is now a **reference clone**
+  (`install/repos.txt`, reference group; `playbook-lint`'s companion table
+  in `PLAYBOOK_BLUEPRINT.md` and the README §4.1 row registered): its
+  plugin/clone mode carries the full v2 knowledge corpora (14 shapes, 5
+  runtime tracks, 18 capabilities) and its own three subagents for
+  standalone use — the kit skill stays normative inside this set. Registered
+  in the pack-installer self-test's UNPACKED list alongside `archify`
+  (reference clones installed on demand, not machine defaults).
 
 ## 2026-12-13 — 1.12.0
 
