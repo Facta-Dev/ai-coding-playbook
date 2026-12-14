@@ -93,7 +93,12 @@ knowledge-sync hook keeps both fresh after edits.
   carry `max_turns: 45` / `timeout_seconds: 1500` (prompt.md carries the same
   pair; its values win). Judges read the raw run trace — long runs (big
   traces) push the multi-part weight-2 graders to judge-FAIL; the nine cases
-  scored Δ +0.19…+0.85 on the workhorse. Product rule from the owner: **no
+  scored Δ +0.19…+0.85 on the workhorse. Polish round (2026-12-14): every
+  multi-part grader was split into narrow single-assertion weight-1 graders
+  (9/12/13 splits), `check-skill.py` now skips an eval `results/` dir, the
+  `.gitignore` pattern is `**/evals/results/`, and the three new packs plus
+  all 21 siblings are pushed to `Facta-Dev` (registry at 21 everywhere;
+  amends went up with `--force-with-lease`, owner-approved). Product rule from the owner: **no
   Anthropic models for implementation or evals in this product — Ollama tiers
   only.**
 - `DEVOPS_INFRA` is a root-only platform contract (no kit, no Beautiful repo);
