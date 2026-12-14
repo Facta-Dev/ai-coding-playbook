@@ -99,9 +99,18 @@ knowledge-sync hook keeps both fresh after edits.
   new packs plus all 21 siblings are pushed to `Facta-Dev` (registry at 21;
   the pack amends went up with `--force-with-lease`, owner-approved). Final
   (polished) round: 9/9 cases positive, Δ +0.20…+0.87, mean +0.54 — the
-  grader splits paid for themselves. Product rule from the owner: **no Product rule from the owner: **no
+  grader splits paid for themselves. Product rule from the owner: **no
   Anthropic models for implementation or evals in this product — Ollama tiers
   only.**
+- Devops series (2026-12-14): `beautiful-devops` is the devops-series **hub**
+  (1:n over the four delivery packs) — `deploy-intake` asks what/where/form
+  and routes; the provider deploy table (self-hosted/DO/AWS/GCP/Azure) rides
+  in its README; the standard deploy shape lives in INFRA §2.1/D16 (Cloudflare
+  Tunnel → docker-compose with the Nginx edge, GitHub Actions deploys, K8s/
+  Terraform add-ons by ADR) with the Appendix G testable sketch. Platform
+  reviewers: terraform/kubernetes/github-actions (INFRA pack),
+  cloud-deploy (Frontend), container-image (CLI); mobile/extension carry none
+  on purpose (store-native surfaces).
 - `DEVOPS_INFRA` is a root-only platform contract (no kit, no Beautiful repo);
   the pack self-test's `UNPACKED` set lists tool clones that ship a marketplace
   but are not skills packs (`repomix`, `codebase-memory-mcp`, the scenario
