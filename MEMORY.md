@@ -92,13 +92,14 @@ knowledge-sync hook keeps both fresh after edits.
   matter (the older sibling packs carry dead shapes). All nine case.yaml now
   carry `max_turns: 45` / `timeout_seconds: 1500` (prompt.md carries the same
   pair; its values win). Judges read the raw run trace — long runs (big
-  traces) push the multi-part weight-2 graders to judge-FAIL; the nine cases
-  scored Δ +0.19…+0.85 on the workhorse. Polish round (2026-12-14): every
-  multi-part grader was split into narrow single-assertion weight-1 graders
-  (9/12/13 splits), `check-skill.py` now skips an eval `results/` dir, the
-  `.gitignore` pattern is `**/evals/results/`, and the three new packs plus
-  all 21 siblings are pushed to `Facta-Dev` (registry at 21 everywhere;
-  amends went up with `--force-with-lease`, owner-approved). Product rule from the owner: **no
+  traces) push the multi-part weight-2 graders to judge-FAIL. Polish round
+  (2026-12-14): every multi-part grader split into narrow single-assertion
+  weight-1 graders (9/12/13 splits), `check-skill.py` skips an eval
+  `results/` dir, `.gitignore` carries `**/evals/results/`, and the three
+  new packs plus all 21 siblings are pushed to `Facta-Dev` (registry at 21;
+  the pack amends went up with `--force-with-lease`, owner-approved). Final
+  (polished) round: 9/9 cases positive, Δ +0.20…+0.87, mean +0.54 — the
+  grader splits paid for themselves. Product rule from the owner: **no Product rule from the owner: **no
   Anthropic models for implementation or evals in this product — Ollama tiers
   only.**
 - `DEVOPS_INFRA` is a root-only platform contract (no kit, no Beautiful repo);

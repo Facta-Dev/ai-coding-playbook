@@ -27,8 +27,8 @@ newest first (see `CLAUDE.md` for the convention). Latest, in one line: the
 DEVOPS delivery series completed the playbook set — three delivery plays
 (CLI, mobile, browser extension) plus the matching Beautiful packs, the
 series registry grown to twenty-one companions, a dual-provider launch pair
-(`claude-anthropic` / `claude-ollama`), and evaluated skill packs (the three
-new packs score positive against their plays; details in the changelog).
+(`claude-anthropic` / `claude-ollama`), and evaluated skill packs (all nine eval cases score positive deltas — Δ +0.20
+… +0.87 on the Ollama workhorse; details in the changelog).
 
 ---
 

@@ -11,7 +11,8 @@ the set uses semantic versioning per playbook and a dated entry per change.
   indexes it (`### Changelog` with a one-line synthesis of the latest change).
 - Final numbers of the pack eval campaign: the nine `claude plugin eval`
   cases run on the Ollama workhorse (`--model sonnet`, staged workspaces)
-  score a positive skill delta on all nine cases (Δ +0.19 … +0.85). The
+  score a positive skill delta on all nine cases (Δ +0.20 … +0.87, mean
+  +0.54 after the grader polish round). The
   campaign diagnosed the harness along the way: `--trust-plugin` is required
   outside a TTY, `--scaffold` stages the workspace (without it every grader
   fails structurally), `--model` must be pinned (the harness default resolved
