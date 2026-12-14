@@ -153,7 +153,7 @@ a plugin component into `~/.claude`: it shadows the plugin agent by name and
 bills its description every turn.
 
 Stack and craft skill packs install on top of the baseline through
-[`scripts/claude-kit/install-skill-packs.sh`](scripts/claude-kit/install-skill-packs.sh): the eighteen
+[`scripts/claude-kit/install-skill-packs.sh`](scripts/claude-kit/install-skill-packs.sh): the twenty-one
 [Beautiful-series packs](#34-the-beautiful-series),
 [`mattpocock-skills`](https://github.com/mattpocock/skills),
 `motionsites-web-builder`, the six
@@ -187,6 +187,9 @@ never duplicate a baseline plugin in a project file.
 | [`PLAYBOOK_MCP_CODE_MODE_RUST.md`](PLAYBOOK_MCP_CODE_MODE_RUST.md) | MCP servers and Code Mode tool surfaces in Rust: tools as inbound adapters, meta-tools, sandboxed scripts, plan-bound approvals, journaled calls | Agent-facing tool surfaces, MCP servers |
 | [`PLAYBOOK_DEVOPS_INFRA.md`](PLAYBOOK_DEVOPS_INFRA.md) | Platform and infrastructure: landing zone, IaC, Kubernetes baseline, data services, observability, DR, isolated pools | Any deployed service; infra/CI/CD changes |
 | [`PLAYBOOK_DEVOPS_FRONTEND.md`](PLAYBOOK_DEVOPS_FRONTEND.md) | Deploying web frontends (static first): artifact layout and build rules, cache/version skew, security headers, Cloudflare/AWS/GCP/Azure/self-hosted recipes, rollout and rollback | Any web frontend deployment |
+| [`PLAYBOOK_DEVOPS_CLI.md`](PLAYBOOK_DEVOPS_CLI.md) | Shipping the CLI: npm, GitHub Releases, Homebrew, WinGet, Scoop, apt/rpm, Docker and update channels | Any CLI delivery |
+| [`PLAYBOOK_DEVOPS_MOBILE.md`](PLAYBOOK_DEVOPS_MOBILE.md) | Mobile delivery: signing, store releases, staged rollout, OTA (React Native · Android · iOS) | Mobile app delivery |
+| [`PLAYBOOK_DEVOPS_CHROME_EXTENSION.md`](PLAYBOOK_DEVOPS_CHROME_EXTENSION.md) | Shipping the browser extension: Chrome Web Store, Edge, Firefox and enterprise channels | Extension delivery |
 | [`PLAYBOOK_JAVA_J2EE.md`](PLAYBOOK_JAVA_J2EE.md) | Java enterprise (J2EE / Jakarta EE 11): Maven modules, CDI, JPA/JTA, JMS/outbox, JAX-RS, app-server deployment | Any Java enterprise backend |
 | [`PLAYBOOK_FRONTEND.md`](PLAYBOOK_FRONTEND.md) | Frontend on React: SPA, MVVM + shared SDK (the client playbooks specialize it) | Any web client |
 | [`PLAYBOOK_CHROME_EXTENSION.md`](PLAYBOOK_CHROME_EXTENSION.md) | Chrome MV3 extension: service worker, messaging, permissions, store review | Any extension |
@@ -343,7 +346,7 @@ equivalent). The playbooks are the contract; these repositories are the
 enforcement and the worked examples for frontier models.
 
 The relationship is **1:n and bidirectional**: this repository is the single
-normative source (the 1), and these eighteen repositories are the implementations
+normative source (the 1), and these twenty-one repositories are the implementations
 (the n). The playbook governs each implementation; a gap found in an
 implementation is reported back into the playbook. The normative rule, the two
 directions and the registry are in
@@ -365,6 +368,9 @@ directions and the registry are in
 | [`PLAYBOOK_MCP_CODE_MODE_RUST.md`](PLAYBOOK_MCP_CODE_MODE_RUST.md) | [beautiful-mcp](https://github.com/Facta-Dev/beautiful-mcp) | Rust MCP + Code Mode (implementation; no kit) |
 | [`PLAYBOOK_DEVOPS_INFRA.md`](PLAYBOOK_DEVOPS_INFRA.md) | [beautiful-devops](https://github.com/Facta-Dev/beautiful-devops) | Platform and infrastructure (implementation; no kit) |
 | [`PLAYBOOK_DEVOPS_FRONTEND.md`](PLAYBOOK_DEVOPS_FRONTEND.md) | [beautiful-devops-frontend](https://github.com/Facta-Dev/beautiful-devops-frontend) | Static frontend deployment |
+| [`PLAYBOOK_DEVOPS_CLI.md`](PLAYBOOK_DEVOPS_CLI.md) | [beautiful-devops-cli](https://github.com/Facta-Dev/beautiful-devops-cli) | CLI release channels and updates (no kit) |
+| [`PLAYBOOK_DEVOPS_MOBILE.md`](PLAYBOOK_DEVOPS_MOBILE.md) | [beautiful-devops-mobile](https://github.com/Facta-Dev/beautiful-devops-mobile) | Mobile store delivery and OTA (no kit) |
+| [`PLAYBOOK_DEVOPS_CHROME_EXTENSION.md`](PLAYBOOK_DEVOPS_CHROME_EXTENSION.md) | [beautiful-devops-extension](https://github.com/Facta-Dev/beautiful-devops-extension) | Extension store delivery (no kit) |
 
 The shared contracts — [`PLAYBOOK_URLS.md`](PLAYBOOK_URLS.md), [`PLAYBOOK_TESTS.md`](PLAYBOOK_TESTS.md),
 [`PLAYBOOK_SECURITY.md`](PLAYBOOK_SECURITY.md), [`PLAYBOOK_AUDIT.md`](PLAYBOOK_AUDIT.md) and [`PLAYBOOK_CLAUDE_CODE.md`](PLAYBOOK_CLAUDE_CODE.md) —
@@ -373,12 +379,12 @@ shape, the same "unbreakable contract" wording, and a CI workflow, and every
 rule it enforces cites the playbook it comes from. All repositories are public
 under <https://github.com/Facta-Dev> and link to each other as the 1:n series
 described in [`PLAYBOOK_MASTER_PART3.md` §12](PLAYBOOK_MASTER_PART3.md). The
-eighteen companion repositories are also listed under skills in [§4.1](#41-skills-and-factory-packs).
+twenty-one companion repositories are also listed under skills in [§4.1](#41-skills-and-factory-packs).
 
 
 ### 3.5 Siblings
 
-The eighteen companion repositories, each of which links back to this
+The twenty-one companion repositories, each of which links back to this
 repository and to every other sibling:
 
 [beautiful-android](https://github.com/Facta-Dev/beautiful-android),
@@ -386,7 +392,10 @@ repository and to every other sibling:
 [beautiful-cli-rust](https://github.com/Facta-Dev/beautiful-cli-rust),
 [beautiful-desktop-gpui](https://github.com/Facta-Dev/beautiful-desktop-gpui),
 [beautiful-devops](https://github.com/Facta-Dev/beautiful-devops),
+[beautiful-devops-cli](https://github.com/Facta-Dev/beautiful-devops-cli),
+[beautiful-devops-extension](https://github.com/Facta-Dev/beautiful-devops-extension),
 [beautiful-devops-frontend](https://github.com/Facta-Dev/beautiful-devops-frontend),
+[beautiful-devops-mobile](https://github.com/Facta-Dev/beautiful-devops-mobile),
 [beautiful-electron](https://github.com/Facta-Dev/beautiful-electron),
 [beautiful-extension](https://github.com/Facta-Dev/beautiful-extension),
 [beautiful-go](https://github.com/Facta-Dev/beautiful-go),
@@ -418,7 +427,7 @@ use, not authored here.
 | [Facta-Dev/skills](https://github.com/Facta-Dev/skills) | Engineering skill pack ("skills for real engineers") |
 | [Facta-Dev/skills-images-video-audio-3d](https://github.com/Facta-Dev/skills-images-video-audio-3d) | Image, video, audio and 3D generation skills (84 skills) |
 | [Facta-Dev/garden-skills](https://github.com/Facta-Dev/garden-skills) | Web design, knowledge retrieval, video presentation skill pack |
-| [beautiful-go](https://github.com/Facta-Dev/beautiful-go), [beautiful-nodejs](https://github.com/Facta-Dev/beautiful-nodejs), [beautiful-python](https://github.com/Facta-Dev/beautiful-python), [beautiful-rust](https://github.com/Facta-Dev/beautiful-rust), [beautiful-j2ee](https://github.com/Facta-Dev/beautiful-j2ee), [beautiful-react](https://github.com/Facta-Dev/beautiful-react), [beautiful-extension](https://github.com/Facta-Dev/beautiful-extension), [beautiful-cli](https://github.com/Facta-Dev/beautiful-cli), [beautiful-react-native](https://github.com/Facta-Dev/beautiful-react-native), [beautiful-qt](https://github.com/Facta-Dev/beautiful-qt), [beautiful-electron](https://github.com/Facta-Dev/beautiful-electron), [beautiful-android](https://github.com/Facta-Dev/beautiful-android), [beautiful-ios](https://github.com/Facta-Dev/beautiful-ios), [beautiful-mcp](https://github.com/Facta-Dev/beautiful-mcp), [beautiful-devops](https://github.com/Facta-Dev/beautiful-devops), [beautiful-cli-rust](https://github.com/Facta-Dev/beautiful-cli-rust), [beautiful-devops-frontend](https://github.com/Facta-Dev/beautiful-devops-frontend), [beautiful-desktop-gpui](https://github.com/Facta-Dev/beautiful-desktop-gpui) | The eighteen Beautiful-series skill packs (see [§3.4](#34-the-beautiful-series)) |
+| [beautiful-go](https://github.com/Facta-Dev/beautiful-go), [beautiful-nodejs](https://github.com/Facta-Dev/beautiful-nodejs), [beautiful-python](https://github.com/Facta-Dev/beautiful-python), [beautiful-rust](https://github.com/Facta-Dev/beautiful-rust), [beautiful-j2ee](https://github.com/Facta-Dev/beautiful-j2ee), [beautiful-react](https://github.com/Facta-Dev/beautiful-react), [beautiful-extension](https://github.com/Facta-Dev/beautiful-extension), [beautiful-cli](https://github.com/Facta-Dev/beautiful-cli), [beautiful-react-native](https://github.com/Facta-Dev/beautiful-react-native), [beautiful-qt](https://github.com/Facta-Dev/beautiful-qt), [beautiful-electron](https://github.com/Facta-Dev/beautiful-electron), [beautiful-android](https://github.com/Facta-Dev/beautiful-android), [beautiful-ios](https://github.com/Facta-Dev/beautiful-ios), [beautiful-mcp](https://github.com/Facta-Dev/beautiful-mcp), [beautiful-devops](https://github.com/Facta-Dev/beautiful-devops), [beautiful-cli-rust](https://github.com/Facta-Dev/beautiful-cli-rust), [beautiful-devops-frontend](https://github.com/Facta-Dev/beautiful-devops-frontend), [beautiful-desktop-gpui](https://github.com/Facta-Dev/beautiful-desktop-gpui), [beautiful-devops-cli](https://github.com/Facta-Dev/beautiful-devops-cli), [beautiful-devops-mobile](https://github.com/Facta-Dev/beautiful-devops-mobile), [beautiful-devops-extension](https://github.com/Facta-Dev/beautiful-devops-extension) | The twenty-one Beautiful-series skill packs (see [§3.4](#34-the-beautiful-series)) |
 | [Facta-Dev/archify](https://github.com/Facta-Dev/archify) | Architecture / workflow / sequence diagram skill |
 | [Facta-Dev/ponytail](https://github.com/Facta-Dev/ponytail) | Fork of the lazy-senior-dev skill behind the `ponytail` plugin |
 | [Facta-Dev/superpowers](https://github.com/Facta-Dev/superpowers), [Facta-Dev/frontend-slides](https://github.com/Facta-Dev/frontend-slides), [Facta-Dev/marketingskills](https://github.com/Facta-Dev/marketingskills), [Facta-Dev/ui-ux-pro-max-skill](https://github.com/Facta-Dev/ui-ux-pro-max-skill), [Facta-Dev/awesome-claude-skills](https://github.com/Facta-Dev/awesome-claude-skills), [Facta-Dev/awesome-claude-*](https://github.com/orgs/Facta-Dev/repositories?q=awesome-claude) | Vendored skill/framework collections |

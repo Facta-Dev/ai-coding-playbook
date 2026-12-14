@@ -1,7 +1,7 @@
 {
   "set": "ai-coding-playbook",
   "manifestVersion": 1,
-  "updated": "2026-12-05",
+  "updated": "2026-12-13",
   "alwaysLoad": [
     "MASTER#3"
   ],
@@ -1383,6 +1383,100 @@
           "x11",
           "metal",
           "windows"
+        ]
+      }
+    },
+    {
+      "id": "DEVOPS_CLI",
+      "file": "PLAYBOOK_DEVOPS_CLI.md",
+      "version": "1.0.0",
+      "layer": "platform",
+      "volatility": "medium",
+      "owner": "cli-platform",
+      "depends_on": [
+        "MASTER",
+        "DEVOPS_INFRA",
+        "CLI",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          ".github/workflows/**",
+          "scripts/**",
+          "dist/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "npm",
+          "github releases",
+          "homebrew",
+          "winget",
+          "apt",
+          "docker",
+          "update channels"
+        ]
+      }
+    },
+    {
+      "id": "DEVOPS_MOBILE",
+      "file": "PLAYBOOK_DEVOPS_MOBILE.md",
+      "version": "1.0.0",
+      "layer": "platform",
+      "volatility": "medium",
+      "owner": "mobile-platform",
+      "depends_on": [
+        "MASTER",
+        "DEVOPS_INFRA",
+        "FRONTEND_MOBILE",
+        "MOBILE_ANDROID_KOTLIN",
+        "MOBILE_IOS_SWIFT",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          ".github/workflows/**",
+          "fastlane/**",
+          "android/**",
+          "ios/**"
+        ],
+        "keywords": [
+          "app store",
+          "play store",
+          "signing",
+          "staged rollout",
+          "ota"
+        ]
+      }
+    },
+    {
+      "id": "DEVOPS_CHROME_EXTENSION",
+      "file": "PLAYBOOK_DEVOPS_CHROME_EXTENSION.md",
+      "version": "1.0.0",
+      "layer": "platform",
+      "volatility": "medium",
+      "owner": "extension-platform",
+      "depends_on": [
+        "MASTER",
+        "DEVOPS_INFRA",
+        "CHROME_EXTENSION",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          ".github/workflows/**",
+          "extension/**"
+        ],
+        "keywords": [
+          "chrome web store",
+          "addons",
+          "store review",
+          "browser release"
         ]
       }
     }

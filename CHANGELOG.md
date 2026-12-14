@@ -3,6 +3,28 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-13 — 1.12.0
+
+### Added
+- **DEVOPS delivery series completed.** `PLAYBOOK_DEVOPS_CLI.md` (npm, GitHub
+  Releases, Homebrew, WinGet, Scoop, apt/rpm, Docker, update channels),
+  `PLAYBOOK_DEVOPS_MOBILE.md` (signing, store releases, staged rollout, OTA)
+  and `PLAYBOOK_DEVOPS_CHROME_EXTENSION.md` (Chrome Web Store, Edge, Firefox,
+  enterprise channels) join the set. Registered in `manifest.json`
+  (`depends_on` now points at the existing `DEVOPS_INFRA` id),
+  `install/repos.txt` and the `install-skill-packs.sh` PACKS table; the README
+  set, series and sibling tables count twenty-one Beautiful-series companions.
+- Three companion pack repos built from the `beautiful-devops` template:
+  `beautiful-devops-cli`, `beautiful-devops-mobile` and
+  `beautiful-devops-extension`, each with the three-skill shape distilled from
+  its play. They are local git repos in the working set, pending the push to
+  `Facta-Dev` before a remote bootstrap or pack install.
+
+### Fixed
+- Duplicate `beautiful-desktop-gpui` row in `install/repos.txt`.
+- The `services-slices` diagram still read "base fragment · ollama fragment"
+  after the provider-overlay move.
+
 ## 2026-12-10 — 1.11.0
 
 ### Added

@@ -59,7 +59,7 @@ knowledge-sync hook keeps both fresh after edits.
   Claude Code env plus `--model` — no `~/.opencodereview/config.json` needed.
 - Attribution: `kit/skills/blueprint/CREDITS.md`; provenance row
   `V-BLUEPRINT-1`.
-- Series registry: **eighteen implementations, sixteen kits**. `beautiful-mcp`
+- Series registry: **twenty-one implementations, sixteen kits**. `beautiful-mcp`
   implements `PLAYBOOK_MCP_CODE_MODE_RUST.md` (split into `_PART2`) and
   `beautiful-devops` implements `PLAYBOOK_DEVOPS_INFRA.md`; neither has a kit.
   Three packs are kit-backed: `beautiful-cli-rust` (kit `cli-rust`,
@@ -74,10 +74,28 @@ knowledge-sync hook keeps both fresh after edits.
   launchers — one config dir, per-session provider switch. Runbook §3.1; spec
   `specs/dual-provider-launcher/`; `install-user-kit.sh --self-test` (42
   assertions) runs in CI.
-- Pending: `PLAYBOOK_DEVOPS_CLI/MOBILE/CHROME_EXTENSION.md` are untracked and
-  unregistered — `playbook-lint.py` FAILs a new top-level play that is absent
-  from `manifest.json` or whose `depends_on` parent does not exist. Land them
-  only together with the manifest registration.
+- Delivery series (2026-12-13): `PLAYBOOK_DEVOPS_{CLI,MOBILE,CHROME_EXTENSION}.md`
+  are root plays (platform layer, no kit) pairing with
+  `beautiful-devops-cli/-mobile/-extension` — local git repos in the working
+  set, pending the push to `Facta-Dev` (their `repos.txt` rows are `selected`,
+  and `install-skill-packs.sh` carries the PACKS rows). A `DEVOPS` parent id
+  does not exist; the plays depend on `DEVOPS_INFRA` and `playbook-lint`
+  rejects the missing id. Mirror convention split by pack type, deliberate:
+  `beautiful-devops-cli` ships the shared-contract `playbooks/` mirror set
+  (the kit-backed shape), while `-mobile` and `-extension` follow the no-kit
+  template and route citations to the upstream GitHub URLs — do not "fix" one
+  toward the other without a stated policy.
+- Evals (2026-12-14): `claude plugin eval` without `--model` resolved the
+  escalation tier — pin **`--model sonnet`** on every eval run. `--scaffold`
+  is required or the workspace stages empty and every grader fails
+  structurally. The CLI 2.1.x accepts only `focus: trace` in grader front
+  matter (the older sibling packs carry dead shapes). All nine case.yaml now
+  carry `max_turns: 45` / `timeout_seconds: 1500` (prompt.md carries the same
+  pair; its values win). Judges read the raw run trace — long runs (big
+  traces) push the multi-part weight-2 graders to judge-FAIL; the nine cases
+  scored Δ +0.19…+0.85 on the workhorse. Product rule from the owner: **no
+  Anthropic models for implementation or evals in this product — Ollama tiers
+  only.**
 - `DEVOPS_INFRA` is a root-only platform contract (no kit, no Beautiful repo);
   the pack self-test's `UNPACKED` set lists tool clones that ship a marketplace
   but are not skills packs (`repomix`, `codebase-memory-mcp`, the scenario

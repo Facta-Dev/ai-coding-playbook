@@ -53,7 +53,7 @@
       "id": "kit-settings",
       "type": "backend",
       "label": "kit/settings.*.json",
-      "sublabel": "base fragment · ollama fragment",
+      "sublabel": "base fragment · provider overlays",
       "sources": [
         { "path": "kit/README.md", "line": 15, "end_line": 16 }
       ]

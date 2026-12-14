@@ -107,6 +107,9 @@ entry per part.
 | **MCP_CODE_MODE_RUST** | `PLAYBOOK_MCP_CODE_MODE_RUST.md` | MCP servers + Code Mode: tools as inbound adapters, meta-tools, sandbox, approvals, journal, Rust gateway | backend stack | fast | Agent-facing tool surfaces, MCP servers, Code Mode |
 | **DEVOPS_INFRA** | `PLAYBOOK_DEVOPS_INFRA.md` | Platform: landing zone, IaC, Kubernetes baseline, data services, observability, DR, isolated pools, FinOps | platform | medium | Any deployed service; infra/CI/CD change |
 | **DEVOPS_FRONTEND** | `PLAYBOOK_DEVOPS_FRONTEND.md` | Deploying web frontends: artifact contract, cache/version skew, security headers, hosting recipes, rollout/rollback | platform | medium | Any web frontend deployment |
+| **DEVOPS_CLI** | `PLAYBOOK_DEVOPS_CLI.md` | Shipping CLIs: npm, GitHub Releases, Homebrew, WinGet, Scoop, apt/rpm, Docker, update channels | platform | medium | Any CLI delivery |
+| **DEVOPS_MOBILE** | `PLAYBOOK_DEVOPS_MOBILE.md` | Mobile delivery: signing, store releases, staged rollout, OTA | platform | medium | Mobile app delivery |
+| **DEVOPS_CHROME_EXTENSION** | `PLAYBOOK_DEVOPS_CHROME_EXTENSION.md` | Extension stores, Edge/Firefox channels and enterprise rollout | platform | medium | Extension delivery |
 | **INSTALL** | `PLAYBOOK_INSTALL.md` | Machine bootstrap, kit install, working-set clone, verification | governance | fast | New machine, re-provisioning |
 | **REA** | `PLAYBOOK_REA.md` | Reverse-engineering MCP + skills for binaries, bundles and traffic | tooling | fast | Binary/bundle analysis |
 

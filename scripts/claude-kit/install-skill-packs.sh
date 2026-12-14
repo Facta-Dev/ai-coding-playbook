@@ -69,6 +69,9 @@ PACKS=(
   "beautiful-devops|beautiful-devops|beautiful-devops"
   "beautiful-cli-rust|beautiful-cli-rust|beautiful-cli-rust"
   "beautiful-devops-frontend|beautiful-devops-frontend|beautiful-devops-frontend"
+  "beautiful-devops-cli|beautiful-devops-cli|beautiful-devops-cli"
+  "beautiful-devops-mobile|beautiful-devops-mobile|beautiful-devops-mobile"
+  "beautiful-devops-extension|beautiful-devops-extension|beautiful-devops-extension"
   "beautiful-desktop-gpui|beautiful-desktop-gpui|beautiful-desktop-gpui"
   "skills|mattpocock|mattpocock-skills"
   "marketingskills|marketingskills|marketing-skills"
@@ -104,8 +107,9 @@ for row in rows:
 # have a row. Documented exceptions: `ponytail` is enabled by the baseline;
 # `repomix` and `codebase-memory-mcp` are tool clones (MCP servers + commands),
 # not skills packs; the scenario media collection is installed on demand and
-# ships 23 plugins.
-UNPACKED = {"ponytail", "repomix", "codebase-memory-mcp", "skills-images-video-audio-3d"}
+# ships 23 plugins; `open-code-review` is the `ocr` CLI tool clone (installed
+# by install-ai-tools.sh --only=ocr), not a skills pack.
+UNPACKED = {"ponytail", "repomix", "codebase-memory-mcp", "skills-images-video-audio-3d", "open-code-review"}
 listed = {row.split("|")[0] for row in rows}
 inventory_repos = set()
 try:
