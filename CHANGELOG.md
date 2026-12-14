@@ -61,6 +61,20 @@ the set uses semantic versioning per playbook and a dated entry per change.
   workload-identity federation equivalent, verified 2026-12-14).
   `cloud-deploy-reviewer` in `beautiful-devops-frontend` audits both DO
   shapes; the kit copy and the pack mirror ship the same recipe.
+- **The standard deploy shape is now a named contract.** `PLAYBOOK_DEVOPS_INFRA.md`
+  §1 D16: the base production shape is **Cloudflare Tunnel → docker-compose
+  (Nginx edge → backend and/or frontend)** on one host, **GitHub Actions as
+  the deploy vehicle** (build → registry → `compose pull && up -d`, digests
+  pinned), with managed Kubernetes (T1+) and Terraform-managed landing zones
+  as add-ons scaled into by ADR. §2.1 states the shape, its vehicle,
+  secrets/backup posture and its honest single-failure-domain limits;
+  Appendix G is the testable sketch (compose + nginx + cloudflared +
+  workflow). `beautiful-devops` is now the **hub of the devops sub-series
+  (1:n)**: it routes to the four delivery packs and carries the
+  provider-general deploy configuration (self-hosted, DO/AWS/GCP/Azure
+  substrate + CI-trust table) with a `deploy-intake` agent asking the
+  owner's three questions (what: backend/frontend/both · where: provider ·
+  form: the standard shape or a named add-on) before routing.
 
 ## 2026-12-13 — 1.12.0
 

@@ -201,7 +201,7 @@ never duplicate a baseline plugin in a project file.
 | [`PLAYBOOK_PYTHON.md`](PLAYBOOK_PYTHON.md) | Python backend architecture: FastAPI + pydantic v2, SQLAlchemy 2 async, Alembic, outbox, import-linter boundaries. | Any Python backend |
 | [`PLAYBOOK_RUST.md`](PLAYBOOK_RUST.md) | Rust backend architecture: crate-per-capability, dependencies point inward, axum + sqlx, outbox worker, clippy pedantic. | Any Rust backend |
 | [`PLAYBOOK_MCP_CODE_MODE_RUST.md`](PLAYBOOK_MCP_CODE_MODE_RUST.md) | MCP servers and Code Mode tool surfaces in Rust: tools as inbound adapters, meta-tools, sandboxed scripts, plan-bound approvals, journaled calls | Agent-facing tool surfaces, MCP servers |
-| [`PLAYBOOK_DEVOPS_INFRA.md`](PLAYBOOK_DEVOPS_INFRA.md) | Platform and infrastructure: landing zone, IaC, Kubernetes baseline, data services, observability, DR, isolated pools | Any deployed service; infra/CI/CD changes |
+| [`PLAYBOOK_DEVOPS_INFRA.md`](PLAYBOOK_DEVOPS_INFRA.md) | Platform and infrastructure: landing zone, IaC, Kubernetes baseline, data services, observability, DR, isolated pools — §2.1/D16 names the standard deploy shape: Cloudflare Tunnel → docker-compose (Nginx edge) | Any deployed service; infra/CI/CD changes |
 | [`PLAYBOOK_DEVOPS_FRONTEND.md`](PLAYBOOK_DEVOPS_FRONTEND.md) | Deploying web frontends (static first): artifact layout and build rules, cache/version skew, security headers, Cloudflare/AWS/GCP/Azure/DigitalOcean/self-hosted recipes, rollout and rollback | Any web frontend deployment |
 | [`PLAYBOOK_DEVOPS_CLI.md`](PLAYBOOK_DEVOPS_CLI.md) | Shipping the CLI: npm, GitHub Releases, Homebrew, WinGet, Scoop, apt/rpm, Docker and update channels | Any CLI delivery |
 | [`PLAYBOOK_DEVOPS_MOBILE.md`](PLAYBOOK_DEVOPS_MOBILE.md) | Mobile delivery: signing, store releases, staged rollout, OTA (React Native · Android · iOS) | Mobile app delivery |
@@ -382,10 +382,9 @@ directions and the registry are in
 | [`PLAYBOOK_CLI.md`](PLAYBOOK_CLI.md) | [beautiful-cli](https://github.com/Facta-Dev/beautiful-cli) | TypeScript CLI/TUI |
 | [`PLAYBOOK_CLI_RUST.md`](PLAYBOOK_CLI_RUST.md) | [beautiful-cli-rust](https://github.com/Facta-Dev/beautiful-cli-rust) | Rust CLI/TUI |
 | [`PLAYBOOK_MCP_CODE_MODE_RUST.md`](PLAYBOOK_MCP_CODE_MODE_RUST.md) | [beautiful-mcp](https://github.com/Facta-Dev/beautiful-mcp) | Rust MCP + Code Mode (implementation; no kit) |
-| [`PLAYBOOK_DEVOPS_INFRA.md`](PLAYBOOK_DEVOPS_INFRA.md) | [beautiful-devops](https://github.com/Facta-Dev/beautiful-devops) | Platform and infrastructure (implementation; no kit) |
+| [`PLAYBOOK_DEVOPS_INFRA.md`](PLAYBOOK_DEVOPS_INFRA.md) | [beautiful-devops](https://github.com/Facta-Dev/beautiful-devops) | Platform and infrastructure (devops-series **hub**, 1:n over the delivery packs; implementation; no kit) |
 | [`PLAYBOOK_DEVOPS_FRONTEND.md`](PLAYBOOK_DEVOPS_FRONTEND.md) | [beautiful-devops-frontend](https://github.com/Facta-Dev/beautiful-devops-frontend) | Static frontend deployment |
-| [`PLAYBOOK_DEVOPS_CLI.md`](PLAYBOOK_DEVOPS_CLI.md) | [beautiful-devops-cli](https://github.com/Facta-Dev/beautiful-devops-cli) | CLI release channels and updates (no kit) |
-| [`PLAYBOOK_DEVOPS_MOBILE.md`](PLAYBOOK_DEVOPS_MOBILE.md) | [beautiful-devops-mobile](https://github.com/Facta-Dev/beautiful-devops-mobile) | Mobile store delivery and OTA (no kit) |
+| [`PLAYBOOK_DEVOPS_CLI.md`](PLAYBOOK_DEVOPS_CLI.md) | [beautiful-devops-cli](https://github.com/Facta-Dev/beautiful-devops-cli) | CLI release channels and updates (no kit) || [`PLAYBOOK_DEVOPS_MOBILE.md`](PLAYBOOK_DEVOPS_MOBILE.md) | [beautiful-devops-mobile](https://github.com/Facta-Dev/beautiful-devops-mobile) | Mobile store delivery and OTA (no kit) |
 | [`PLAYBOOK_DEVOPS_CHROME_EXTENSION.md`](PLAYBOOK_DEVOPS_CHROME_EXTENSION.md) | [beautiful-devops-extension](https://github.com/Facta-Dev/beautiful-devops-extension) | Extension store delivery (no kit) |
 
 The shared contracts — [`PLAYBOOK_URLS.md`](PLAYBOOK_URLS.md), [`PLAYBOOK_TESTS.md`](PLAYBOOK_TESTS.md),

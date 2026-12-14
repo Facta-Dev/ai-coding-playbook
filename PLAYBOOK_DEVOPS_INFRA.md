@@ -74,6 +74,7 @@ The rules that carry the whole file:
 | D13 | Policy as code | **Conftest/OPA, Checkov/Trivy config, tfsec-class** in CI for IaC and manifests | Section 4.4 |
 | D14 | Runtime isolation | Sandbox node pools with **gVisor/Kata-class RuntimeClass** for untrusted code | Section 10 |
 | D15 | Cost | Mandatory tags, budgets and alerts, autoscaling floors, TTL on ephemeral environments | Section 11 |
+| D16 | **Deployment shape (the standard)** | **Cloudflare Tunnel → docker-compose (Nginx edge → backend and/or frontend)** on one host is the base production shape; GitHub Actions builds and deploys; managed Kubernetes (Section 2 T1+) and Terraform-managed landing zones are add-ons scaled into by ADR | Section 2.1, Appendix G |
 
 ---
 
@@ -87,6 +88,35 @@ The rules that carry the whole file:
 | **T3 High availability** | Multi-region active/passive or active/active for tier-1 services | Contractual availability/regulatory needs | Tested regional failover, data replication strategy, global traffic management |
 
 A **minimum viable production** (T1) is: one cluster, Gateway API, GitOps, signed-image admission, default-deny NetworkPolicy, managed Postgres/Redis with backups, OTel collector, alerting with on-call, IaC for all of it.
+
+### 2.1 The standard deploy shape — single host, Cloudflare Tunnel + docker-compose (D16)
+
+The **base production shape** is one host, no open inbound ports:
+
+```
+internet → Cloudflare edge (TLS, WAF, cache) → cloudflared tunnel
+         → docker-compose: Nginx edge → backend and/or frontend containers
+                    (+ managed Postgres/Redis or compose services)
+```
+
+- **GitHub Actions is the deploy vehicle**: build and push images to the OCI
+  registry (§ D8 tag immutability), then deploy over the host runner (or SSH)
+  with `docker compose pull && docker compose up -d` — never `--build` in
+  production; the compose file pins image **digests**.
+- **Nginx is the edge in the compose**: static frontend bundle baked into the
+  image (the `PLAYBOOK_DEVOPS_FRONTEND.md` §4.1 portable contract binds:
+  immutable hashed assets, no-cache entrypoints, security headers),
+  `proxy_pass` to the backend; one tunnel hostname per public service.
+- **Secrets** come from the host environment file with least-privilege values
+  (§3.3 posture), not from Git; **backups** for the data services run on the
+  same schedule §6/§9 require (daily + PITR where the engine offers it).
+- **Scale-ups are add-ons by ADR**: managed Kubernetes (T1) when the contract
+  needs pooled workers/admission policy; Terraform-managed landing zone
+  (§4) when the host count grows; both re-use the same GitHub Actions
+  pipeline shape.
+- **Limits, stated honestly**: single host = single failure domain (§9 DR for
+  tier-1 workloads still demands the T1+ tier); autoscaling is vertical
+  (restart policies, not HPA); WAF/cache lives at the Cloudflare edge.
 
 ---
 
@@ -460,3 +490,59 @@ re-enable jobs with idempotency guards, verify with synthetic tests) · Rollback
 | staging | staging | dedicated | synthetic prod-shaped | engineers (SSO) | 30 days logs |
 | prod | prod | dedicated, multi-AZ | production | JIT, read-only default | per policy |
 | sandbox | sandbox | isolated pool | none | gateway only | minimal |
+
+## Appendix G — The standard single-host deploy sketch (D16, Section 2.1)
+
+Sketch for the base shape — names and header details **(verify against the
+running versions)**; the portable contract of `PLAYBOOK_DEVOPS_FRONTEND.md`
+§4.1 binds the frontend assets.
+
+`docker-compose.yml` (host):
+
+```yaml
+services:
+  nginx:
+    image: ghcr.io/<org>/<app>-nginx@sha256:<digest>   # pinned by digest (D8)
+    ports: ["127.0.0.1:8080:8080"]                     # only the tunnel talks to it
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [backend]
+    restart: unless-stopped
+  backend:
+    image: ghcr.io/<org>/<app>-api@sha256:<digest>
+    env_file: [secrets.env]                            # least-privilege values (§3.3)
+    restart: unless-stopped
+  frontend:                                            # static bundle, when not baked into nginx
+    image: ghcr.io/<org>/<app>-web@sha256:<digest>
+    restart: unless-stopped
+  cloudflared:
+    image: cloudflare/cloudflared:latest               # pin by digest in production
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN}                   # scope: this tunnel only
+    restart: unless-stopped
+```
+
+`nginx.conf` (edge): `proxy_pass` to `backend:<port>` for `/api/`; the static
+frontend served from the frontend image with the §4.1 cache and security
+headers; `try_files $uri /index.html` for SPA fallback.
+
+`cloudflared` config (dashboard or `config.yml`): one public hostname →
+`http://nginx:8080`; WAF and cache rules stay at the Cloudflare edge.
+
+GitHub Actions (deploy job, after build + push to GHCR with `permissions:
+packages: write` and the hardened-workflow posture of §12):
+
+```yaml
+  deploy:
+    needs: build
+    runs-on: [self-hosted, single-host]    # or ubuntu-latest + SSH step
+    steps:
+      - run: docker compose pull && docker compose up -d
+      - run: docker image prune -f
+```
+
+Rollback: redeploy the previous digest set (`docker compose up -d` from the
+retained digests, or `git revert` of the manifest change and re-run the job).
+Add-ons (managed Kubernetes, Terraform-managed landing zone) swap this file
+for their own manifests; the pipeline shape above is the invariant.
