@@ -19,6 +19,17 @@ the stack profiles, not the rules.
   <a href="https://www.youtube.com/watch?v=PpSNjBaPWl0">View full version</a>
 </p>
 
+### Changelog
+
+Every change to this repository is recorded in
+[`CHANGELOG.md`](CHANGELOG.md) — Keep a Changelog format, dated entries,
+newest first (see `CLAUDE.md` for the convention). Latest, in one line: the
+DEVOPS delivery series completed the playbook set — three delivery plays
+(CLI, mobile, browser extension) plus the matching Beautiful packs, the
+series registry grown to twenty-one companions, a dual-provider launch pair
+(`claude-anthropic` / `claude-ollama`), and evaluated skill packs (the three
+new packs score positive against their plays; details in the changelog).
+
 ---
 
 ## 0. Start here — the install decision tree

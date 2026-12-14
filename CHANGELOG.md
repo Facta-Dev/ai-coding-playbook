@@ -3,6 +3,29 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-14 — 1.12.1
+
+### Added
+- The changelog convention: `CLAUDE.md` states it (every change ships a dated
+  entry here in the same change, once the work is finished) and `README.md`
+  indexes it (`### Changelog` with a one-line synthesis of the latest change).
+- Final numbers of the pack eval campaign: the nine `claude plugin eval`
+  cases run on the Ollama workhorse (`--model sonnet`, staged workspaces)
+  score a positive skill delta on all nine cases (Δ +0.19 … +0.85). The
+  campaign diagnosed the harness along the way: `--trust-plugin` is required
+  outside a TTY, `--scaffold` stages the workspace (without it every grader
+  fails structurally), `--model` must be pinned (the harness default resolved
+  the escalation tier), `focus: trace` is the only grader enum CLI 2.1.x
+  accepts, and the turn/timeout limits live in both `case.yaml` and
+  `prompt.md` (the prompt wins).
+
+### Changed
+- The series registry sweep: all eighteen older Beautiful siblings were
+  updated to the twenty-one-companion registry (the three delivery packs
+  added) and pushed to `Facta-Dev`; each repo records its own dated
+  changelog entry.
+- `kit/VERSION` 1.12.1.
+
 ## 2026-12-13 — 1.12.0
 
 ### Added
