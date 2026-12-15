@@ -11,7 +11,10 @@
       }
     },
     "debugging": {
-      "mode": "extend",
+      "target": {
+        "model": "sonnet",
+        "effort": "high"
+      },
       "keywords": [
         "open-code-review",
         "open code review",

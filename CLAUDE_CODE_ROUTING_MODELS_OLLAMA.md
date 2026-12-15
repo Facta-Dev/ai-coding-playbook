@@ -179,7 +179,9 @@ Rules:
 ```
 
 `model: opus` is the alias, so moving the escalation model is one env change,
-not an edit here. Since v2.1.251 this frontmatter value overrides
+not an edit here — and per the owner rule (2026-12-15) the escalation tier is
+out of routine routing: workflow scripts pass `model: sonnet` (or `haiku` for
+mechanical stages) explicitly. Since v2.1.251 this frontmatter value overrides
 `CLAUDE_CODE_SUBAGENT_MODEL`; `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` would
 override it in turn.
 
@@ -204,11 +206,12 @@ Tier aliases resolve through the active provider overlay. `claude-ollama` uses
   (playbook §2.4).
 ```
 
-## 5.1 `~/.claude/model-router.json` — review and OCR route to opus/high
+## 5.1 `~/.claude/model-router.json` — every class routes to the Ollama workhorse
 
 The `claude-model-router-hook` plugin classifies each prompt and suggests a
-tier. Its user config adds the Open Code Review signals so a review request
-lands on the escalation tier without a manual `/model opus`:
+tier. Its user config keeps the Open Code Review signals as classifiers so a
+review request is still *recognized* — but per the owner rule (2026-12-15) it
+routes to the workhorse, not the escalation tier:
 
 ```json
 {
@@ -221,7 +224,7 @@ lands on the escalation tier without a manual `/model opus`:
       "target": {"model": "sonnet", "effort": "medium"}
     },
     "debugging": {
-      "mode": "extend",
+      "target": {"model": "sonnet", "effort": "high"},
       "keywords": ["open-code-review", "open code review", "ocr review",
                    "ocr scan", "ocr delegate", "code review", "pre-landing review"],
       "patterns": ["\\bocr\\s+(review|scan|delegate)\\b",
@@ -231,12 +234,14 @@ lands on the escalation tier without a manual `/model opus`:
 }
 ```
 
-A review is a defect hunt, so the signals extend the `debugging` class
-(`opus`/`high`). `implementation` is pinned to `sonnet`/`medium` — the
-workhorse tier — so routine feature work does not consume the escalation
-model's weekly quota; only `debugging`, `architecture` and `extreme` stay on
-`opus`. The router renders its session table from these targets, so the
-advertised tier and the tier it picks cannot drift. `apply_mode: warn` keeps
+Owner rule (2026-12-15): every class routes to the **open-source Ollama
+tiers** — `sonnet`/`glm-5.3-flash` for implementation, and `debugging` too
+(`sonnet`/`high`): the review signals are kept as classifiers, but the
+escalation tier (`opus`/`deepseek-v4-pro`) is out of the routing entirely.
+Routine feature work and review work share the workhorse's weekly quota, so
+an escalation no longer eats the month's budget in one audit round. The
+router renders its session table from these targets, so the advertised tier
+and the tier it picks cannot drift. `apply_mode: warn` keeps
 the router advisory — use `autoswitch` only when the router should write the
 model for the next session.
 
@@ -246,7 +251,7 @@ warns when the file differs; a persisted `"opus"` makes a bare `claude` run the
 escalation model, so re-check after enabling autoswitch. Workflow `agent()`
 calls do not pass through the router's `Agent` hook, and an explicit `model`
 always wins: set the tier per task in the workflow script (haiku for
-mechanical work, sonnet for implementation, opus for review) instead of one
+mechanical work, sonnet for everything else — review included) instead of one
 tier for every agent.
 
 Open Code Review does not read this file: `ocr review --model <tier>` picks the
@@ -255,7 +260,7 @@ model per run, and `ocr delegate` calls no model at all.
 | Use | Command | Tier |
 | --- | --- | --- |
 | TDD slice gate | `ocr delegate preview` / `ocr delegate rule` | none (LLM-free) |
-| Spec verification | `ocr review ... --model deepseek-v4-pro:cloud` | opus, different from the implementer |
+| Spec verification | `ocr review ... --model glm-5.3-flash:cloud` | sonnet, different from the implementer |
 | Cheap smoke | `ocr review ... --model minimax-m3.1-flash:cloud` | haiku |
 
 Native OCR calls go straight to the provider and are **not** billed into
@@ -328,9 +333,10 @@ Runbook: `ai-coding-playbook/CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md`.
   and `claude-ollama` (endpoint and tier aliases from
   `~/.claude/providers/ollama.json`). A bare `claude` follows the default
   chosen at install; prefer the explicit launcher.
-- Tier aliases (`opus`/`sonnet`/`haiku`) resolve through the active provider
-  overlay: on Ollama, `deepseek-v4-pro:cloud` / `glm-5.3-flash:cloud` /
-  `minimax-m3.1-flash:cloud`; on Anthropic, the native aliases.
+- Tier aliases (`sonnet`/`haiku`) resolve through the active provider
+  overlay: on Ollama, `glm-5.3-flash:cloud` / `minimax-m3.1-flash:cloud`; on
+  Anthropic, the native aliases. Every router class routes to the open-source
+  Ollama tiers — the escalation tier is not in the routing.
 - Consult the `advisor` subagent before locking a plan, when the same error
   reappears twice, and before declaring a task done. Pass concrete context
   (plan, diff, test output) — not the whole repo.
@@ -372,8 +378,8 @@ claude
 # model; superseded by `claude-ollama`:
 ollama launch claude --model glm-5.3-flash:cloud
 
-# Escalate for one decision, then come back (either launcher):
-# inside the session:  /model opus   ...   /model sonnet
+# Stay on the workhorse; an `opus` one-off is manual and exceptional
+# (owner rule 2026-12-15):  /model opus for one turn, then /model sonnet
 ```
 
 ## 9. Verification

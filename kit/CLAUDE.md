@@ -12,12 +12,14 @@ Tier aliases resolve through the active provider overlay. `claude-ollama` uses
 (`deepseek-v4-pro:cloud`), `sonnet` = workhorse (`glm-5.3-flash:cloud`),
 `haiku` = cheap digging (`minimax-m3.1-flash:cloud`). `claude-anthropic` uses
 the native Claude aliases; a bare `claude` follows the settings default. A
-bare `claude` must stay on `sonnet`.
+bare `claude` must stay on `sonnet`. The router routes every class to the
+open-source Ollama tiers — do not escalate to the `opus` tier for routine,
+review or debugging work (owner rule 2026-12-15).
 
-- Escalate with `/model opus` for design work or after the same solution failed
-  twice; return to `sonnet` when done.
+- Stay on `sonnet`; the `opus` tier is a manual, exceptional one-off (never
+  routing, review or debugging).
 - Pass `model` explicitly to subagents: haiku for search and mechanical work,
-  sonnet for implementation, opus for architecture and deep review.
+  sonnet for everything else — architecture and deep review included.
 
 ## Delegation and cost
 
