@@ -68,6 +68,14 @@ the set uses semantic versioning per playbook and a dated entry per change.
  mirrors updated across the ten kits and the two pack mirrors that carry
   the play. `playbook-lint` now passes with **0 warnings** at 57 playbooks.
 
+- **The blueprint flow is provider-neutral.** The the-architect fork's
+  `blueprint-writer`/`blueprint-validator` subagents switched `model: opus`
+  → `model: inherit` (the design-quality choice stays with the running
+  session — Ollama and subscription alike) and the README prerequisites
+  stopped assuming a Claude subscription; registered in
+  `PLAYBOOK_BLUEPRINT.md`'s companion table. Both changes went upstream as
+  PRs from the fork (comment-sync + provider-neutral agents).
+
 - **The routing policy changed: every class runs on the open-source Ollama
   workhorse.** `kit/model-router.json` routes `debugging`/review to
   `sonnet`/`high` alongside `implementation` (`sonnet`/`medium`) — the
