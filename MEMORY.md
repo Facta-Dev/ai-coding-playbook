@@ -75,6 +75,10 @@ knowledge-sync hook keeps both fresh after edits.
   launchers — one config dir, per-session provider switch. Runbook §3.1; spec
   `specs/dual-provider-launcher/`; `install-user-kit.sh --self-test` (42
   assertions) runs in CI.
+- Set size (2026-12-15): **57 playbooks, 0 lint warnings** —
+  `PLAYBOOK_FRONTEND.md` split by concern into `PLAYBOOK_FRONTEND_PART2.md`
+  (Parts index, per-part manifest entry, rewritten § refs, 10-kit + 2-pack
+  byte-identical mirrors).
 - Delivery series (2026-12-13): `PLAYBOOK_DEVOPS_{CLI,MOBILE,CHROME_EXTENSION}.md`
   are root plays (platform layer, no kit) pairing with
   `beautiful-devops-cli/-mobile/-extension` — local git repos in the working
@@ -112,6 +116,16 @@ knowledge-sync hook keeps both fresh after edits.
   reviewers: terraform/kubernetes/github-actions (INFRA pack),
   cloud-deploy (Frontend), container-image (CLI); mobile/extension carry none
   on purpose (store-native surfaces).
+- Release + gate discipline (2026-12-15): released-pack manifests move in
+  lockstep — `plugin.json`, `.claude-plugin/plugin.json` and
+  `marketplace.json` versions plus the CHANGELOG compare-link ref, all four
+  enforced by the pack's `check-skill.py` (`claude plugin update` is
+  version-based: no bump, no delivery to installed users). The
+  `j2ee` checker's `_mentions_version` digit-lookbehind bug (it rejected the
+  canonical trailing `compare/vA...vB` ref) was fixed in the fork pattern.
+  `kit_check.py` gates size where it is authored: body-size checks run only
+  against `--root kit/` — the installed machine mirror hosts third-party
+  corpora and kit copies, so its size is a mirror fact, not an authoring fact.
 - `DEVOPS_INFRA` is a root-only platform contract (no kit, no Beautiful repo);
   the pack self-test's `UNPACKED` set lists tool clones that ship a marketplace
   but are not skills packs (`repomix`, `codebase-memory-mcp`, the scenario
@@ -124,6 +138,10 @@ knowledge-sync hook keeps both fresh after edits.
   evolution; bugs are fixed in the fork and PR'd upstream — not a
   machine-default install). The upstream v2 carries the full knowledge
   corpora and three subagents; the kit skill stays normative inside the set.
+  The fork's subagents are **provider-neutral** (`model: inherit`) — the
+  design flow runs on either provider over the kit's launchers — shipped
+  upstream as open PRs (`soyenriquerocha/the-architect`: #7 comment-sync,
+  #8 provider-neutral).
 - ei2 fragmentation (2026-12-14): every Beautiful pack carries ONE net-new
   methodology agent customized from the private ei2 library
   (`templates/ei2/agents/packages/`, 93 MIT packages — the pack agent names
