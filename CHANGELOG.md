@@ -61,6 +61,15 @@ the set uses semantic versioning per playbook and a dated entry per change.
   workload-identity federation equivalent, verified 2026-12-14).
   `cloud-deploy-reviewer` in `beautiful-devops-frontend` audits both DO
   shapes; the kit copy and the pack mirror ship the same recipe.
+- **The routing policy changed: every class runs on the open-source Ollama
+  workhorse.** `kit/model-router.json` routes `debugging`/review to
+  `sonnet`/`high` alongside `implementation` (`sonnet`/`medium`) — the
+  escalation tier (`opus`/`deepseek-v4-pro`) is out of the routing entirely
+  (owner rule 2026-12-15; antecedent: the 429 of 2026-12-09 and the first
+  eval round's 5x burn). Runbook §5.1 rewritten, the §6 per-repo blocks and
+  the kit/root `CLAUDE.md` bullets now teach the workhorse rule, and the OCR
+  spec-verification tier example moved to `glm-5.3-flash:cloud`.
+
 - **The series shipped its releases.** All twenty-one packs carried a patch
   version bump with compare-link refs (plugin.json,
   `.claude-plugin/plugin.json` and `marketplace.json` kept in lockstep — the
