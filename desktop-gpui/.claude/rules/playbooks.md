@@ -18,6 +18,7 @@ always-on instruction set stays inside the harness budget.
   - `PLAYBOOK_DESKTOP_GPUI_PART3.md` — part of `PLAYBOOK_DESKTOP_GPUI.md`.
   - `PLAYBOOK_DESKTOP_GPUI_PART4.md` — part of `PLAYBOOK_DESKTOP_GPUI.md`.
 - `PLAYBOOK_FRONTEND.md` — the shared architecture contract.
+  - `PLAYBOOK_FRONTEND_PART2.md` — part of `PLAYBOOK_FRONTEND.md`.
 - `PLAYBOOK_BLUEPRINT.md` — the pre-code design contract.
 - `PLAYBOOK_SECURITY.md` — shared contract.
   - `PLAYBOOK_SECURITY_PART2.md` — part of `PLAYBOOK_SECURITY.md`.

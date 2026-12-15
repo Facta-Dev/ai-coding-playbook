@@ -430,6 +430,32 @@
       }
     },
     {
+      "id": "FRONTEND_PART2",
+      "file": "PLAYBOOK_FRONTEND_PART2.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "medium",
+      "owner": "client-platform",
+      "depends_on": [
+        "FRONTEND"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/views/**",
+          "src/viewmodels/**",
+          "src/sdk/**",
+          "src/core/**"
+        ],
+        "keywords": [
+          "react",
+          "mvvm",
+          "viewmodel",
+          "sdk",
+          "route"
+        ]
+      }
+    },
+    {
       "id": "FRONTEND_MOBILE",
       "file": "PLAYBOOK_FRONTEND_MOBILE.md",
       "version": "1.0.0",

@@ -61,6 +61,13 @@ the set uses semantic versioning per playbook and a dated entry per change.
   workload-identity federation equivalent, verified 2026-12-14).
   `cloud-deploy-reviewer` in `beautiful-devops-frontend` audits both DO
   shapes; the kit copy and the pack mirror ship the same recipe.
+- **`PLAYBOOK_FRONTEND.md` split to clear the set's last lint warning.** Split by
+  concern into `PLAYBOOK_FRONTEND_PART2.md` (per-page internationalization,
+  design system, delivery pipeline and the acceptance checklist), with a Parts
+  index, one manifest entry per part, rewritten `§` references, and the byte
+ mirrors updated across the ten kits and the two pack mirrors that carry
+  the play. `playbook-lint` now passes with **0 warnings** at 57 playbooks.
+
 - **The routing policy changed: every class runs on the open-source Ollama
   workhorse.** `kit/model-router.json` routes `debugging`/review to
   `sonnet`/`high` alongside `implementation` (`sonnet`/`medium`) — the
