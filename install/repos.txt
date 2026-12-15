@@ -29,6 +29,7 @@ selected|Facta-Dev/beautiful-android|Android skill pack
 selected|Facta-Dev/beautiful-ios|iOS skill pack
 selected|Facta-Dev/beautiful-react|React skill pack
 selected|Facta-Dev/beautiful-cli|CLI skill pack
+selected|Facta-Dev/the-architect|Blueprint meta-agent fork — the kit blueprint skill adapts it; sync upstream, fix bugs, PR upstream
 selected|Facta-Dev/claude-code-cli-cost-tracker|Cost tracking for the claude CLI
 selected|Facta-Dev/skills|Engineering skill pack
 selected|Facta-Dev/claude-skill|Cinematic landing-page skill
