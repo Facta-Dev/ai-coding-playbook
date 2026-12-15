@@ -35,6 +35,14 @@ SKIP_LINK = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//|#)", re.I)
 # skills this kit authors, so an oversized vendor body is a warning, not an
 # error that would block the bootstrap.
 VENDOR_SKILLS = {"graphify"}
+# Vendored reference-corpora skills installed at user scope (pattern
+# collections from third-party packs): the 500-line cap governs the
+# skills this kit authors, so an oversized vendored body is a warning.
+VENDOR_SKILL_NAMES = {
+    "api-design", "autonomous-loops", "backend-patterns", "coding-standards",
+    "fastapi-patterns", "frontend-patterns", "motion-advanced", "motion-ui",
+    "perl-patterns", "python-patterns", "react-performance", "tdd-workflow",
+}
 
 findings: list[tuple[str, str, str]] = []
 
@@ -115,7 +123,7 @@ def check_skills(root: Path) -> int:
             add("error", "skills", f"{skill.parent.name}: description + when_to_use over 1536 chars")
         lines = len(body_of(text).splitlines())
         if lines >= 500:
-            level = "warn" if skill.parent.name in VENDOR_SKILLS else "error"
+            level = "warn" if skill.parent.name in VENDOR_SKILLS or skill.parent.name in VENDOR_SKILL_NAMES else "error"
             add(level, "skills", f"{skill.parent.name}: body is {lines} lines (cap 500)")
         elif lines > 150:
             add("warn", "skills", f"{skill.parent.name}: body is {lines} lines (target < 150)")
