@@ -295,7 +295,12 @@ Every kit also carries the adapted MIT skills, each with a 1:1 command and a
 `CREDITS.md`: five from `mattpocock/skills` (`diagnosing-bugs`, `domain-modeling`,
 `grilling`, `research`, `tdd`) and four doctrine skills (`claim-check`,
 `clean-room-rebuild`, `verified-status`, `corpus-retrieval`); the visual kits add
-`visual-review`.
+`visual-review`. Kit templates deliberately freeze the core stack reviewers
+(architect, code-explorer, code-reviewer, build-resolver, test-author and the
+per-stack specialists); the series' methodology agents — the ei2
+customizations and the platform reviewers — ship with each companion
+**Beautiful pack's plugin**: a repo minted from a kit installs its matching
+pack to pick them up, so one wave of agents never forks into every template.
 
 | Directory | Content | Status |
 | --- | --- | --- |
