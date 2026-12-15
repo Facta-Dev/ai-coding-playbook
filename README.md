@@ -459,6 +459,7 @@ use, not authored here.
 | [matiasbaglieri/terrain](https://github.com/matiasbaglieri/terrain) | Agent tooling: RTK-style read/grep, skills and codegraph wiring |
 | [Facta-Dev/OmniRoute](https://github.com/Facta-Dev/OmniRoute) | Model/gateway routing dashboard (private working copy of [diegosouzapw/OmniRoute](https://github.com/diegosouzapw/OmniRoute)) |
 | [contextzero/repomix](https://github.com/contextzero/repomix) | Private working copy of [yamadashy/repomix](https://github.com/yamadashy/repomix) with local changes on `main` |
+| [Facta-Dev/the-architect](https://github.com/Facta-Dev/the-architect) | Maintained fork of [soyenriquerocha/the-architect](https://github.com/soyenriquerocha/the-architect) (upstream wired as `remote upstream`; sync fast-forward, bugs fixed here and PR'd upstream) — the blueprint meta-agent the kit's [`blueprint`](kit/skills/blueprint/) skill adapts |
 
 ### 4.3 Reference clones (upstream, read-only)
 
