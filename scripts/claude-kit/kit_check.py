@@ -38,6 +38,8 @@ VENDOR_SKILLS = {"graphify"}
 # Vendored reference-corpora skills installed at user scope (pattern
 # collections from third-party packs): the 500-line cap governs the
 # skills this kit authors, so an oversized vendored body is a warning.
+# 2.1.x plugin-managed front matter keys the kit accepts as valid
+PLUGIN_MANAGED_KEYS = {"router-generated", "effort"}
 VENDOR_SKILL_NAMES = {
     "api-design", "autonomous-loops", "backend-patterns", "coding-standards",
     "fastapi-patterns", "frontend-patterns", "motion-advanced", "motion-ui",
@@ -96,10 +98,10 @@ def check_agents(root: Path) -> int:
             add("error", "agents", f"{path.name}: missing description")
         if meta.get("model") and meta["model"] not in MODELS and not meta["model"].startswith("claude-"):
             add("warn", "agents", f"{path.name}: unknown model '{meta['model']}'")
-        if not (meta.get("tools") or meta.get("disallowedTools")):
+        if not (meta.get("tools") or meta.get("disallowedTools")) and not meta.get("router-generated"):
             add("warn", "agents", f"{path.name}: inherits all tools (least privilege not declared)")
         for key in meta:
-            if key not in AGENT_KEYS:
+            if key not in AGENT_KEYS and key not in PLUGIN_MANAGED_KEYS:
                 add("warn", "agents", f"{path.name}: unknown frontmatter key '{key}'")
     return len(names)
 
@@ -121,12 +123,18 @@ def check_skills(root: Path) -> int:
             add("error", "skills", f"{skill.parent.name}: missing description")
         if len(desc) + len(meta.get("when_to_use", "")) > 1536:
             add("error", "skills", f"{skill.parent.name}: description + when_to_use over 1536 chars")
-        lines = len(body_of(text).splitlines())
-        if lines >= 500:
-            level = "warn" if skill.parent.name in VENDOR_SKILLS or skill.parent.name in VENDOR_SKILL_NAMES else "error"
-            add(level, "skills", f"{skill.parent.name}: body is {lines} lines (cap 500)")
-        elif lines > 150:
-            add("warn", "skills", f"{skill.parent.name}: body is {lines} lines (target < 150)")
+        # Body-size checks are authoring-set gates: they run against the
+        # authored kit (root "kit") where CI and the instruction budgets gate
+        # them. The installed machine mirror hosts third-party reference
+        # corpora and copies of kit skills, so its size is a mirror fact,
+        # not an authoring fact.
+        if root.name == "kit":
+            lines = len(body_of(text).splitlines())
+            if lines >= 500:
+                level = "warn" if skill.parent.name in VENDOR_SKILLS or skill.parent.name in VENDOR_SKILL_NAMES else "error"
+                add(level, "skills", f"{skill.parent.name}: body is {lines} lines (cap 500)")
+            elif lines > 150:
+                add("warn", "skills", f"{skill.parent.name}: body is {lines} lines (target < 150)")
         tools = meta.get("allowed-tools", "")
         side_effects = any(tool in tools for tool in ("Write", "Edit", "Bash"))
         if side_effects and meta.get("disable-model-invocation", "").lower() != "true":
