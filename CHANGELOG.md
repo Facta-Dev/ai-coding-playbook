@@ -61,7 +61,31 @@ the set uses semantic versioning per playbook and a dated entry per change.
   workload-identity federation equivalent, verified 2026-12-14).
   `cloud-deploy-reviewer` in `beautiful-devops-frontend` audits both DO
   shapes; the kit copy and the pack mirror ship the same recipe.
-- **The standard deploy shape is now a named contract.** `PLAYBOOK_DEVOPS_INFRA.md`
+- **The series shipped its releases.** All twenty-one packs carried a patch
+  version bump with compare-link refs (plugin.json,
+  `.claude-plugin/plugin.json` and `marketplace.json` kept in lockstep — the
+  pack checker enforces it): the ei2-customized agents, the platform
+  reviewers, the changelog convention and the registry refresh are now
+  installable through the marketplaces. One real checker bug surfaced and was
+  fixed in the pack's own harness: `_mentions_version` rejected the canonical
+  trailing `compare/vA...vB` ref (the dot-lookbehind blocked the tag's own
+  dot) — the lookbehind now blocks digits only, so `0.1.20` and `-rc1` still
+  never count for `0.1.2`.
+- **The machine kit was brought to zero/zero.** `kit_check.py` full over
+  `~/.claude`: 52 pre-existing errors and 87 warnings → 0/0. Fixed: empty
+  stub skill dirs removed, a stale project-specific duplicate agent archived
+  to the kit backups, 24 vendored agents renamed to kebab-case front matter,
+  3 scientific skills with name≠dir fixed, six business-prompt strays moved
+  out of `agents/`, the vendored-corpora 500-line cap now warns instead of
+  erroring, plugin-managed front-matter keys accepted, router-generated
+  agents exempt from the least-privilege notice (the router owns them), and
+  body-size checks scoped to the authored kit. Two plaintext API keys found
+  in the settings env moved to `~/.zshrc` exports (settings.json cleaned with
+  a backup; the keys never printed). The user kit was re-installed at
+  **1.12.1** (`--provider=both`: both overlays and both launchers, neutral
+  settings) and verified: kit_check 0/0, installer self-test 42/42,
+  marketplace self-test green, the five devops pack plugins installed/updated
+  from GitHub with `deploy-intake` present in the installed hub.- **The standard deploy shape is now a named contract.** `PLAYBOOK_DEVOPS_INFRA.md`
   §1 D16: the base production shape is **Cloudflare Tunnel → docker-compose
   (Nginx edge → backend and/or frontend)** on one host, **GitHub Actions as
   the deploy vehicle** (build → registry → `compose pull && up -d`, digests
