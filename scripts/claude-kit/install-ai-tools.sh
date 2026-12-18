@@ -146,19 +146,30 @@ install_rtk() {
     case "$(uname -m)" in x86_64) arch=x86_64 ;; aarch64|arm64) arch=aarch64 ;; esac
     if [[ "$(uname -s)" == "Linux" && -n "$arch" ]] && ! command -v rtk >/dev/null 2>&1; then
       if command -v gh >/dev/null 2>&1; then
-        local rel tag tmp
+        local rel tag tmp_dir tmp
         rel=$(gh api repos/rtk-ai/rtk/releases/latest --jq .tag_name 2>/dev/null || true)
         tag="${rel:-v1.2.1}"
-        tmp="$(mktemp -d)/rtk.tar.gz"
-        if gh release download "$tag" --repo rtk-ai/rtk \
-             --pattern "rtk-${arch}-unknown-linux-musl.tar.gz" \
-             --dir "$(dirname "$tmp")" >/dev/null 2>&1 \
-           && tar -xzf "$(dirname "$tmp")/rtk-${arch}-unknown-linux-musl.tar.gz" \
-                -C "$(dirname "$tmp")" rtk 2>/dev/null; then
-          install -m 755 "$(dirname "$tmp")/rtk" "$HOME/.local/bin/rtk"
-          say "rtk $(rtk --version 2>/dev/null | awk '{print $2}') installed from rtk-ai/rtk release (linux musl)"
+        tmp_dir="$(mktemp -d)"
+        tmp="$tmp_dir/rtk.tar.gz"
+        # --dry-run must not install: the preview prints the commands and the
+        # temp dir is cleaned in every path (2026-12-18: a preview run left
+        # rtk 1.4.0 installed for real).
+        if [[ "$DRY_RUN" -eq 1 ]]; then
+          rm -rf "$tmp_dir"
+          echo "+ gh release download $tag --repo rtk-ai/rtk --pattern rtk-${arch}-unknown-linux-musl.tar.gz --dir <tmp>"
+          echo "+ tar -xzf <tmp>/rtk-${arch}-unknown-linux-musl.tar.gz -C <tmp> rtk"
+          echo "+ install -m 755 <tmp>/rtk $HOME/.local/bin/rtk"
         else
-          warn "could not download rtk linux binary — falling back to the npm wrapper"
+          if gh release download "$tag" --repo rtk-ai/rtk \
+               --pattern "rtk-${arch}-unknown-linux-musl.tar.gz" \
+               --dir "$tmp_dir" >/dev/null 2>&1 \
+             && tar -xzf "$tmp" -C "$tmp_dir" rtk 2>/dev/null; then
+            install -m 755 "$tmp_dir/rtk" "$HOME/.local/bin/rtk"
+            say "rtk $(rtk --version 2>/dev/null | awk '{print $2}') installed from rtk-ai/rtk release (linux musl)"
+          else
+            warn "could not download rtk linux binary — falling back to the npm wrapper"
+          fi
+          rm -rf "$tmp_dir"
         fi
       fi
     fi
@@ -353,30 +364,45 @@ install_codebase_memory() {
   # (the marketplace clone times out on a first install), and the vendor's own
   # `install` wires hooks and instructions beyond the MCP server.
   if ! command -v codebase-memory-mcp >/dev/null 2>&1; then
+    # Pinned: 0.13.0's -portable Linux builds are static (no glibc floor), so a
+    # fresh Ubuntu 24.04 (glibc 2.39) boots them — the rolling non-portable
+    # assets stopped at glibc 2.43 and silently failed to start. "latest" is
+    # out: the version-echo below discarded stderr, so a dead binary printed
+    # an empty version and the bootstrap stayed green.
+    local cbm_version="0.13.0"
     local asset
     case "$(uname -s)-$(uname -m)" in
-      Linux-x86_64)  asset=codebase-memory-mcp-linux-amd64.tar.gz ;;
-      Linux-aarch64) asset=codebase-memory-mcp-linux-arm64.tar.gz ;;
-      Darwin-x86_64) asset=codebase-memory-mcp-darwin-amd64.tar.gz ;;
-      Darwin-arm64)  asset=codebase-memory-mcp-darwin-arm64.tar.gz ;;
+      Linux-x86_64)  asset="codebase-memory-mcp-linux-amd64-portable.tar.gz" ;;
+      Linux-aarch64) asset="codebase-memory-mcp-linux-arm64-portable.tar.gz" ;;
+      Darwin-x86_64) asset="codebase-memory-mcp-darwin-amd64.tar.gz" ;;
+      Darwin-arm64)  asset="codebase-memory-mcp-darwin-arm64.tar.gz" ;;
       *) warn "codebase-memory: no prebuilt release for $(uname -s)-$(uname -m)"; return;;
     esac
     if [[ "$DRY_RUN" -eq 1 ]]; then
-      echo "+ curl -fsSL https://github.com/DeusData/codebase-memory-mcp/releases/latest/download/$asset | tar -xz -C \$HOME/.local/bin codebase-memory-mcp"
+      echo "+ curl -fsSL https://github.com/DeusData/codebase-memory-mcp/releases/download/v$cbm_version/$asset | tar -xz -C \$HOME/.local/bin codebase-memory-mcp"
+      echo "+ codebase-memory-mcp --version   # must answer, or the step fails"
       echo "+ merge mcpServers.codebase-memory-mcp (env CBM_STARTUP_TIMEOUT_MS=90000) into \$HOME/.claude.json"
       echo "+ set env.MCP_TIMEOUT=180000 in \$HOME/.claude/settings.json when absent"
       return
     fi
-    local tmp; tmp="$(mktemp -d)"
+    local tmp_dir; tmp_dir="$(mktemp -d)"
     if curl -fsSL --max-time 600 \
-         "https://github.com/DeusData/codebase-memory-mcp/releases/latest/download/$asset" \
-         -o "$tmp/$asset" \
-       && tar -xzf "$tmp/$asset" -C "$tmp" codebase-memory-mcp; then
+         "https://github.com/DeusData/codebase-memory-mcp/releases/download/v$cbm_version/$asset" \
+         -o "$tmp_dir/$asset" \
+       && tar -xzf "$tmp_dir/$asset" -C "$tmp_dir" codebase-memory-mcp; then
       mkdir -p "$HOME/.local/bin"
-      install -m 755 "$tmp/codebase-memory-mcp" "$HOME/.local/bin/codebase-memory-mcp"
-      say "codebase-memory-mcp $(codebase-memory-mcp --version 2>/dev/null | awk '{print $2}') installed"
+      install -m 755 "$tmp_dir/codebase-memory-mcp" "$HOME/.local/bin/codebase-memory-mcp"
+      rm -rf "$tmp_dir"
+      local shown; shown="$(codebase-memory-mcp --version 2>/dev/null || true)"
+      if [[ -n "$shown" ]]; then
+        say "codebase-memory-mcp $shown installed"
+      else
+        warn "codebase-memory-mcp installed but does not answer --version — the MCP will not connect; failing the step"
+        FAILED=1
+      fi
     else
-      warn "codebase-memory: release download failed"
+      rm -rf "$tmp_dir"
+      warn "codebase-memory: release download failed (v$cbm_version $asset)"
       FAILED=1
       return
     fi
@@ -483,11 +509,13 @@ install_codegraph() {
       if curl -fsSL --max-time 60 \
            https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh \
            -o "$tmp" && sh "$tmp"; then
-        :
+        rm -f "$tmp"
       else
+        rm -f "$tmp"
+        warn "codegraph: installer script download failed"
         FAILED=1
+        return
       fi
-      rm -f "$tmp"
     fi
   fi
   if ! command -v codegraph >/dev/null 2>&1; then
@@ -618,13 +646,14 @@ PY
 
 # install_knowledge_sync — memory-first rule + post-edit codegraph/graphify sync hook.
 install_knowledge_sync() {
-  mkdir -p "$CLAUDE_DIR/rules" "$CLAUDE_DIR/hooks"
   if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "+ mkdir -p $CLAUDE_DIR/rules $CLAUDE_DIR/hooks"
     echo "+ cp -f $ROOT_DIR/kit/rules/memory-ops.md $CLAUDE_DIR/rules/"
     echo "+ cp -f $ROOT_DIR/scripts/hooks/knowledge-sync.sh $CLAUDE_DIR/hooks/"
     echo "+ merge the knowledge-sync hook into $SETTINGS"
     return
   fi
+  mkdir -p "$CLAUDE_DIR/rules" "$CLAUDE_DIR/hooks"
   if [[ -f "$ROOT_DIR/kit/rules/memory-ops.md" ]]; then
     cp -f "$ROOT_DIR/kit/rules/memory-ops.md" "$CLAUDE_DIR/rules/memory-ops.md"
     say "install-knowledge-sync: rule installed"
@@ -653,12 +682,13 @@ install_knowledge_sync() {
 # repo's .claude/costs.json. Repo wiring is configure-repo.sh; this installs
 # the user-scope copy and the Stop entry so the accounting is always on.
 install_cost_sync() {
-  mkdir -p "$CLAUDE_DIR/hooks"
   if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "+ mkdir -p $CLAUDE_DIR/hooks"
     echo "+ cp -f $ROOT_DIR/scripts/hooks/cost-sync.sh $CLAUDE_DIR/hooks/"
     echo "+ merge the cost-sync Stop hook into $SETTINGS"
     return
   fi
+  mkdir -p "$CLAUDE_DIR/hooks"
   if [[ -f "$ROOT_DIR/scripts/hooks/cost-sync.sh" ]]; then
     cp -f "$ROOT_DIR/scripts/hooks/cost-sync.sh" "$CLAUDE_DIR/hooks/cost-sync.sh"
     chmod +x "$CLAUDE_DIR/hooks/cost-sync.sh"
