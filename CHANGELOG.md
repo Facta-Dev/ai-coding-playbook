@@ -76,6 +76,16 @@ the set uses semantic versioning per playbook and a dated entry per change.
   `PLAYBOOK_BLUEPRINT.md`'s companion table. Both changes went upstream as
   PRs from the fork (comment-sync + provider-neutral agents).
 
+- **Installer fixes from a clean-server bootstrap** (2026-12-15/18):
+  `install-ai-tools.sh --dry-run` no longer installs for real — the rtk linux
+  download path is preview-gated, the hooks/rules `mkdir` moved after the
+  gate, and every release-tarball temp dir is removed in every path;
+  `codebase-memory-mcp` on Linux now installs the **-portable (static)
+  build pinned to v0.13.0** (its rolling linux asset began requiring glibc
+  2.43 — Ubuntu 24.04 ships 2.39, and the discarded-stderr version echo hid
+  the dead binary behind a green bootstrap) and the step fails loudly unless
+  the installed binary answers `--version`.
+
 - **The routing policy changed: every class runs on the open-source Ollama
   workhorse.** `kit/model-router.json` routes `debugging`/review to
   `sonnet`/`high` alongside `implementation` (`sonnet`/`medium`) — the
