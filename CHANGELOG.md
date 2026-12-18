@@ -3,6 +3,18 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-18 — 1.12.2
+
+### Added
+- The SDD branch and worktree cadence (MASTER_PART2 §4.12 — new heading,
+  observability/cost/security renumbered to 4.13/4.14/4.15; CC rule 5
+  points at it): features run planning → executing → checking → done as
+  TDD slices on a branch living in a `.claude/worktrees/<feature>/`
+  worktree; every SDD step ends committed and pushed to the feature
+  branch; consolidation into `dev` happens through a PR at *done*
+  (spec-verified, gates green), and `main` receives tested states only
+  through a second PR — no direct pushes to `main`, ever.
+
 ## 2026-12-14 — 1.12.1
 
 ### Added

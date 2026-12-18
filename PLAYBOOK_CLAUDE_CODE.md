@@ -49,7 +49,10 @@ The rules that carry the whole file:
 4. **Spec before code, test before implementation.** Artifacts and test runs are
    the evidence, not chat history.
 5. **One work unit, one worktree, one owner.** Parallel sessions never edit the
-   same files at once.
+   same files at once. The SDD branch cadence (§4.12 of MASTER_PART2): the
+   worktree lives under `.claude/worktrees/<feature>/`; every SDD step ends
+   committed and pushed to the feature branch; consolidation into `dev` and
+   `main` happens only through PRs.
 6. **Coordination state lives outside the working tree** and is shared by all
    worktrees.
 7. **Everything learned is captured, triaged and promoted deliberately** up a
