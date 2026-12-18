@@ -1,0 +1,226 @@
+- generic [active] [ref=f17e1]:
+  - generic [ref=f17e3]:
+    - navigation [ref=f17e4]:
+      - link "Go to homepage" [ref=f17e5] [cursor=pointer]:
+        - /url: /
+        - img "FACTA logo" [ref=f17e6]
+        - generic [ref=f17e7]: FACTA
+      - generic [ref=f17e8]:
+        - button "Services" [ref=f17e10] [cursor=pointer]
+        - button "Products" [ref=f17e14] [cursor=pointer]
+        - button "Resources" [ref=f17e18] [cursor=pointer]
+        - button "EN" [ref=f17e22] [cursor=pointer]
+      - link "Let's Talk" [ref=f17e29] [cursor=pointer]:
+        - /url: /contact
+    - main [ref=f17e33]:
+      - generic [ref=f17e34]:
+        - navigation [ref=f17e37]:
+          - link "Home" [ref=f17e38] [cursor=pointer]:
+            - /url: /
+          - generic [ref=f17e39]: ›
+          - generic [ref=f17e40]: Services
+        - generic [ref=f17e43]:
+          - paragraph [ref=f17e44]: Services
+          - heading "Services, from first decision to production" [level=1] [ref=f17e46]
+          - paragraph [ref=f17e47]: Every engagement FACTA ships — fractional CAIO leadership, board-ready AI strategy, multi-agent systems, workflow automation and legacy rebuilds, plus the enterprise and startup solutions behind them. One accountable owner per engagement, and every one of them ends in production.
+      - generic [ref=f17e49]:
+        - generic [ref=f17e50]:
+          - paragraph [ref=f17e51]: Services
+          - paragraph [ref=f17e53]: "Five engagements that take an AI decision all the way to production: fractional C-suite leadership, a four-week strategy reset, multi-agent systems, workflow automation, and the 90-day legacy rebuild — each ending with full ownership in your team."
+          - generic [ref=f17e54]:
+            - button [ref=f17e55] [cursor=pointer]:
+              - paragraph [ref=f17e56]: Service 1
+              - heading "Fractional CAIO" [level=3] [ref=f17e57]
+              - paragraph [ref=f17e58]: Embedded C-suite AI leadership that ships one real AI use case in production in 4–8 weeks — then hands the roadmap, governance and ownership to your team.
+              - generic [ref=f17e59]: Learn more
+            - button [ref=f17e62] [cursor=pointer]:
+              - paragraph [ref=f17e63]: Service 2
+              - heading "AI Strategy & Governance" [level=3] [ref=f17e64]
+              - paragraph [ref=f17e65]: "A board-ready AI strategy in four weeks: prioritized opportunities, architecture decisions and governance legal can approve — built by consultants who actually ship."
+              - generic [ref=f17e66]: Learn more
+            - button [ref=f17e69] [cursor=pointer]:
+              - paragraph [ref=f17e70]: Service 3
+              - heading "Multi-Agent Systems" [level=3] [ref=f17e71]
+              - paragraph [ref=f17e72]: Production-grade multi-agent systems that automate real workflows end to end — clear roles, controlled tools, guardrails and evaluation built in.
+              - generic [ref=f17e73]: Learn more
+            - button [ref=f17e76] [cursor=pointer]:
+              - paragraph [ref=f17e77]: Service 4
+              - heading "AI Workflow Automation" [level=3] [ref=f17e78]
+              - paragraph [ref=f17e79]: AI-powered workflows that run your day-to-day operations — without more headcount or babysitting.
+              - generic [ref=f17e80]: Learn more
+            - button [ref=f17e83] [cursor=pointer]:
+              - paragraph [ref=f17e84]: Service 5
+              - heading "FACTA Rebuild" [level=3] [ref=f17e85]
+              - paragraph [ref=f17e86]: "Legacy restoration and reimplementation in 90 days: obsolete platforms and unstable monoliths rebuilt as hexagonal architectures — Rust or Python, React, native mobile."
+              - generic [ref=f17e87]: Learn more
+        - generic [ref=f17e90]:
+          - paragraph [ref=f17e91]: Solutions
+          - paragraph [ref=f17e93]: "FACTA aimed at how your company ships: enterprise AI operations that work in production, startup speed without the CAIO salary, and a senior engineer embedded to deploy inside your environment."
+          - generic [ref=f17e94]:
+            - button [ref=f17e95] [cursor=pointer]:
+              - paragraph [ref=f17e96]: Service 6
+              - heading "Enterprise Solutions" [level=3] [ref=f17e97]
+              - paragraph [ref=f17e98]: Enterprise AI operations that work in production from day one — production-ready workflows running your business-critical processes.
+              - generic [ref=f17e99]: Learn more
+            - button [ref=f17e102] [cursor=pointer]:
+              - paragraph [ref=f17e103]: Service 7
+              - heading "Solutions for Startups" [level=3] [ref=f17e104]
+              - paragraph [ref=f17e105]: Your investors will ask about AI. We make sure you have a real answer — and a working system — before the next board meeting.
+              - generic [ref=f17e106]: Learn more
+            - button [ref=f17e109] [cursor=pointer]:
+              - paragraph [ref=f17e110]: Service 8
+              - heading "Forward Deployed Engineer" [level=3] [ref=f17e111]
+              - paragraph [ref=f17e112]: A senior Forward Deployed Engineer embedded with your team — building, shipping and handing off real AI software inside your environment.
+              - generic [ref=f17e113]: Learn more
+        - generic [ref=f17e116]:
+          - link "Talk to FACTA" [ref=f17e117] [cursor=pointer]:
+            - /url: mailto:matias@facta.dev
+          - button "Back to top" [ref=f17e118] [cursor=pointer]
+    - contentinfo [ref=f17e121]:
+      - generic [ref=f17e122]:
+        - generic [ref=f17e123]:
+          - generic [ref=f17e124]:
+            - generic [ref=f17e126]:
+              - img "FACTA logo" [ref=f17e127]
+              - generic [ref=f17e128]: FACTA
+            - paragraph [ref=f17e129]: From strategy to production.We ship. Not slides.
+          - generic [ref=f17e130]:
+            - generic [ref=f17e131]:
+              - paragraph [ref=f17e132]: Services
+              - list [ref=f17e133]:
+                - listitem [ref=f17e134]:
+                  - link "Fractional CAIO" [ref=f17e135] [cursor=pointer]:
+                    - /url: /services/fractional-caio
+                - listitem [ref=f17e136]:
+                  - link "AI Strategy" [ref=f17e137] [cursor=pointer]:
+                    - /url: /services/ai-strategy
+                - listitem [ref=f17e138]:
+                  - link "Multi-Agent Systems" [ref=f17e139] [cursor=pointer]:
+                    - /url: /services/multi-agent-systems
+                - listitem [ref=f17e140]:
+                  - link "AI Automation" [ref=f17e141] [cursor=pointer]:
+                    - /url: /services/ai-automation
+                - listitem [ref=f17e142]:
+                  - link "FACTA Rebuild" [ref=f17e143] [cursor=pointer]:
+                    - /url: /services/rebuild
+                - listitem [ref=f17e144]:
+                  - link "All services" [ref=f17e145] [cursor=pointer]:
+                    - /url: ""
+            - generic [ref=f17e146]:
+              - paragraph [ref=f17e147]: Products
+              - generic [ref=f17e148]:
+                - paragraph [ref=f17e149]: Platforms
+                - list "Platforms" [ref=f17e150]:
+                  - listitem [ref=f17e151]:
+                    - link "Ctx0" [ref=f17e152] [cursor=pointer]:
+                      - /url: /products/ctx0
+                  - listitem [ref=f17e153]:
+                    - link "Deino" [ref=f17e154] [cursor=pointer]:
+                      - /url: /products/deino
+                  - listitem [ref=f17e155]:
+                    - link "Staxis" [ref=f17e156] [cursor=pointer]:
+                      - /url: /products/staxis
+              - generic [ref=f17e157]:
+                - paragraph [ref=f17e158]: Whitelabel
+                - list "Whitelabel" [ref=f17e159]:
+                  - listitem [ref=f17e160]:
+                    - link "ReachPilot" [ref=f17e161] [cursor=pointer]:
+                      - /url: /products/reachpilot
+                  - listitem [ref=f17e162]:
+                    - link "Nest" [ref=f17e163] [cursor=pointer]:
+                      - /url: /products/nest
+                  - listitem [ref=f17e164]:
+                    - link "Talos" [ref=f17e165] [cursor=pointer]:
+                      - /url: /products/talos
+                  - listitem [ref=f17e166]:
+                    - link "v0ss" [ref=f17e167] [cursor=pointer]:
+                      - /url: /products/v0ss
+              - generic [ref=f17e168]:
+                - paragraph [ref=f17e169]: Self-hosted
+                - list "Self-hosted" [ref=f17e170]:
+                  - listitem [ref=f17e171]:
+                    - link "Enyo" [ref=f17e172] [cursor=pointer]:
+                      - /url: /products/enyo
+              - generic [ref=f17e173]:
+                - paragraph [ref=f17e174]: Packages
+                - list "Packages" [ref=f17e175]:
+                  - listitem [ref=f17e176]:
+                    - link "EI2" [ref=f17e177] [cursor=pointer]:
+                      - /url: /products/ei2
+                  - listitem [ref=f17e178]:
+                    - link "Package Builder" [ref=f17e179] [cursor=pointer]:
+                      - /url: /products/package-builder
+                  - listitem [ref=f17e180]:
+                    - link "Beautiful Suite" [ref=f17e181] [cursor=pointer]:
+                      - /url: /products/beautiful
+                  - listitem [ref=f17e182]:
+                    - link "AI Coding Playbook" [ref=f17e183] [cursor=pointer]:
+                      - /url: /products/ai-coding-playbook
+                  - listitem [ref=f17e184]:
+                    - link "cccost" [ref=f17e185] [cursor=pointer]:
+                      - /url: /products/cccost
+              - generic [ref=f17e186]:
+                - paragraph [ref=f17e187]: Open Source
+                - list "Open Source" [ref=f17e188]:
+                  - listitem [ref=f17e189]:
+                    - link "Terrain" [ref=f17e190] [cursor=pointer]:
+                      - /url: /products/terrain
+            - generic [ref=f17e191]:
+              - paragraph [ref=f17e192]: Company
+              - list [ref=f17e193]:
+                - listitem [ref=f17e194]:
+                  - link "About" [ref=f17e195] [cursor=pointer]:
+                    - /url: /about
+                - listitem [ref=f17e196]:
+                  - link "Contact" [ref=f17e197] [cursor=pointer]:
+                    - /url: /contact
+            - generic [ref=f17e198]:
+              - paragraph [ref=f17e199]: Resources
+              - list [ref=f17e200]:
+                - listitem [ref=f17e201]:
+                  - link "Case Studies" [ref=f17e202] [cursor=pointer]:
+                    - /url: /resources/case-studies
+                - listitem [ref=f17e203]:
+                  - link "Blog" [ref=f17e204] [cursor=pointer]:
+                    - /url: /blog
+                - listitem [ref=f17e205]:
+                  - link "Newsletter" [ref=f17e206] [cursor=pointer]:
+                    - /url: /resources/newsletter
+                - listitem [ref=f17e207]:
+                  - link "Live class" [ref=f17e208] [cursor=pointer]:
+                    - /url: /webinar
+                - listitem [ref=f17e209]:
+                  - link "Course" [ref=f17e210] [cursor=pointer]:
+                    - /url: /course
+            - generic [ref=f17e211]:
+              - paragraph [ref=f17e212]: Connect
+              - list [ref=f17e213]:
+                - listitem [ref=f17e214]:
+                  - link "LinkedIn" [ref=f17e215] [cursor=pointer]:
+                    - /url: https://www.linkedin.com/company/facta-dev
+                - listitem [ref=f17e216]:
+                  - link "Twitter/X" [ref=f17e217] [cursor=pointer]:
+                    - /url: https://x.com/FactaDev
+                - listitem [ref=f17e218]:
+                  - link "Email" [ref=f17e219] [cursor=pointer]:
+                    - /url: mailto:matias@facta.dev
+        - generic [ref=f17e220]:
+          - link "For Startups" [ref=f17e221] [cursor=pointer]:
+            - /url: /solutions/startups
+          - link "For Enterprise" [ref=f17e225] [cursor=pointer]:
+            - /url: /solutions/enterprise
+          - link "Forward-deploy AI" [ref=f17e229] [cursor=pointer]:
+            - /url: /solutions/forward-deploy-engineer
+        - generic [ref=f17e233]:
+          - paragraph [ref=f17e234]: © 2026 FACTA
+          - generic [ref=f17e235]:
+            - link "Privacy Policy" [ref=f17e236] [cursor=pointer]:
+              - /url: /privacy-policy
+            - link "Cookie Policy" [ref=f17e237] [cursor=pointer]:
+              - /url: /cookie-policy
+            - link "Terms of Service" [ref=f17e238] [cursor=pointer]:
+              - /url: /terms-of-service
+  - link "Email Matias" [ref=f17e239] [cursor=pointer]:
+    - /url: mailto:matias@facta.dev
+  - link "Email Matias" [ref=f17e243] [cursor=pointer]:
+    - /url: mailto:matias@facta.dev
