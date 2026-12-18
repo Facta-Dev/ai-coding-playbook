@@ -8,3 +8,10 @@ __pycache__/
 .claude/.costs.json.*
 graphify-out/
 .codegraph/
+ /.playwright-mcp/
+ /console-errors.log
+ /mega-*.png
+ /products-*.png
+ /product-*.png
+ /services-*.png
+ /services-page-snap.yml
