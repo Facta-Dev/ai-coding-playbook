@@ -72,20 +72,30 @@ class InstallTest(unittest.TestCase):
         self.install(*flags, "--check")
         self.assertFalse((self.repo / ".codex").exists())
         bin_dir = self.repo / ".local/bin"
-        self.assertEqual({p.name for p in bin_dir.iterdir()}, {"codex-ollama", "codex-openai"})
+        self.assertEqual({p.name for p in bin_dir.iterdir()},
+                         {"codex-ollama", "codex-openai", "codex-zai"})
         stub = bin_dir / "codex"
         stub.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\nexit 17\n')
         stub.chmod(0o755)
         for provider, model in (("openai", None), ("ollama", "glm-5.3-flash:cloud"),
-                                ("openai", "custom-model"), ("ollama", "other:cloud")):
+                                ("openai", "custom-model"), ("ollama", "other:cloud"),
+                                ("zai", "glm-5.4"), ("zai", "glm-5.4-v")):
             env = {"PATH": f"{bin_dir}:{os.environ['PATH']}"}
-            if model and "glm" not in model:
+            if model:
                 env[f"CODEX_{provider.upper()}_MODEL"] = model
             args = ["exec", "--ephemeral", "a prompt with $variables, 'quotes' and spaces"]
+            env["ZAI_API_KEY"] = env.get("ZAI_API_KEY", "test-key")
             result = subprocess.run([f"codex-{provider}", *args], text=True, env=env, capture_output=True)
             self.assertEqual(result.returncode, 17, result.stderr)
             expected = ["-c", f'model_provider="{provider}"']
-            if model:
+            if provider == "zai":
+                expected.extend([
+                    "-c", 'model_providers.zai.name="Z.AI GLM Coding Plan"',
+                    "-c", 'model_providers.zai.base_url="https://api.z.ai/api/v1"',
+                    "-c", 'model_providers.zai.env_key="ZAI_API_KEY"',
+                    "-c", 'model_providers.zai.wire_api="responses"',
+                ])
+            if model or provider == "zai":
                 expected.extend(["-c", f"model={model}"])
             self.assertEqual(result.stdout.splitlines(), expected + args)
 
