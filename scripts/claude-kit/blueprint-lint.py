@@ -375,18 +375,19 @@ def check_single_file_closure(text: str) -> None:
                 warn("M7", f"path appears only in Verify: {token}")
 
 
-def check_bundle(bundle: Path, text: str) -> None:
+def check_bundle(bundle: Path, text: str, codex: bool = False) -> None:
     tasks = read_tasks(bundle)
     if tasks:
         check_tasks(tasks, bundle)
         check_path_closure(tasks, bundle)
     workspace = bundle / "workspace"
-    for required in ("CLAUDE.md", "AGENTS.md", ".claude/settings.json"):
+    files = ("AGENTS.md",) if codex else ("CLAUDE.md", "AGENTS.md", ".claude/settings.json")
+    for required in files:
         if not (workspace / required).is_file():
             err("M7", f"workspace/{required} is missing")
     if list(workspace.rglob("commands")) if workspace.is_dir() else []:
         for path in workspace.rglob("commands"):
-            if ".claude" in path.parts:
+            if ".claude" in path.parts or (codex and ".codex" in path.parts):
                 err("M7", f"workspace emits a commands directory: {path.relative_to(bundle)}")
                 break
     if not list((bundle / "epics").glob("*.md")) if (bundle / "epics").is_dir() else True:
@@ -408,7 +409,7 @@ def check_text(text: str) -> dict[int, str]:
     return spans
 
 
-def lint(path: Path) -> tuple[list[str], list[str]]:
+def lint(path: Path, codex: bool = False) -> tuple[list[str], list[str]]:
     errors.clear()
     warnings.clear()
     if path.is_dir():
@@ -418,7 +419,7 @@ def lint(path: Path) -> tuple[list[str], list[str]]:
             return errors, warnings
         text = document.read_text(errors="replace")
         check_text(text)
-        check_bundle(path, text)
+        check_bundle(path, text, codex)
     else:
         text = path.read_text(errors="replace")
         check_text(text)
@@ -426,8 +427,8 @@ def lint(path: Path) -> tuple[list[str], list[str]]:
     return list(errors), list(warnings)
 
 
-def run(path: Path) -> int:
-    lint_errors, lint_warnings = lint(path)
+def run(path: Path, codex: bool = False) -> int:
+    lint_errors, lint_warnings = lint(path, codex)
     for message in lint_errors:
         print(f"ERROR {message}")
     for message in lint_warnings:
@@ -722,6 +723,7 @@ def main() -> int:
     parser.add_argument("path", nargs="?", help="blueprint file or bundle directory")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--self-test", action="store_true", help="run the built-in checks")
+    parser.add_argument("--codex", action="store_true", help="validate a native AGENTS.md workspace")
     args = parser.parse_args()
     if args.self_test:
         return self_test()
@@ -732,12 +734,12 @@ def main() -> int:
         print(f"blueprint-lint: ERROR — {path} does not exist", file=sys.stderr)
         return 2
     if args.json:
-        lint_errors, lint_warnings = lint(path)
+        lint_errors, lint_warnings = lint(path, args.codex)
         code = 2 if lint_errors else (1 if lint_warnings else 0)
         print(json.dumps({"path": str(path), "errors": lint_errors,
                           "warnings": lint_warnings, "exit": code}, indent=2))
         return code
-    return run(path)
+    return run(path, args.codex)
 
 
 if __name__ == "__main__":

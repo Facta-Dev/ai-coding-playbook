@@ -1,7 +1,7 @@
 {
   "set": "ai-coding-playbook",
   "manifestVersion": 1,
-  "updated": "2026-12-13",
+  "updated": "2026-12-28",
   "alwaysLoad": [
     "MASTER#3"
   ],
@@ -405,13 +405,14 @@
     {
       "id": "FRONTEND",
       "file": "PLAYBOOK_FRONTEND.md",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "layer": "client",
       "volatility": "medium",
       "owner": "client-platform",
       "depends_on": [
         "URLS",
-        "SECURITY"
+        "SECURITY",
+        "BACKEND"
       ],
       "appliesTo": {
         "paths": [
@@ -452,6 +453,234 @@
           "viewmodel",
           "sdk",
           "route"
+        ]
+      }
+    },
+    {
+      "id": "UI_UX",
+      "file": "PLAYBOOK_UI_UX.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "MASTER",
+        "FRONTEND",
+        "FRONTEND_MOBILE",
+        "DESKTOP_QT",
+        "DESKTOP_ELECTRON",
+        "CHROME_EXTENSION",
+        "URLS",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/components/**",
+          "src/design-system/**",
+          "src/views/**"
+        ],
+        "keywords": [
+          "ui",
+          "ux",
+          "accessibility",
+          "design system"
+        ]
+      }
+    },
+    {
+      "id": "UI_UX_PART2",
+      "file": "PLAYBOOK_UI_UX_PART2.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/components/**",
+          "src/design-system/**",
+          "src/views/**"
+        ],
+        "keywords": [
+          "ui",
+          "ux",
+          "accessibility",
+          "design system"
+        ]
+      }
+    },
+    {
+      "id": "AUTH_UI_UX",
+      "file": "PLAYBOOK_AUTH_UI_UX.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/auth/**"
+        ],
+        "keywords": [
+          "authentication",
+          "login",
+          "recovery"
+        ]
+      }
+    },
+    {
+      "id": "AUTH_UI_UX_PART2",
+      "file": "PLAYBOOK_AUTH_UI_UX_PART2.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "AUTH_UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/auth/**"
+        ],
+        "keywords": [
+          "authentication",
+          "login",
+          "recovery"
+        ]
+      }
+    },
+    {
+      "id": "USER_AUTH_UI_UX",
+      "file": "PLAYBOOK_USER_AUTH_UI_UX.md",
+      "version": "2.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/user/**",
+          "src/**/account/**"
+        ],
+        "keywords": [
+          "user",
+          "account",
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "id": "USER_AUTH_UI_UX_PART2",
+      "file": "PLAYBOOK_USER_AUTH_UI_UX_PART2.md",
+      "version": "2.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "USER_AUTH_UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/user/**",
+          "src/**/account/**"
+        ],
+        "keywords": [
+          "user",
+          "account",
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "id": "ADMIN_UI_UX",
+      "file": "PLAYBOOK_ADMIN_UI_UX.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "UI_UX",
+        "USER_AUTH_UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/admin/**"
+        ],
+        "keywords": [
+          "administrator",
+          "admin",
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "id": "ADMIN_UI_UX_PART2",
+      "file": "PLAYBOOK_ADMIN_UI_UX_PART2.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "ADMIN_UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/admin/**"
+        ],
+        "keywords": [
+          "administrator",
+          "admin",
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "id": "ADMIN_UI_UX_PART3",
+      "file": "PLAYBOOK_ADMIN_UI_UX_PART3.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "ADMIN_UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/admin/**"
+        ],
+        "keywords": [
+          "administrator",
+          "admin",
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "id": "LANDINGS_UI_UX",
+      "file": "PLAYBOOK_LANDINGS_UI_UX.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/landing*/**"
+        ],
+        "keywords": [
+          "landing",
+          "conversion",
+          "hero"
         ]
       }
     },
@@ -754,8 +983,14 @@
       "volatility": "fast",
       "owner": "client-platform",
       "depends_on": [
+        "MASTER",
+        "URLS",
+        "BACKEND",
+        "SECURITY",
+        "TESTS",
+        "AUDIT",
         "FRONTEND",
-        "SECURITY"
+        "DESKTOP_QT"
       ],
       "appliesTo": {
         "paths": [
@@ -1200,7 +1435,7 @@
     {
       "id": "CLI_RUST_PART2",
       "file": "PLAYBOOK_CLI_RUST_PART2.md",
-      "version": "1.2.0",
+      "version": "1.0.0",
       "layer": "client",
       "volatility": "medium",
       "owner": "client-platform",
@@ -1228,7 +1463,7 @@
     {
       "id": "CLI_RUST_PART3",
       "file": "PLAYBOOK_CLI_RUST_PART3.md",
-      "version": "1.2.0",
+      "version": "1.0.0",
       "layer": "client",
       "volatility": "medium",
       "owner": "client-platform",
@@ -1503,6 +1738,38 @@
           "addons",
           "store review",
           "browser release"
+        ]
+      }
+    },
+    {
+      "id": "UI_UX_DESKTOP",
+      "file": "PLAYBOOK_UI_UX_DESKTOP.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "medium",
+      "owner": "design-system + desktop + accessibility",
+      "depends_on": [
+        "MASTER",
+        "UI_UX",
+        "DESKTOP_QT",
+        "DESKTOP_ELECTRON",
+        "URLS",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "desktop/**",
+          "desktop-electron/**",
+          "desktop-gpui/**"
+        ],
+        "keywords": [
+          "desktop ui",
+          "design system",
+          "qt widgets",
+          "electron ui",
+          "accessibility"
         ]
       }
     }

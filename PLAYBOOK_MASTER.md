@@ -86,6 +86,11 @@ The rules that carry the whole file:
 | **CLAUDE_CODE** | `PLAYBOOK_CLAUDE_CODE.md` | The Claude Code kit: memory, agents, skills, hooks, switches, multi-session, SDD/TDD, learning loop | process | fast | Setting up or changing the kit; multi-session work |
 | **BLUEPRINT** | `PLAYBOOK_BLUEPRINT.md` | Pre-repo design: blueprint skill (six modes), validator + stack-researcher agents, blueprint/tasks templates, structural lint | process | fast | Designing a system or a change before code |
 | **FRONTEND** | `PLAYBOOK_FRONTEND.md` | React web/RN/extension MVVM + SDK, guards, layouts | client | medium | Web UI, shared ViewModels/SDK |
+| **UI_UX** | `PLAYBOOK_UI_UX.md` | Shared UI, interaction and accessibility contracts (split into `_PART<n>` companions) | client | fast | Reviewing any screen or design system |
+| **AUTH_UI_UX** | `PLAYBOOK_AUTH_UI_UX.md` | Authentication screens and flows (draft; split into `_PART<n>` companions) | client | fast | Designing sign-in, recovery or onboarding |
+| **USER_AUTH_UI_UX** | `PLAYBOOK_USER_AUTH_UI_UX.md` | Authenticated user experience (draft; split into `_PART<n>` companions) | client | fast | Building a signed-in user workspace |
+| **ADMIN_UI_UX** | `PLAYBOOK_ADMIN_UI_UX.md` | Administrator console (draft; split into `_PART<n>` companions) | client | fast | Designing administrative dashboards and actions |
+| **LANDINGS_UI_UX** | `PLAYBOOK_LANDINGS_UI_UX.md` | Landing pages and conversion (draft) | client | fast | Building a public landing page |
 | **FRONTEND_MOBILE** | `PLAYBOOK_FRONTEND_MOBILE.md` | React Native / Expo: Game · Market · Avatar variants, auth, push, device tiers | client | fast | RN mobile |
 | **MOBILE_ANDROID_KOTLIN** | `PLAYBOOK_MOBILE_ANDROID_KOTLIN.md` | Native Android, Kotlin/Compose, same variants | client | fast | Android native |
 | **MOBILE_IOS_SWIFT** | `PLAYBOOK_MOBILE_IOS_SWIFT.md` | Native iOS, Swift 6/SwiftUI in code, same variants | client | fast | iOS native |

@@ -3,6 +3,47 @@
 All notable changes to the playbook set. The format follows Keep a Changelog;
 the set uses semantic versioning per playbook and a dated entry per change.
 
+## 2026-12-27 — 1.13.0
+
+### Added
+
+- A per-project Codex CLI installer for the shared SDD/TDD workflow, recon,
+  advisor and code-scout. It bundles the SDD templates, preserves project
+  guidance and checks for conflicts before installing.
+- CI exercises preview, install, verification, repeat installs and collisions
+  in disposable projects.
+- Codex CLI usage examples cover CodeGraph MCP, Graphify queries, index
+  creation and refresh, and discovering and invoking installed plugin skills.
+- The five UI/UX plays join the root catalog and `manifest-codex.json`:
+  [`PLAYBOOK_UI_UX.md`](PLAYBOOK_UI_UX.md) (shared UI, interaction and
+  accessibility contracts), [`PLAYBOOK_AUTH_UI_UX.md`](PLAYBOOK_AUTH_UI_UX.md)
+  (authentication screens and flows),
+  [`PLAYBOOK_USER_AUTH_UI_UX.md`](PLAYBOOK_USER_AUTH_UI_UX.md) (the
+  authenticated user workspace), [`PLAYBOOK_ADMIN_UI_UX.md`](PLAYBOOK_ADMIN_UI_UX.md)
+  (the administrator console) and
+  [`PLAYBOOK_LANDINGS_UI_UX.md`](PLAYBOOK_LANDINGS_UI_UX.md) (public landing
+  pages and conversion) — the first four split into `_PART<n>` companions
+  (`UI_UX` also carries a `_DESKTOP` cross-platform companion).
+- The Codex user kit ships as the Codex twin of the claude kit:
+  [`kit/codex/`](kit/codex/) carries the sources — the provider launchers
+  [`bin/ollama-codex.sh`](kit/codex/bin/ollama-codex.sh) and
+  [`bin/openai-codex.sh`](kit/codex/bin/openai-codex.sh), installed as
+  `codex-ollama` (Ollama workhorse, per-run `CODEX_OLLAMA_MODEL`) and
+  `codex-openai` (the OpenAI login) — plus `agents/`, `skills/`,
+  `templates/` and `AGENTS-codex.md`;
+  [`scripts/codex-kit/`](scripts/codex-kit/) installs that kit
+  (`bootstrap-codex.sh`, `install-codex.py`, `install-ai-tools-codex.py`,
+  `configure-repo-codex.sh`, `generate-playbooks-codex.py`) and
+  `test_install-codex.py` guards it with 19 disposable-home regression tests.
+
+### Fixed
+
+- The 1.12.2 copy drift: the SDD-cadence rule 5 (branch-and-worktree cadence
+  → `MASTER_PART2` §4.12) had landed only in the root
+  [`PLAYBOOK_CLAUDE_CODE.md`](PLAYBOOK_CLAUDE_CODE.md) while all 16 kit copies
+  lacked it — silently synced this wave; all sixteen stacks carry the rule
+  again.
+
 ## 2026-12-18 — 1.12.2
 
 ### Added

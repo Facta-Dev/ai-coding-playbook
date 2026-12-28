@@ -21,23 +21,99 @@ the stack profiles, not the rules.
 
 ### Changelog
 
-Every change to this repository is recorded in
-[`CHANGELOG.md`](CHANGELOG.md) — Keep a Changelog format, dated entries,
-newest first (see `CLAUDE.md` for the convention). Latest, in one line: the
-DEVOPS delivery series completed the playbook set — three delivery plays
-(CLI, mobile, browser extension) plus the matching Beautiful packs, the
-series registry grown to twenty-one companions, a dual-provider launch pair
-(`claude-anthropic` / `claude-ollama`), evaluated skill packs (all nine eval
-cases score positive deltas — Δ +0.20 … +0.87 on the Ollama workhorse), and
-one ei2-customized methodology agent per companion pack (robustness, design
-critique, tool-surface, CLI ergonomics and release-listing agents —
-Facta-Dev customizations of
-[ei2](https://facta.dev/products/ei2) methodology agents under MIT; details
-in the changelog).
+[Version 1.13.0](CHANGELOG.md) adds a Codex CLI installation alongside
+Claude Code. It includes two provider commands, the shared workflows,
+stack-specific skills and agents, index hooks, plugin checks and a
+[Codex edition of every playbook](codex/README-codex.md).
 
 ---
 
 ## 0. Start here — the install decision tree
+
+| CLI | Ollama | Hosted provider | Setup |
+| --- | --- | --- | --- |
+| Codex | `codex-ollama` | `codex-openai` | [INSTALL-codex.md](INSTALL-codex.md) |
+| Claude Code | `claude-ollama` | `claude-anthropic` | [PLAYBOOK_INSTALL.md](PLAYBOOK_INSTALL.md) |
+
+### Codex CLI
+
+From this checkout, with Codex CLI, Git, Bash and Python 3.11+ on PATH,
+install the user kit and start with the provider you want.
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+bash scripts/codex-kit/bootstrap-codex.sh --dry-run
+bash scripts/codex-kit/bootstrap-codex.sh
+bash scripts/codex-kit/bootstrap-codex.sh --check
+codex-ollama -C /path/to/project
+# Or open an OpenAI session
+codex-openai -C /path/to/project
+```
+
+For the commands alone, use `--only launchers`. `codex-ollama` defaults to
+`glm-5.3-flash:cloud`. Set `CODEX_OLLAMA_MODEL` for a local model.
+`codex-openai` uses your OpenAI login and the configured model, with
+`CODEX_OPENAI_MODEL` as an optional override. Neither command changes bare
+`codex`. See [model selection and checks](CLAUDE_CODE_ROUTING_MODELS_OLLAMA-codex.md).
+
+The default install works offline. It renders ten skills, seven TOML roles,
+local templates, rules and hooks. Review new and changed commands in `/hooks`.
+If you already converted Claude files manually, see the
+[migration and backup procedure](INSTALL-codex.md#2-install-the-shared-user-kit).
+
+#### Workflows and stack templates
+
+Use `$blueprint` for design and `$recon` for a multi-file question. For
+delivery, follow `$spec-new` → `$spec-clarify` → `$spec-plan` → `$spec-tasks` →
+`$tdd-cycle` → `$spec-verify`. Use `$retro` and `$kit-audit` for maintenance.
+
+Add the matching stack to an existing project. Replace `golang` with one of
+the [sixteen stack names](#32-per-stack-kits). Use `--stack-only` with
+the shared user kit. Omit that flag to include the shared workflows in a
+standalone project installation. Existing `AGENTS.md` and Claude files stay
+in place.
+
+```bash
+python3 scripts/codex-kit/install-codex.py /path/to/project --stack golang --stack-only
+python3 scripts/codex-kit/install-codex.py /path/to/project --stack golang --stack-only --check
+```
+
+Open `/skills` to inspect the workflows. `$playbooks` routes the selected stack
+to the [Codex catalog](codex/README-codex.md) and
+[manifest](manifest-codex.json). See also the [Codex operating guide](codex/playbooks/PLAYBOOK_CLAUDE_CODE-codex.md).
+
+#### Graphs, tools and plugins
+
+```bash
+bash scripts/codex-kit/bootstrap-codex.sh --full --dry-run
+bash scripts/codex-kit/bootstrap-codex.sh --full
+python3 scripts/codex-kit/install-ai-tools-codex.py --index /path/to/project
+bash scripts/codex-kit/bootstrap-codex.sh --full --check
+python3 scripts/codex-kit/verify-codex.py --hooks /path/to/project
+```
+
+The full setup registers missing MCP servers, installs dependencies and uses
+Codex marketplaces for the plugin inventory. Use `--local --dir ../work` for
+existing skill-pack clones. Check `/plugins` and `/mcp`, then invoke enabled
+skills by their published name, for example `$beautiful-python:python-review`.
+
+Use CodeGraph for callers and impact, and Graphify for relationships across
+modules. After approval, edit and stop hooks refresh existing indexes. The
+usage hook records provider-reported tokens by model in
+`.codex/costs-codex.json`. A successful install checks registration. Review
+hook trust and test the specific plugin capabilities you use.
+
+```bash
+codegraph explore plugin_index enabled_plugin_roots -p .
+graphify query "plugin_index" --budget 300
+```
+
+See the [script reference](scripts/codex-kit/README-codex.md),
+[Codex skills](https://learn.chatgpt.com/docs/build-skills),
+[subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) and
+[hook protocol](https://developers.openai.com/codex/hooks/).
+
+### Claude Code CLI
 
 One command reads the machine and walks the tree (shell only, zero model
 tokens; `--dry-run` previews the plan without touching anything):
@@ -102,6 +178,10 @@ Flags, groups, verification and rollback: [PLAYBOOK_INSTALL.md](PLAYBOOK_INSTALL
 
 ## Architecture diagrams
 
+The diagrams below describe the Claude Code installation. The
+[Codex operating guide](codex/playbooks/PLAYBOOK_CLAUDE_CODE-codex.md)
+maps each responsibility to the Codex commands, directories and hooks.
+
 The repository ships its own diagram set under [`docs/architecture/`](docs/architecture/),
 rendered with [Archify](https://github.com/tt-a1i/archify). Nine entries: each is a standalone
 explorable HTML page, paired with its source JSON and an SVG export. Full source and
@@ -141,9 +221,9 @@ sibling's `docs/architecture/README.md`, for example
 - **Tests are audit evidence.** The suite is designed so the same artifacts
   serve SOC 2 / ISO 27001 control evidence — not a separate compliance
   exercise bolted on later.
-- **Several `claude` sessions run in parallel**, so every repo carries the
-  Claude Code implementation kit: rules, agents, skills, hooks, permissions,
-  memory and the collaboration protocol ([`PLAYBOOK_CLAUDE_CODE.md`](PLAYBOOK_CLAUDE_CODE.md)).
+- **Parallel sessions** use explicit ownership and shared evidence. See the
+  [Codex workflow](codex/playbooks/PLAYBOOK_CLAUDE_CODE_PART2-codex.md)
+  and [Claude Code workflow](PLAYBOOK_CLAUDE_CODE.md).
 - **Conventional commits, English code and comments**, traceability over a
   clean tree: everything the work produced is committed (assets, prompts,
   logs, costs).
@@ -154,7 +234,15 @@ sibling's `docs/architecture/README.md`, for example
 
 ## 2. Plugins
 
-Baseline, enabled globally in `~/.claude/settings.json` — every machine:
+Codex uses [its marketplace installer](scripts/codex-kit/install-plugins-codex.py).
+The inventory covers the four public baseline entries, Understand Anything,
+the 21 Beautiful packs and twelve additional plugins. The private
+`nanobanana@creding-plugins` entry requires a separately supplied marketplace.
+Use `--only base`, `--only beautiful`, `--only packs` or a list of marketplace
+names. The Codex launchers own provider selection regardless of Claude router
+plugin availability.
+
+The following table describes the Claude Code baseline in `~/.claude/settings.json`.
 
 | Plugin | Marketplace | What it gives us |
 | --- | --- | --- |
@@ -189,6 +277,11 @@ never duplicate a baseline plugin in a project file.
 
 ## 3. Standard playbooks
 
+For Codex, open the [complete catalog](codex/README-codex.md) or
+[master playbook](codex/playbooks/PLAYBOOK_MASTER-codex.md). Each shared
+file below has a matching `{file}-codex.md` edition. Follow the
+[Codex maintenance guide](NEW_UPDATE_PLAYBOOK-codex.md) to update both sets.
+
 | File | Governs | Use when |
 | --- | --- | --- |
 | [`PLAYBOOK_MASTER.md`](PLAYBOOK_MASTER.md) | Master index: catalog, precedence, cross-playbook invariants, Claude Code operating model, graphs, maintenance | First read of a session; resolving a conflict between playbooks |
@@ -214,6 +307,11 @@ never duplicate a baseline plugin in a project file.
 | [`PLAYBOOK_DESKTOP_GPUI.md`](PLAYBOOK_DESKTOP_GPUI.md) | GPU-accelerated Rust desktop on GPUI: entities/views/elements, foreground threading, platform adapters, packaging/signing/updates | Rust desktop apps (Windows · Linux · macOS) |
 | [`PLAYBOOK_CLI.md`](PLAYBOOK_CLI.md) | Cross-platform terminal CLI/TUI: headless core + many frontends, stdout/stderr and exit-code contracts, PTY tests, signing and updates | Any CLI/TUI product |
 | [`PLAYBOOK_CLI_RUST.md`](PLAYBOOK_CLI_RUST.md) | Rust enterprise CLI/TUI: ratatui/crossterm TUI, deterministic print/json/stream-json modes, exit-code contract, Linux/macOS/Windows adapters, signed updates | Any Rust terminal product |
+| [`PLAYBOOK_UI_UX.md`](PLAYBOOK_UI_UX.md) | Shared UI, interaction and accessibility contracts (split into `_PART<n>` companions) | Reviewing any screen or design system |
+| [`PLAYBOOK_AUTH_UI_UX.md`](PLAYBOOK_AUTH_UI_UX.md) | Authentication screens and flows (draft; split into `_PART<n>` companions) | Designing sign-in, recovery or onboarding |
+| [`PLAYBOOK_USER_AUTH_UI_UX.md`](PLAYBOOK_USER_AUTH_UI_UX.md) | Authenticated user experience (draft; split into `_PART<n>` companions) | Building a signed-in user workspace |
+| [`PLAYBOOK_ADMIN_UI_UX.md`](PLAYBOOK_ADMIN_UI_UX.md) | Administrator console (draft; split into `_PART<n>` companions) | Designing administrative dashboards and actions |
+| [`PLAYBOOK_LANDINGS_UI_UX.md`](PLAYBOOK_LANDINGS_UI_UX.md) | Landing pages and conversion (draft) | Building a public landing page |
 | [`PLAYBOOK_FRONTEND_MOBILE.md`](PLAYBOOK_FRONTEND_MOBILE.md) | Mobile frontend on React Native + Expo: variants, device classes, quality governor, scene engines, push | Any RN/Expo app |
 | [`PLAYBOOK_MOBILE_ANDROID_KOTLIN.md`](PLAYBOOK_MOBILE_ANDROID_KOTLIN.md) | Native Android on Kotlin + Compose: Gradle module graph, UDF, Navigation 3, FCM, ARCore | Any native Android app |
 | [`PLAYBOOK_MOBILE_IOS_SWIFT.md`](PLAYBOOK_MOBILE_IOS_SWIFT.md) | Native iOS on Swift 6 + SwiftUI written as code: Swift packages, Observation/MVVM, APNs, StoreKit, scene engines, App Store | Any native iOS app |
@@ -266,8 +364,10 @@ are listed by that entry and ship with it.
 
 ### 3.1 User-scope kit and install path
 
-[`kit/`](kit/) is the canonical user-scope (`~/.claude`) layer, versioned here so a new
-machine is one command away; [`scripts/claude-kit/`](scripts/claude-kit/) is the install layer.
+[`kit/`](kit/) holds shared templates, workflows and the Claude Code user kit.
+[`kit/codex/`](kit/codex/) supplies Codex-specific sources.
+[`scripts/codex-kit/`](scripts/codex-kit/README-codex.md) and
+[`scripts/claude-kit/`](scripts/claude-kit/) install the corresponding edition.
 
 | Path | What it is |
 | --- | --- |
@@ -279,17 +379,21 @@ machine is one command away; [`scripts/claude-kit/`](scripts/claude-kit/) is the
 | [`kit/providers/ollama.json`](kit/providers/ollama.json) | Ollama overlay, used by `claude-ollama` and merged into `settings.json` only when Ollama is the default: tier aliases (`opus`/`sonnet`/`haiku` → Ollama cloud models), local endpoint and the fixed literal token `ollama`, cheap subagent routing |
 | [`kit/providers/anthropic.json`](kit/providers/anthropic.json) | Anthropic overlay, used by `claude-anthropic`: neutralizes the Ollama model pins per session and leaves endpoint/token to the user settings (gateway-friendly) |
 | [`kit/bin/`](kit/bin/) | `claude-ollama` and `claude-anthropic` launchers: `claude --settings <provider overlay>`, installed into `~/.claude/bin/` and symlinked into `~/.local/bin` |
+| [`kit/codex/`](kit/codex/) | Codex-native sources: [`bin/ollama-codex.sh`](kit/codex/bin/ollama-codex.sh) and [`bin/openai-codex.sh`](kit/codex/bin/openai-codex.sh) provider launchers (installed as `codex-ollama` / `codex-openai`) plus [`agents/`](kit/codex/agents/), [`skills/`](kit/codex/skills/), [`templates/`](kit/codex/templates/) and [`AGENTS-codex.md`](kit/codex/AGENTS-codex.md) |
 | [`scripts/claude-kit/`](scripts/claude-kit/) | [`bootstrap.sh`](scripts/claude-kit/bootstrap.sh) (decision tree: OS + provider, chains the installers), [`install-user-kit.sh`](scripts/claude-kit/install-user-kit.sh) (kit into `~/.claude`, `--provider` picks the default settings env, both launchers always installed), [`clone-repos.sh`](scripts/claude-kit/clone-repos.sh) (working set by group), [`install-skill-packs.sh`](scripts/claude-kit/install-skill-packs.sh) (register + install the skill-pack plugins), [`configure-repo.sh`](scripts/claude-kit/configure-repo.sh) (wire one repo, `--check` to verify), [`kit_check.py`](scripts/claude-kit/kit_check.py) (read-only validator), [`blueprint-lint.py`](scripts/claude-kit/blueprint-lint.py) (structural checks for an emitted blueprint, M1–M10), [`check-playbook-copies.sh`](scripts/claude-kit/check-playbook-copies.sh) (copy-drift gate), [`split-playbook.py`](scripts/split-playbook.py) (split an oversized playbook into parts), [`playbook-lint.py`](scripts/playbook-lint.py) (set lint: front matter, manifest, links, size), [`generate-playbook-rules.py`](scripts/claude-kit/generate-playbook-rules.py) (path-scoped rules), [`pin-actions.py`](scripts/claude-kit/pin-actions.py) (Action SHA pinning), [`dedupe_plugins.py`](scripts/claude-kit/dedupe_plugins.py) (move user copies of plugin components aside) — flags and the no-delete contract: [scripts/claude-kit/README.md](scripts/claude-kit/README.md) |
+| [`scripts/codex-kit/`](scripts/codex-kit/) | [`bootstrap-codex.sh`](scripts/codex-kit/bootstrap-codex.sh) (user kit + both commands; `--full \| --prereqs \| --tools \| --plugins`, read-only `--dry-run`/`--check`), [`install-codex.py`](scripts/codex-kit/install-codex.py) (user files with `--user` or a project path, `--stack` + `--stack-only`), [`install-ai-tools-codex.py`](scripts/codex-kit/install-ai-tools-codex.py) (CLI binaries + MCP registrations, `--index PATH`), [`configure-repo-codex.sh`](scripts/codex-kit/configure-repo-codex.sh) (`PROJECT [--index] [project installer options]`) — flags and boundaries: [scripts/codex-kit/README-codex.md](scripts/codex-kit/README-codex.md) |
 | [`install/repos.txt`](install/repos.txt) | The working-set inventory — one `group\|org/repo\|why` per line, mirrored from §4. Single source of truth for [`clone-repos.sh`](scripts/claude-kit/clone-repos.sh) |
 
-The installers never delete and never overwrite without `--force`; see
+For Claude Code overwrite and backup behavior, see
 [`PLAYBOOK_INSTALL.md`](PLAYBOOK_INSTALL.md) for the full bootstrap (clone, install, configure,
 verify) and [`kit/README.md`](kit/README.md) for the ownership rules.
 
 ### 3.2 Per-stack kits
 
-Each kit directory ships a runnable template for its stack, the playbooks
-specialized to it, and the matching `.claude/` plane:
+Each kit ships a runnable template, its technical playbooks, `AGENTS.md`
+and the source workflows under `.claude/`. The Codex installer renders the
+same stack skills under `.agents/skills/`, maps each matching command to a
+`$skill` invocation and creates native TOML agents and routing references.
 
 Every kit also carries the adapted MIT skills, each with a 1:1 command and a
 `CREDITS.md`: five from `mattpocock/skills` (`diagnosing-bugs`, `domain-modeling`,

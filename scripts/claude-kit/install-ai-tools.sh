@@ -20,6 +20,7 @@
 #
 # Usage:
 #   bash scripts/claude-kit/install-ai-tools.sh [--only=LIST] [--dry-run]
+#     --binaries-only  install shared CLI tools without any harness integration
 #     --only=    comma list of rtk,graphify,understand-anything,codegraph,
 #                claudectx,codebase-memory,knowledge-sync,cost-sync,ocr
 #                (default: all of them)
@@ -34,6 +35,7 @@ SETTINGS="$CLAUDE_DIR/settings.json"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ONLY="rtk,graphify,understand-anything,codegraph,claudectx,codebase-memory,knowledge-sync,cost-sync,ocr"
 DRY_RUN=0
+BINARIES_ONLY=0
 FAILED=0
 
 while [[ $# -gt 0 ]]; do
@@ -41,6 +43,7 @@ while [[ $# -gt 0 ]]; do
     --only=*)   ONLY="${1#--only=}"; shift;;
     --only)     ONLY="${2:-}"; shift 2;;
     --dry-run)  DRY_RUN=1; shift;;
+    --binaries-only) BINARIES_ONLY=1; shift;;
     -h|--help)  sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
     *) echo "install-ai-tools: unknown arg '$1'" >&2; exit 1;;
   esac
@@ -196,6 +199,7 @@ install_rtk() {
     fi
   fi
 
+  if [[ "$BINARIES_ONLY" -eq 1 ]]; then return; fi
   if grep -q '"rtk hook claude"' "$SETTINGS" 2>/dev/null; then
     say "rtk hook configured"
     return
@@ -252,6 +256,7 @@ install_graphify() {
     repair_graphify_sql
     graphify_has_sql || warn 'graphify still lacks the SQL grammar (SQL files index as empty otherwise)'
   fi
+  if [[ "$BINARIES_ONLY" -eq 1 ]]; then return; fi
   if [[ -f "$CLAUDE_DIR/skills/graphify/SKILL.md" ]]; then
     say "graphify skill registered"
   else
@@ -381,6 +386,7 @@ install_codebase_memory() {
     if [[ "$DRY_RUN" -eq 1 ]]; then
       echo "+ curl -fsSL https://github.com/DeusData/codebase-memory-mcp/releases/download/v$cbm_version/$asset | tar -xz -C \$HOME/.local/bin codebase-memory-mcp"
       echo "+ codebase-memory-mcp --version   # must answer, or the step fails"
+      if [[ "$BINARIES_ONLY" -eq 1 ]]; then return; fi
       echo "+ merge mcpServers.codebase-memory-mcp (env CBM_STARTUP_TIMEOUT_MS=90000) into \$HOME/.claude.json"
       echo "+ set env.MCP_TIMEOUT=180000 in \$HOME/.claude/settings.json when absent"
       return
@@ -407,6 +413,7 @@ install_codebase_memory() {
       return
     fi
   fi
+  if [[ "$BINARIES_ONLY" -eq 1 ]]; then return; fi
   local binpath
   binpath="$(command -v codebase-memory-mcp 2>/dev/null || true)"
   [[ -n "$binpath" ]] || binpath="$HOME/.local/bin/codebase-memory-mcp"
@@ -522,6 +529,7 @@ install_codegraph() {
     [[ "$DRY_RUN" -eq 1 ]] || warn "codegraph not on PATH — add ~/.local/bin and re-run"
     return
   fi
+  if [[ "$BINARIES_ONLY" -eq 1 ]]; then return; fi
   if python3 -c "import json,sys; d=json.load(open('$HOME/.claude.json')); sys.exit(0 if 'codegraph' in d.get('mcpServers',{}) else 1)" 2>/dev/null; then
     say "codegraph MCP wired"
   else
@@ -705,6 +713,15 @@ install_cost_sync() {
     say "install-cost-sync: settings merged"
   fi
 }
+
+if [[ "$BINARIES_ONLY" -eq 1 ]]; then
+  want rtk             && install_rtk
+  want graphify        && install_graphify
+  want codegraph       && install_codegraph
+  want codebase-memory && install_codebase_memory
+  want ocr             && install_ocr
+  exit "$FAILED"
+fi
 
 want rtk                 && { install_rtk; ensure_rg_shim; }
 want graphify            && install_graphify

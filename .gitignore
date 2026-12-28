@@ -6,6 +6,10 @@ CLAUDE.local.md
 __pycache__/
 .claude/costs.json
 .claude/.costs.json.*
+.codex/costs-codex.json
+.codex/.costs-codex.*
+.codex/backups/
+.codex/tmp/
 graphify-out/
 .codegraph/
  /.playwright-mcp/

@@ -150,3 +150,8 @@ knowledge-sync hook keeps both fresh after edits.
   vocabulary re-anchored to the pack's play; provenance line + CREDITS row +
   README attribution required on any future pack agent. The kit deliberately
   gained no agents (per-session description budget).
+- Codex CLI kit (kit 1.13.0, 2026-12-27): kit/codex with the
+  codex-ollama/codex-openai launchers and the scripts/codex-kit installers;
+  the five UI/UX plays (UI_UX, AUTH, USER_AUTH, ADMIN, LANDINGS) registered;
+  the installer hygiene pattern (dry-run purity, pinned codebase-memory
+  portable, --version verification) mirrors the claude kit.

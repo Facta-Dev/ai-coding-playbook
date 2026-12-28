@@ -28,6 +28,14 @@ jobs:
         run: python3 scripts/claude-kit/kit_check.py --self-test
       - name: Kit installer self-test
         run: bash scripts/claude-kit/install-user-kit.sh --self-test
+      - name: Codex catalog, references and generated playbooks
+        run: python3 scripts/codex-kit/generate-playbooks-codex.py --check
+      - name: Codex user kit, providers, hooks and stack installers
+        run: |
+          python3 scripts/codex-kit/test_install-codex.py
+          bash scripts/codex-kit/bootstrap-codex.sh --full --dry-run
+      - name: Codex kit validator self-test
+        run: python3 scripts/codex-kit/kit_check-codex.py --self-test
       - name: Blueprint lint self-test
         run: python3 scripts/claude-kit/blueprint-lint.py --self-test
       - name: Instruction budget in every kit
