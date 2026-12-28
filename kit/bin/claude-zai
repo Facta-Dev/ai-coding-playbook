@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Claude Code on the Z.AI GLM Coding Plan (Anthropic protocol):
+# https://api.z.ai/api/anthropic. The API key never lives in settings — the
+# launcher requires ZAI_API_KEY from your shell profile (export
+# ZAI_API_KEY="..." in ~/.zshrc) and exports it as ANTHROPIC_AUTH_TOKEN for
+# this session. The overlay carries the base URL, tiers and timeouts only.
+# Installed by scripts/claude-kit/install-user-kit.sh; edit the kit source.
+: "${ZAI_API_KEY:?export ZAI_API_KEY=\"<your z.ai key>\" in ~/.zshrc first}"
+export ANTHROPIC_AUTH_TOKEN="$ZAI_API_KEY"
+exec claude --settings "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/providers/zai.json" "$@"

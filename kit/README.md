@@ -15,7 +15,8 @@ versioned files. `scripts/claude-kit/install-user-kit.sh` copies it into
 | `settings.fragment.json` | managed — base fragment (default model + deny list), merged into `settings.json` on every machine |
 | `providers/ollama.json` | managed — Ollama overlay (tier aliases, endpoint, subagent model), used by `claude-ollama`; also merged into `settings.json` when Ollama is the install default |
 | `providers/anthropic.json` | managed — Anthropic overlay, used by `claude-anthropic`: neutralizes the Ollama model pins per session and leaves endpoint/token to the user settings |
-| `bin/claude-ollama`, `bin/claude-anthropic` | managed — launchers installed into `~/.claude/bin/` and symlinked into `~/.local/bin`; each runs `claude --settings <provider overlay>` |
+| `providers/zai.json` | managed — Z.AI overlay (GLM-5.4/GLM-5.3-Flash tiers, the `api.z.ai/api/anthropic` endpoint, timeouts), used by `claude-zai`; the API key rides the launcher environment, never the file |
+| `bin/claude-ollama`, `bin/claude-anthropic`, `bin/claude-zai` | managed — launchers installed into `~/.claude/bin/` and symlinked into `~/.local/bin`; each runs `claude --settings <provider overlay>`; `claude-zai` exports `ANTHROPIC_AUTH_TOKEN` from `ZAI_API_KEY` for the session (the key never lives in settings) |
 
 User-owned = the installer skips an existing destination unless `--force`;
 managed = the installer writes it. Overwrites are always backed up.

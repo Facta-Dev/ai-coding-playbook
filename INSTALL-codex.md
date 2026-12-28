@@ -13,7 +13,7 @@ Include the installation directory in your shell's PATH.
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
 bash scripts/codex-kit/bootstrap-codex.sh --only launchers
-command -v codex-ollama codex-openai
+command -v codex-ollama codex-openai codex-zai
 codex-ollama --version
 codex-openai --version
 ```
@@ -25,6 +25,7 @@ PATH change in your shell profile if needed.
 | --- | --- | --- |
 | `codex-ollama` | Ollama | Start your Ollama service. Check `ollama list`. The default model is `glm-5.3-flash:cloud` |
 | `codex-openai` | OpenAI | Check `codex-openai login status`. If required run `codex-openai login` and select an available model |
+| `codex-zai` | Z.AI GLM Coding Plan | Export `ZAI_API_KEY` in your shell profile. The default model is `glm-5.4` (override with `CODEX_ZAI_MODEL`) |
 
 The Ollama default is a **cloud model**. It requires Ollama cloud access.
 For a local model, set `CODEX_OLLAMA_MODEL` to a locally installed,
