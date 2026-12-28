@@ -112,7 +112,7 @@ def plan(args):
         files.update(workflow.render(root, codex, args.user, args.stack, args.stack_only))
     if "launchers" in components:
         bindir = (args.bin_dir or root / ".local/bin").absolute()
-        for provider in ("ollama", "openai"):
+        for provider in ("ollama", "openai", "zai"):
             path = bindir / f"codex-{provider}"
             files[path] = (workflow.PORT / "bin" / f"{provider}-codex.sh").read_text()
             executables.add(path)
