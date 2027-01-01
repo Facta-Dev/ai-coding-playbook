@@ -44,7 +44,7 @@ main process, a `--no-sandbox` workaround, a deleted failing test. The
 canonical review strings — *Review treats a broken contract as an automatic
 Must fix*, *Architecture contracts (always Must fix, ranked first)* — live in
 [`PLAYBOOK_CLAUDE_CODE.md`](../PLAYBOOK_CLAUDE_CODE.md) and
-[`beautifulelectron`'s `electron-review` skill](https://github.com/Facta-Dev/beautifulelectron).
+[`beautiful-electron`'s `electron-review` skill](https://github.com/Facta-Dev/beautiful-electron).
 
 ## How a playbook changes
 

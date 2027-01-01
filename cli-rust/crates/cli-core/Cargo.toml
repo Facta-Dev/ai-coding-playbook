@@ -1,0 +1,22 @@
+# cli-core — the pure use-case layer.
+#
+# Depends on cli-contracts only. No tokio, no fs, no env, no process, no
+# terminal types: the architecture test in crates/cli/tests/architecture.rs
+# asserts that none of those leak in.
+[package]
+name         = "cli-core"
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+authors      = { workspace = true }
+repository   = { workspace = true }
+description  = "Pure use cases for the <app> Rust CLI."
+publish      = false
+
+[lints]
+workspace = true
+
+[dependencies]
+cli-contracts = { workspace = true }
+serde_json    = { workspace = true }

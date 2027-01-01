@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "ai-coding-playbook — session runtime lifecycle",
+    "quality_profile": "showcase",
+    "output": "runtime-lifecycle.lifecycle.html",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/ai-coding-playbook.git",
+      "provider": "github",
+      "revision": "dc25de14db5ba1601ba0bf9410e7eba3c22d9f40"
+    }
+  },
+  "mainPath": ["session", "consult", "edit", "sync", "indexed", "billed"],
+  "states": [
+    { "id": "session", "type": "start", "label": "Session opens", "sublabel": "memory-ops", "step": "01", "tag": "entry", "sources": [{ "path": "kit/rules/memory-ops.md", "line": 1, "end_line": 2 }] },
+    { "id": "consult", "type": "active", "label": "Consult", "sublabel": "explore · query", "step": "02", "sources": [{ "path": "kit/rules/memory-ops.md", "line": 3, "end_line": 5 }] },
+    { "id": "edit", "type": "active", "label": "Writes", "sublabel": "Write|Edit|MultiEdit", "step": "03", "sources": [{ "path": "scripts/hooks/knowledge-sync.sh", "line": 2, "end_line": 4 }] },
+    { "id": "sync", "type": "active", "label": "Sync", "sublabel": "2s debounce", "step": "04", "sources": [{ "path": "scripts/hooks/knowledge-sync.sh", "line": 23, "end_line": 27 }] },
+    { "id": "indexed", "type": "success", "label": "Fresh", "sublabel": "both indexes", "step": "05", "tag": "done", "sources": [{ "path": "scripts/hooks/knowledge-sync.sh", "line": 25, "end_line": 25 }] },
+    { "id": "billed", "type": "success", "label": "Billed", "sublabel": "costs.json · Stop", "tag": "done", "sources": [{ "path": "scripts/hooks/cost-sync.sh", "line": 110, "end_line": 148 }] },
+    { "id": "deferred", "type": "waiting", "label": "Deferred", "sublabel": "flock busy", "tag": "pause", "sources": [{ "path": "scripts/hooks/knowledge-sync.sh", "line": 10, "end_line": 12 }] },
+    { "id": "fallback", "type": "neutral", "label": "Fallback", "sublabel": "no index", "tag": "state", "sources": [{ "path": "kit/README.md", "line": 13, "end_line": 13 }] }
+  ],
+  "transitions": [
+    { "id": "t1", "from": "session", "to": "consult" },
+    { "id": "t2", "from": "consult", "to": "edit" },
+    { "id": "t3", "from": "edit", "to": "sync" },
+    { "id": "t4", "from": "sync", "to": "indexed" },
+    { "id": "t5", "from": "sync", "to": "deferred", "label": "flock busy" },
+    { "id": "t6", "from": "deferred", "to": "sync", "label": "retry" },
+    { "id": "t7", "from": "indexed", "to": "billed", "label": "Stop" },
+    { "id": "t8", "from": "consult", "to": "fallback", "label": "no index" },
+    { "id": "t9", "from": "fallback", "to": "edit", "label": "grep/read" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Index before you grep",
+      "items": [
+        "the session opens with the memory-ops rule loaded, so structural reads go through codegraph explore first",
+        "the PreToolUse gate denies the first Read/grep of an indexed symbol once with the exact graph call; the retry passes",
+        "an index is queried by default, not by choice"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The sync is asynchronous (this repo's 'outbox')",
+      "items": [
+        "there is no transactional outbox: the analog is knowledge-sync, which runs in a background subshell (nohup + flock) so an edit never blocks on the index",
+        "a 2s debounce coalesces a burst of edits; a sync deferred by a still-running one is picked up by the next edit - eventual consistency per repo",
+        "both indexes are conditional: no index, no sync"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Fail-open, not fail-closed",
+      "items": [
+        "without a .codegraph/ index or graph.json the hook no-ops and the agent falls back to grep/read",
+        "cost-sync exits 0 on any error (missing tracker, unreadable transcript), so a broken counter never breaks the session",
+        "every failure path returns the session to a usable state rather than stopping the work"
+      ]
+    }
+  ]
+}

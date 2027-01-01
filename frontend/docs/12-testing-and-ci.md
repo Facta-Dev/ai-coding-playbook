@@ -19,8 +19,8 @@ finished when the evals pass.
 tests/
 ├── unit/core/routes.test.ts
 ├── unit/sdk/sdk.test.ts
-├── unit/viewmodels/lead-detail-view-model.test.ts
-├── unit/views/lead-detail-view.test.ts
+├── unit/viewmodels/leads-list-view-model.test.ts
+├── unit/views/leads-list-view.test.ts
 └── architecture/architecture.test.ts
 ```
 

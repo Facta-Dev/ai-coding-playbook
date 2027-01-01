@@ -1,8 +1,8 @@
 ---
 id: INSTALL
-version: 1.0.0
+version: 1.1.0
 status: active
-last_reviewed: 2026-11-17
+last_reviewed: 2026-12-05
 review_cadence_days: 60
 owner: engineering-productivity
 depends_on: [CLAUDE_CODE, MASTER]
@@ -17,7 +17,7 @@ costs zero model tokens; the model is only asked to make judgment calls.
 
 **Entry point: `bash scripts/claude-kit/bootstrap.sh`** walks the decision
 tree — OS (Linux / macOS / WSL2, with native Windows stopped at the gate) and
-provider (explicit `--provider=ollama|anthropic`; nothing is probed) — then chains the steps below with the matching
+provider (explicit `--provider=ollama|anthropic|both`; nothing is probed) — then chains the steps below with the matching
 settings merge, and finally configures the playbook checkout itself. `--dry-run` prints the plan. The steps remain runnable by
 hand; this file is the install path only.
 
@@ -99,14 +99,35 @@ cloning anything private; `gh auth login` when it does not.
    bash ~/ai-coding-playbook/scripts/claude-kit/install-user-kit.sh --provider=ollama --dry-run   # preview (Ollama)
    bash ~/ai-coding-playbook/scripts/claude-kit/install-user-kit.sh --provider=ollama             # install on an Ollama machine
    bash ~/ai-coding-playbook/scripts/claude-kit/install-user-kit.sh --provider=anthropic          # install on an Anthropic/gateway machine
+   bash ~/ai-coding-playbook/scripts/claude-kit/install-user-kit.sh --provider=both               # subscription + Ollama on one machine
    bash ~/ai-coding-playbook/scripts/claude-kit/install-user-kit.sh --provider=ollama --force     # overwrite installer-owned files
    bash ~/ai-coding-playbook/scripts/claude-kit/install-user-kit.sh --no-settings                 # leave settings.json untouched
    ```
 
-   It installs `kit/CLAUDE.md`, `kit/agents`, `kit/skills` and `kit/templates/sdd` into `~/.claude/`, and **never overwrites user-owned files**: an existing destination is skipped, not replaced. Backups land in `~/.claude/backups/install-<UTC timestamp>/`.
+   It installs `kit/CLAUDE.md`, `kit/agents`, `kit/skills`, `kit/templates/sdd` and `kit/model-router.json` into `~/.claude/`, and is **non-destructive**: an unedited file is refreshed on update, an edited one is kept with a warning, and every overwrite is backed up to `~/.claude/backups/install-<UTC timestamp>/`.
 
-   It also merges the settings fragments into `~/.claude/settings.json`. The provider is an explicit decision, never a detection: `--provider=ollama` merges `kit/settings.fragment.json` plus `kit/settings.ollama.json` (tier env + endpoint); `--provider=anthropic` merges only the base fragment (no endpoint pinning). Both merge the `model: sonnet` default, `tui: fullscreen` (the right-side diff
+   **Updating an existing install.** The installer records the kit version and a per-file hash in `~/.claude/kit-state.txt` (`kit/VERSION` is the source). Re-running it refreshes files you have not edited, keeps edited files with a warning, and backs up every overwrite. An install from before 1.10.0 has no record: kit-owned files (`agents/`, `skills/`, `templates/`, `rules/`, `hooks/`, `scripts/`) are updated with a backup, while `CLAUDE.md` and `model-router.json` are kept unless `--force` is given.
+
+   It also merges the settings fragments into `~/.claude/settings.json` and installs the provider launchers. The provider is an explicit decision, never a detection: `--provider=ollama` merges `kit/settings.fragment.json` plus `kit/providers/ollama.json` (tier env + endpoint), so a bare `claude` keeps today's Ollama default; `--provider=anthropic` merges only the base fragment (no endpoint pinning), so a bare `claude` uses the subscription; `--provider=both` does the same as `anthropic` and is the mode for a machine with both accounts. Both merge the `model: sonnet` default, `tui: fullscreen` (the right-side diff
 panel) and the `permissions.deny` list. Existing keys win; the installer warns when `model` is not `sonnet`, because a bare `claude` then runs the escalation model. `--no-settings` skips the merge entirely.
+
+   Every mode installs both overlays under `~/.claude/providers/` and both
+   launchers under `~/.claude/bin/`, symlinked into `~/.local/bin`:
+
+   - `claude-ollama` runs `claude --settings ~/.claude/providers/ollama.json`
+     (endpoint, fixed token `ollama`, tier aliases, cheap subagent model);
+   - `claude-anthropic` runs `claude --settings
+     ~/.claude/providers/anthropic.json` (the Ollama model pins neutralized;
+     endpoint and token are not overridden, so a hand-configured gateway
+     survives).
+
+   Both share one config directory: the same kit, memory, history, plugins and
+   `/login`. On an `anthropic|both` merge, the installer removes the provider
+   env keys whose value still equals the shipped Ollama overlay, after a
+   backup; a user-modified endpoint or token is never removed. The launchers
+   honor `CLAUDE_CONFIG_DIR`; if you install with `--dest`, point that variable
+   at the same directory. `--bin-dir=DIR` changes where the symlinks go, and
+   the installer warns when that directory is not on `PATH`.
 
 3. Validate the user scope:
 
@@ -132,7 +153,8 @@ panel) and the `permissions.deny` list. Existing keys win; the installer warns w
    bash ~/ai-coding-playbook/scripts/claude-kit/configure-repo.sh ~/ai-coding-playbook --provider=ollama
    ```
 
-   It adds the routing block (when neither marker is present),
+   It adds the routing block (when none of the three
+   `<!-- model-routing:* -->` markers is present),
    `.claude/README.md`, the project deny list and the `.gitignore` entries.
    Idempotent; `--check` verifies the checkout without writing.
 
@@ -204,23 +226,39 @@ this repository.
 
 ```bash
 bash ~/ai-coding-playbook/scripts/claude-kit/configure-repo.sh ~/work/my-app \
-  --provider=ollama --kit=golang --dry-run
-bash ~/ai-coding-playbook/scripts/claude-kit/configure-repo.sh ~/work/my-app --provider=ollama --kit=golang
+  --provider=ollama --dry-run
+bash ~/ai-coding-playbook/scripts/claude-kit/configure-repo.sh ~/work/my-app --provider=ollama
 ```
 
-`--kit=` is one of `golang`, `nodejs`, `python`, `rust`, `java`, `extension`,
-`desktop`, `desktop-electron`, `frontend-mobile`, `mobile-android`,
-`mobile-ios`, `frontend`, `cli`.
+`configure-repo.sh` wires an **existing** repository and never installs a
+stack kit. The kits are runnable template skeletons, not installers: their
+`.claude` plane carries literal `<app>`/`<APP>`/`<scope>` placeholders and
+template-specific architecture paths, so copying it into an existing repo
+would replace that repo's architecture with the template's. There are two
+separate flows:
 
-Every kit is a runnable template with the same gate surface: `make ci` (the
-working tree), `make evals` (the `.claude` contract harness) and `make verify`
-(a staged renamed copy in a temp dir, the working tree untouched). The kit
-contract is `PLAYBOOK_CLAUDE_CODE_PART3.md` §21; the gate meanings are
-`PLAYBOOK_TESTS.md` §12.
+- **New app from a template** — copy the kit directory and rename it:
+  ```bash
+  cp -R ~/ai-coding-playbook/<kit> ~/work/my-app
+  cd ~/work/my-app && bash scripts/rename.sh my-app my-org
+  ```
+  The kits are `golang`, `nodejs`, `python`, `rust`, `java`, `extension`,
+  `desktop`, `desktop-electron`, `frontend-mobile`, `mobile-android`,
+  `mobile-ios`, `frontend`, `cli`. Every kit has the same gate surface:
+  `make ci` (the working tree), `make evals` (the `.claude` contract harness)
+  and `make verify` (a staged renamed copy in a temp dir, the working tree
+  untouched). The kit contract is `PLAYBOOK_CLAUDE_CODE_PART3.md` §21; the
+  gate meanings are `PLAYBOOK_TESTS.md` §12.
+- **Existing repository** — run `configure-repo.sh` without `--kit` and let
+  the stack's Beautiful skill pack carry the stack rules. The packs are
+  registered at user scope by `install-skill-packs.sh`; for one stack:
+  `bash scripts/claude-kit/install-skill-packs.sh --only=beautiful-<type>`.
+
+`--kit` is rejected with this split in the error message.
 
 The script is idempotent and does exactly this:
 
-- appends the `<!-- model-routing:ollama -->` or `<!-- model-routing:anthropic -->` block (`--provider=ollama|anthropic`, required — the provider is never auto-detected) to the repo's `CLAUDE.md` **only when neither marker is present** (text: `CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md §6`);
+- appends the `<!-- model-routing:ollama -->`, `<!-- model-routing:anthropic -->` or `<!-- model-routing:both -->` block (`--provider=ollama|anthropic|both`, required — the provider is never auto-detected) to the repo's `CLAUDE.md` **only when none of the three markers is present** (text: `CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md §6`);
 - writes `.claude/README.md` pointing at the playbooks instead of restating them;
 - seeds `MEMORY.md` when absent (memory-ops protocol + Decisions/Constraints/
   Pointers headings); user-owned after creation, never overwritten;
@@ -234,8 +272,7 @@ The script is idempotent and does exactly this:
   (kit-owned, refreshed with the kit) and `.claude/rules/memory-ops.md`;
 - appends `.gitignore` entries: `CLAUDE.local.md`, `.claude/settings.local.json`,
   `.claude/install-state.json`, `.claude/backups/`, `.claude/logs/`,
-  `.claude/costs.json`;
-- with `--kit`, runs that kit's own `scripts/install-claude-runtime.sh`.
+  `.claude/costs.json`.
 
 `--check` verifies the repo without writing anything; `--dry-run` prints the diff it would apply.
 
@@ -326,13 +363,14 @@ runs it after the cost tracker.
 | Tool | Installed by | Configuration it writes |
 | --- | --- | --- |
 | `rtk` | `npm i -g @terrain-ai/rtk`, or a binary on `PATH` | `~/.claude/RTK.md`, the `@RTK.md` import, the `PreToolUse` hook, `chmod 600` |
-| `graphify` | `pipx install graphifyy` then `graphify install` | `~/.claude/skills/graphify/SKILL.md` and a `CLAUDE.md` section |
+| `graphify` | `pipx install "graphifyy[sql]"` then `graphify install` (the extra adds the SQL grammar) | `~/.claude/skills/graphify/SKILL.md` and a `CLAUDE.md` section |
 | `understand-anything` | `claude plugin marketplace add Egonex-AI/Understand-Anything`, then `plugin install` | `enabledPlugins` and the marketplace entry |
 | `codegraph` | the vendor `install.sh` (self-contained bundle) then `codegraph install` | `mcpServers.codegraph`, `permissions.allow`, the `CODEGRAPH` `CLAUDE.md` block |
 | `claudectx` | `npm install -g claudectx`, or `npx claudectx` with no install | nothing on install; `analyze`/`report` are read-only, `optimize --apply` edits `CLAUDE.md`, `.claudeignore` and hooks and backs up to `~/.claudectx/backups/` |
 | `codebase-memory` | the vendor's prebuilt release tarball (`gh release download` or the `releases/latest/download/<os>-<arch>.tar.gz` URL), then a `mcpServers` entry | `~/.claude.json` → `mcpServers.codebase-memory-mcp` (`CBM_STARTUP_TIMEOUT_MS=90000`); `~/.claude/settings.json` → `env.MCP_TIMEOUT=180000` when absent |
+| `ocr` | `make build` in a clone of `facta-dev/open-code-review` (found via `OCR_SRC`, `../work/open-code-review`, or `~/work/open-code-review`) and install `dist/opencodereview` as `~/.local/bin/ocr`; upstream npm only as fallback | nothing; `ocr delegate` is LLM-free, and `ocr review` resolves its endpoint from the Claude Code env (`ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN`) plus `--model` |
 
-**The six together.** The default set installs all six; `--only=` selects a
+**The seven together.** The default set installs all seven; `--only=` selects a
 subset when a machine must skip one. `claudectx` is the context audit
 (`npx claudectx analyze` prints what is loading and what it costs) — the
 script installs the CLI and never runs a mutating command. `codebase-memory`
@@ -349,6 +387,15 @@ upstream fix is to persist the fingerprint cache keyed by the executable's
 stat identity. Drop the tool from a machine with
 `--only=rtk,graphify,understand-anything,codegraph` when CodeGraph suffices.
 
+**Hooks.** `knowledge-sync` and `cost-sync` are hooks, not CLIs: the installer
+copies `scripts/hooks/*.sh` into `~/.claude/hooks/` and merges the
+`PostToolUse` and `Stop` entries (idempotent, with `settings.json` backed up
+first). `configure-repo.sh` wires the same two hooks into each repository and
+builds the initial `.codegraph/` and `graphify-out/` indexes on first run — the
+hook only updates indexes that already exist. Pass `--no-index` to skip the
+wait (the first Graphify build can take 10+ minutes); both paths are added to
+the repository's `.gitignore`.
+
 **Order matters.** `graphify install` rewrites `~/.claude/CLAUDE.md` and drops
 blocks it does not own; the script runs it before CodeGraph and only while the
 skill is missing, so the `CODEGRAPH` block survives. Installing by hand: run
@@ -356,6 +403,42 @@ Graphify first.
 
 These tools, the cost tracker and the kit all edit the same control plane;
 every script backs up `settings.json` and merges instead of replacing.
+
+### 4.3 Optional evaluation: Archify and Terrain
+
+**Archify** generates the architecture diagrams every project keeps in
+`docs/architecture/`: C4 containers, slices and lint walls, auth and outbox
+sequences/workflows, data flow and runtime lifecycle, as explorable standalone
+HTML plus the typed JSON source. Install the skill at user scope:
+
+```bash
+npx -y skills add tt-a1i/archify --skill archify --agent claude-code --global --copy --yes
+```
+
+Ask the agent to read the repository and refresh the diagram set after a
+structural change. `kit/rules/diagrams.md` carries the output convention, and
+every Beautiful pack ships the same rule so its diagrams stay source-backed and
+current. Nothing under `docs/` is imported by the application; the diagrams are
+documentation, not a build dependency.
+
+**Terrain** (`sopaco/terrain`) is an optional engineering-environment tool:
+C4 documentation, an agent context pack and `terrain env apply` for tooling. It
+is **not** part of the default install. Evaluate it on one repository first:
+
+```bash
+# desktop installer from GitHub Releases, or build from source on Linux:
+git clone https://github.com/sopaco/terrain.git && cd terrain && bun install
+cargo build --release && ./target/release/terrain --help
+terrain init <repo>          # scan + C4 docs + agent context under .terrain/
+terrain refresh <repo>       # cheap refresh, skips doc generation
+terrain project overview --project <slug>
+terrain ask query "<question>" --project <slug>
+terrain env status|plan|apply
+```
+
+Read `.terrain/agent/context.md` and the freshness scores before adopting it;
+keep `.terrain/` out of the build and CI until the team decides. No Terrain
+asset is required by any playbook or kit.
 
 ## 5. Verify the install
 
@@ -408,7 +491,7 @@ Accepted gap: the deny list covers `Read`, so `cat .env` through Bash is **not**
 | --- | --- | --- |
 | Clone fails with 403/404 | not authenticated or missing repo scope | `gh auth status`; `gh auth login`; add the repo to the org |
 | Clone fails with `repository not found` | wrong org prefix | Check the owner in the clone URL: `https://github.com/<your-org>/<repo>.git` |
-| `install-user-kit.sh` refuses to overwrite | destination is user-owned | That is the contract; use `--force` only for installer-owned files. A `settings.json` merge conflict is resolved from the backup at `~/.claude/backups/install-<UTC timestamp>/settings.json`; only `permissions.deny` is merged |
+| `install-user-kit.sh` keeps an edited file | the destination differs from the recorded install hash | That is the contract: edit the kit source and reinstall, or pass `--force` for that file set. Every overwrite is backed up under `~/.claude/backups/install-<UTC timestamp>/`; a `settings.json` merge conflict is resolved from the same backup, and only `permissions.deny` is merged |
 | `kit_check.py` exits 2 | findings with level `error` | Read the `area` field: `agents`, `skills`, `rules`, `claude-md`, `settings`, `commands`, `links` |
 | Deny probe passes through | project-relative pattern at user scope | User-scope denies must anchor `//` or `~/` (`Read(//**/.env)`), never `./.env` |
 | Deny probe passes through | expecting `allow` to block | Under `bypassPermissions`, `deny` is enforced and `allow` is inert |
@@ -427,5 +510,6 @@ Accepted gap: the deny list covers `Read`, so `cat .env` through Bash is **not**
 | Undo a repo configuration | `bash ~/ai-coding-playbook/scripts/claude-kit/configure-repo.sh <path> --dry-run` to review before writing; the routing block is marker-guarded, so remove the `<!-- model-routing:ollama -->` section by hand |
 | Drop a clone | `rm -rf ~/work/<repo>` — shallow clones hold no local work |
 
-`install-user-kit.sh` never deletes: it skips user-owned destinations and
-keeps backups, so a rollback is a copy, not an undo.
+`install-user-kit.sh` never deletes: it keeps user-edited files, records the
+installed version and hashes in `~/.claude/kit-state.txt`, and backs up every
+overwrite, so a rollback is a copy, not an undo.

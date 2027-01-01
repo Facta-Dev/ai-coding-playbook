@@ -10,7 +10,7 @@ re-reading the whole repository. It covers three jobs:
 
 The rule is **delta, not corpus**: open the source that changed, the one
 playbook section mapped to it, and the affected kit or Beautiful skill. Do not
-read all 41 playbooks or all 13 Beautiful repositories to make one change.
+read all 45 playbooks or all 15 Beautiful repositories to make one change.
 
 ## 0. The context pack (read this, then stop)
 
@@ -39,7 +39,7 @@ If a task needs a file not on this list, name the reason in the change record
 - **1** = this repository, `ai-coding-playbook`. It owns the normative
   contract: the master, the platform playbooks, the shared contracts, the
   kits and the reference implementations.
-- **n** = the thirteen `Beautiful*` repositories, one per stack. Each one
+- **n** = the fifteen `Beautiful*` repositories, one per stack. Each one
   implements the contract and never redefines it.
 - The normative rule is [`PLAYBOOK_MASTER_PART3.md` §12](PLAYBOOK_MASTER_PART3.md);
   the registry is §12.3.
@@ -116,7 +116,7 @@ python3 scripts/playbook-lint.py
 
 Fix the lint errors before touching a kit or a Beautiful repo. The lint also
 checks cross-references and the manifest; a broken anchor is cheaper to fix
-here than in thirteen downstream repositories.
+here than in fifteen downstream repositories.
 
 ### 2.4 If it is a shared contract
 
@@ -250,6 +250,12 @@ python3 scripts/check-examples.py
 Then run the skill on a small real project, not only on the fixtures. A skill
 that passes the checker but cannot review a real diff is not done.
 
+The series registry is checked too: the implementation count, the `## Siblings`
+list and the kit list in every Beautiful README, and the 1:n counts in every
+`.claude/rules/playbooks.md`, must match `PLAYBOOK_MASTER_PART3.md` §12.3 in
+the same change. A new Beautiful repository is added to all implementations
+here, not only to the playbook indexes.
+
 ### 4.6 Definition of done — Beautiful
 
 - [ ] Three skills, linter config, tests and examples.
@@ -294,7 +300,7 @@ Find the changed surface in the left column; touch only the mapped files.
 
 | Change | 1 — playbook files | n — Beautiful files |
 |---|---|---|
-| Model IDs, tiers, pricing, context window | `CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md`, `PLAYBOOK_CLAUDE_CODE` model sections, kit `settings.fragment.json` / `settings.ollama.json`, agent front matter | `.claude/agents/*`, model names in skills, `README` routing claims |
+| Model IDs, tiers, pricing, context window | `CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md`, `PLAYBOOK_CLAUDE_CODE` model sections, kit `settings.fragment.json` / `providers/ollama.json` / `providers/anthropic.json`, agent front matter | `.claude/agents/*`, model names in skills, `README` routing claims |
 | Hooks, permissions, settings, worktrees | `PLAYBOOK_CLAUDE_CODE` control/coordination sections, kit `settings`, hooks, role/ownership guards | `.claude/settings`, `.claude/hooks`, agent permissions |
 | Skills/agents/commands format | `PLAYBOOK_CLAUDE_CODE` capability section, every kit's agents/skills/commands, `check-skill` | `skills/*/SKILL.md`, `.claude/agents`, `.claude/skills`, `.claude/commands`, `plugin.json` |
 | Memory, context, compaction, instruction budget | `PLAYBOOK_CLAUDE_CODE` memory section, `PLAYBOOK_MASTER` §3, kit `CLAUDE.md`/`AGENTS.md`/rules | `.claude/rules/playbooks.md`, `CLAUDE.md`, skill descriptions |
@@ -325,7 +331,7 @@ the owner classifies it.
 ### 5.5 Do not
 
 - Do not read all 38 playbooks to answer one Anthropic change.
-- Do not read all 13 Beautiful repos for a stack-specific change.
+- Do not read all 15 Beautiful repos for a stack-specific change.
 - Do not patch a contract in a Beautiful repo and leave the playbook behind.
 - Do not copy a shared contract into a kit by hand; copy it byte-identically
   and let the check prove it.

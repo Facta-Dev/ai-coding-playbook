@@ -3,7 +3,7 @@
 // transport (no network).
 import { describe, expect, it } from "vitest";
 import { type Transport, type TransportInit, type TransportResponse } from "../../../src/core/ports";
-import { asLeadId, type Lead } from "../../../src/core/types";
+import { asLeadId, type Lead, type LeadSummary } from "../../../src/core/types";
 import { createSdk } from "../../../src/sdk";
 
 function makeLead(overrides: Partial<Lead> = {}): Lead {
@@ -97,5 +97,69 @@ describe("sdk", () => {
     if (result.ok) expect(result.value.stage).toBe("qualified");
     expect(transport.calls[0]?.init?.method).toBe("PATCH");
     expect(transport.calls[0]?.init?.body).toEqual({ stage: "qualified" });
+  });
+
+  it("lists leads with the page and pageSize query params", async () => {
+    const transport = recordingTransport({
+      status: 200,
+      body: { items: [], page: 2, pageSize: 25, totalItems: 0, nextCursor: null, hasMore: false },
+    });
+    await makeSdk(transport).app.funnels.leads.list({ page: 2, pageSize: 25 });
+    expect(transport.calls[0]?.path).toBe("/api/v1/app/funnels/leads?page=2&pageSize=25");
+  });
+
+  it("returns the paginated lead summaries on a list 200", async () => {
+    const items: LeadSummary[] = [{ id: asLeadId("lead-1"), name: "Ada", email: "ada@example.com", stage: "new" }];
+    const transport = recordingTransport({
+      status: 200,
+      body: { items, page: 1, pageSize: 10, totalItems: 1, nextCursor: null, hasMore: false },
+    });
+    const result = await makeSdk(transport).app.funnels.leads.list({ page: 1 });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.items[0]?.name).toBe("Ada");
+  });
+
+  it("posts the login credentials and returns the access token", async () => {
+    const transport = recordingTransport({ status: 200, body: { accessToken: "token-1" } });
+    const result = await makeSdk(transport).auth.login({ email: "ada@example.com", password: "secret" });
+    expect(transport.calls[0]?.path).toBe("/api/v1/auth/login");
+    expect(transport.calls[0]?.init?.method).toBe("POST");
+    expect(transport.calls[0]?.init?.body).toEqual({ email: "ada@example.com", password: "secret" });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.accessToken).toBe("token-1");
+  });
+
+  it("maps a 401 login into an unauthenticated SdkError", async () => {
+    const transport = recordingTransport({ status: 401, body: null });
+    const result = await makeSdk(transport).auth.login({ email: "ada@example.com", password: "wrong" });
+    expect(result).toMatchObject({ ok: false, error: { kind: "unauthenticated" } });
+  });
+
+  it("returns a contract error when a lead is missing required fields", async () => {
+    const transport = recordingTransport({ status: 200, body: { id: "lead-1", name: "Ada" } });
+    const result = await makeSdk(transport).app.funnels.leads.get(asLeadId("lead-1"));
+    expect(result).toMatchObject({ ok: false, error: { kind: "contract" } });
+  });
+
+  it("returns a contract error when a listed item is malformed", async () => {
+    const transport = recordingTransport({
+      status: 200,
+      body: {
+        items: [{ id: "lead-1", name: "Ada" }],
+        page: 1,
+        pageSize: 10,
+        totalItems: 1,
+        nextCursor: null,
+        hasMore: false,
+      },
+    });
+    const result = await makeSdk(transport).app.funnels.leads.list({ page: 1 });
+    expect(result).toMatchObject({ ok: false, error: { kind: "contract" } });
+  });
+
+  it("returns a contract error when login omits the access token", async () => {
+    const transport = recordingTransport({ status: 200, body: {} });
+    const result = await makeSdk(transport).auth.login({ email: "ada@example.com", password: "secret" });
+    expect(result).toMatchObject({ ok: false, error: { kind: "contract" } });
   });
 });

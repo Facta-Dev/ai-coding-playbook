@@ -1,0 +1,55 @@
+# ui_kit — the shared GPUI widgets, design tokens and status renderer.
+#
+# THE FEATURE GATE LIVES HERE (ADR-0002). `gpui` is an OPTIONAL dependency
+# behind a non-default `ui` feature:
+#
+#   [features]
+#   default = []          <- no gpui in the dependency graph at all
+#   ui = ["dep:gpui"]     <- the GPUI widgets and the headless test harness
+#
+# The `optional = true` MUST be on the member, not on the workspace
+# dependency: cargo REJECTS an optional workspace dependency ("error: gpui
+# is optional, but workspace dependencies cannot be optional"). The
+# workspace entry in the root Cargo.toml stays non-optional and carries the
+# version pin plus the feature list.
+#
+# Why it matters: `cargo tree --workspace --all-features` DOES pull gpui
+# into the graph, which needs the platform dev libraries (libxkbcommon-x11
+# -dev, libx11-dev, ...) and adds ~7 minutes to the build. Keeping the
+# default feature set empty is what lets the default gate run on a
+# headless, GPU-less CI runner.
+[package]
+name         = "ui_kit"
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+authors      = { workspace = true }
+repository   = { workspace = true }
+description  = "Shared GPUI widgets and design tokens for the <app> desktop app."
+publish      = false
+
+[lints]
+workspace = true
+
+[features]
+default = []
+# The GPUI widgets. Enables the optional gpui dependency.
+ui = ["dep:gpui"]
+
+# The headless GPUI test needs gpui, so it is gated with the feature it
+# tests: the default gate never compiles it, and the default gate never
+# links a GPU binary.
+[[test]]
+name = "gpui_headless"
+path = "tests/gpui_headless.rs"
+required-features = ["ui"]
+
+[dependencies]
+contracts  = { workspace = true }
+serde      = { workspace = true }
+serde_json = { workspace = true }
+
+# The optional GPUI dependency. `optional = true` here — NOT in the
+# workspace entry — is what keeps gpui out of the default feature graph.
+gpui = { workspace = true, optional = true }

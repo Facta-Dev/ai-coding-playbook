@@ -84,14 +84,22 @@ The rules that carry the whole file:
 | **TESTS** | `PLAYBOOK_TESTS.md` | Test pyramid per slice, authz/tenant suites, environments, SOC 2/ISO evidence | foundation | slow | Every spec (test strategy) and every release |
 | **AUDIT** | `PLAYBOOK_AUDIT.md` | SOC 2, ISO 27001/9001, control library, evidence, audits, vendors, privacy, certifications | foundation | medium | Controls, evidence, vendors, privacy, certifications, audits |
 | **CLAUDE_CODE** | `PLAYBOOK_CLAUDE_CODE.md` | The Claude Code kit: memory, agents, skills, hooks, switches, multi-session, SDD/TDD, learning loop | process | fast | Setting up or changing the kit; multi-session work |
+| **BLUEPRINT** | `PLAYBOOK_BLUEPRINT.md` | Pre-repo design: blueprint skill (six modes), validator + stack-researcher agents, blueprint/tasks templates, structural lint | process | fast | Designing a system or a change before code |
 | **FRONTEND** | `PLAYBOOK_FRONTEND.md` | React web/RN/extension MVVM + SDK, guards, layouts | client | medium | Web UI, shared ViewModels/SDK |
+| **UI_UX** | `PLAYBOOK_UI_UX.md` | Shared UI, interaction and accessibility contracts (split into `_PART<n>` companions) | client | fast | Reviewing any screen or design system |
+| **AUTH_UI_UX** | `PLAYBOOK_AUTH_UI_UX.md` | Authentication screens and flows (draft; split into `_PART<n>` companions) | client | fast | Designing sign-in, recovery or onboarding |
+| **USER_AUTH_UI_UX** | `PLAYBOOK_USER_AUTH_UI_UX.md` | Authenticated user experience (draft; split into `_PART<n>` companions) | client | fast | Building a signed-in user workspace |
+| **ADMIN_UI_UX** | `PLAYBOOK_ADMIN_UI_UX.md` | Administrator console (draft; split into `_PART<n>` companions) | client | fast | Designing administrative dashboards and actions |
+| **LANDINGS_UI_UX** | `PLAYBOOK_LANDINGS_UI_UX.md` | Landing pages and conversion (draft) | client | fast | Building a public landing page |
 | **FRONTEND_MOBILE** | `PLAYBOOK_FRONTEND_MOBILE.md` | React Native / Expo: Game · Market · Avatar variants, auth, push, device tiers | client | fast | RN mobile |
 | **MOBILE_ANDROID_KOTLIN** | `PLAYBOOK_MOBILE_ANDROID_KOTLIN.md` | Native Android, Kotlin/Compose, same variants | client | fast | Android native |
 | **MOBILE_IOS_SWIFT** | `PLAYBOOK_MOBILE_IOS_SWIFT.md` | Native iOS, Swift 6/SwiftUI in code, same variants | client | fast | iOS native |
 | **DESKTOP_QT** | `PLAYBOOK_DESKTOP_QT.md` | Qt desktop, Windows/Linux/macOS, old hardware, SSE/WebSocket | client | fast | Desktop app |
 | **DESKTOP_ELECTRON** | `PLAYBOOK_DESKTOP_ELECTRON.md` | Electron desktop, Windows/Linux/macOS, TypeScript, sandboxed renderers, typed IPC, SSE/WebSocket (split into `_PART<n>` companions) | client | fast | Desktop app |
+| **DESKTOP_GPUI** | `PLAYBOOK_DESKTOP_GPUI.md` | Rust desktop on GPUI: entities/views/elements, foreground threading, platform adapters, GPU safe mode, signed updates | client | fast | Rust desktop app |
 | **CHROME_EXTENSION** | `PLAYBOOK_CHROME_EXTENSION.md` | MV3 TypeScript, enterprise policy, SW lifecycle | client | fast | Browser extension |
 | **CLI** | `PLAYBOOK_CLI.md` | Cross-platform CLI/TUI in Claude-Code style, headless modes, updates | client/tool | fast | Terminal product |
+| **CLI_RUST** | `PLAYBOOK_CLI_RUST.md` | Rust enterprise CLI/TUI: ratatui/crossterm, headless print/json/stream-json, exit-code contract, platform adapters, signed updates | client/tool | medium | Rust terminal product |
 | **JAVA_J2EE** | `PLAYBOOK_JAVA_J2EE.md` | Java 25 + Jakarta EE 11→12 backend on our architecture | backend stack | medium | Java backends |
 
 A large playbook continues in `PLAYBOOK_<ID>_PART<n>.md`; the main entry opens
@@ -101,6 +109,12 @@ entry per part.
 | **NODEJS** | `PLAYBOOK_NODEJS.md` | Node.js backend: Fastify 5, Kysely, migrations, outbox, realtime | backend stack | medium | Node.js backends |
 | **PYTHON** | `PLAYBOOK_PYTHON.md` | Python backend: FastAPI, pydantic v2, SQLAlchemy 2 async, Alembic | backend stack | medium | Python backends |
 | **RUST** | `PLAYBOOK_RUST.md` | Rust backend: crate graph, axum, sqlx, outbox worker, clippy | backend stack | medium | Rust backends |
+| **MCP_CODE_MODE_RUST** | `PLAYBOOK_MCP_CODE_MODE_RUST.md` | MCP servers + Code Mode: tools as inbound adapters, meta-tools, sandbox, approvals, journal, Rust gateway | backend stack | fast | Agent-facing tool surfaces, MCP servers, Code Mode |
+| **DEVOPS_INFRA** | `PLAYBOOK_DEVOPS_INFRA.md` | Platform: landing zone, IaC, Kubernetes baseline, data services, observability, DR, isolated pools, FinOps | platform | medium | Any deployed service; infra/CI/CD change |
+| **DEVOPS_FRONTEND** | `PLAYBOOK_DEVOPS_FRONTEND.md` | Deploying web frontends: artifact contract, cache/version skew, security headers, hosting recipes, rollout/rollback | platform | medium | Any web frontend deployment |
+| **DEVOPS_CLI** | `PLAYBOOK_DEVOPS_CLI.md` | Shipping CLIs: npm, GitHub Releases, Homebrew, WinGet, Scoop, apt/rpm, Docker, update channels | platform | medium | Any CLI delivery |
+| **DEVOPS_MOBILE** | `PLAYBOOK_DEVOPS_MOBILE.md` | Mobile delivery: signing, store releases, staged rollout, OTA | platform | medium | Mobile app delivery |
+| **DEVOPS_CHROME_EXTENSION** | `PLAYBOOK_DEVOPS_CHROME_EXTENSION.md` | Extension stores, Edge/Firefox channels and enterprise rollout | platform | medium | Extension delivery |
 | **INSTALL** | `PLAYBOOK_INSTALL.md` | Machine bootstrap, kit install, working-set clone, verification | governance | fast | New machine, re-provisioning |
 | **REA** | `PLAYBOOK_REA.md` | Reverse-engineering MCP + skills for binaries, bundles and traffic | tooling | fast | Binary/bundle analysis |
 
@@ -111,7 +125,7 @@ entry per part.
                  ┌───────────────────┼─────────────────────────────┐
                  ▼                   ▼                             ▼
         FOUNDATION (always)     PROCESS (how we work)        CLIENT / STACK PLAYBOOKS
-   URLS ── BACKEND ── SECURITY      CLAUDE_CODE                     FRONTEND ─► FRONTEND_MOBILE ─► ANDROID, IOS
+   URLS ── BACKEND ── SECURITY      BLUEPRINT ─► CLAUDE_CODE        FRONTEND ─► FRONTEND_MOBILE ─► ANDROID, IOS
         ╲     │      ╱                │                                  DESKTOP_QT · DESKTOP_ELECTRON · CHROME_EXTENSION · CLI
          TESTS ── AUDIT ◄────────── evidence                             JAVA_J2EE (backend stack)
 ```
@@ -172,7 +186,7 @@ method and an owner. Changing one is a MASTER version bump with a changelog entr
 | I-5 | **One error envelope** `{error:{code,message,requiredPermission?,correlationId}}` and one taxonomy (`unauthenticated, forbidden, not-found, conflict, validation, rate-limited, network, server, upgrade-required`); mapped to HTTP, UI statuses and CLI exit codes | URLS, FRONTEND §3, CLI §4 | contract tests |
 | I-6 | **Tenancy**: tenant from the token/session, validated against membership; `tenant_id` on every tenant table + row-level security; cross-tenant existence → `404` | BACKEND §3, SECURITY §5 | tenant-isolation suite |
 | I-7 | **Idempotent mutations** (`Idempotency-Key`) and idempotent batch/jobs (deterministic `jobId`, fencing, DB unique constraints); Redis/Dragonfly coordinates, **the DB is the truth** | BACKEND §5–§6 | concurrency suite |
-| I-8 | **Long operations** answer `202` + operation resource; no blocked connections | BACKEND §6, FRONTEND §6 | e2e/contract |
+| I-8 | **Long operations** answer `202` + operation resource; no blocked connections | BACKEND §6, FRONTEND_PART2 §6 | e2e/contract |
 | I-9 | **Correlation**: `X-Correlation-Id` generated at the user action and propagated across HTTP, queues, events, push payloads and logs | SECURITY §14, all clients | observability assertions |
 | I-10 | **Events**: transactional outbox; at-least-once; consumers idempotent; versioned envelopes; **realtime** is optional and degradable (`auto|websocket|sse|polling|off`), snapshot + stream, resume, resync | BACKEND §5/§7, DESKTOP_QT_PART2 §8, DESKTOP_ELECTRON_PART2 §9 | realtime conformance suite |
 | I-11 | **Client contract parity**: generated SDKs/DTOs from OpenAPI; generated route builders from the shared route table; shared permission catalog; shared i18n keys; hand-written paths/DTOs forbidden | FRONTEND §3, each client | parity tests |

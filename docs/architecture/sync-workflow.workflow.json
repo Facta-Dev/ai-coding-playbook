@@ -1,0 +1,112 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "AI Coding Playbook — Sync hooks",
+    "quality_profile": "showcase",
+    "output": "sync-workflow.workflow.html",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/ai-coding-playbook",
+      "provider": "github",
+      "revision": "dc25de14db5ba1601ba0bf9410e7eba3c22d9f40"
+    },
+    "legend": {
+      "entries": {
+        "external": { "label": "hook trigger" },
+        "backend": { "label": "sync step" },
+        "database": { "label": "state written" }
+      }
+    }
+  },
+  "lanes": [
+    { "id": "edit", "label": "PostToolUse hook" },
+    { "id": "know", "label": "Knowledge sync" },
+    { "id": "stop", "label": "Stop hook" },
+    { "id": "cost", "label": "Cost sync" }
+  ],
+  "nodes": [
+    {
+      "id": "edit", "lane": "edit", "col": 0, "type": "external",
+      "label": "Write / Edit / MultiEdit", "sublabel": "a file changed", "icon": "backend",
+      "sources": [{ "path": "scripts/hooks/knowledge-sync.sh", "line": 2, "end_line": 4 }]
+    },
+    {
+      "id": "debounce", "lane": "know", "col": 1, "type": "backend",
+      "label": "Debounce + flock", "sublabel": "2s settle · per-repo lock", "icon": "clock",
+      "sources": [{ "path": "scripts/hooks/knowledge-sync.sh", "line": 24, "end_line": 26 }]
+    },
+    {
+      "id": "codegraph", "lane": "know", "col": 2, "type": "backend",
+      "label": "codegraph sync -q", "sublabel": "when .codegraph/ exists", "icon": "cloud",
+      "sources": [{ "path": "scripts/hooks/knowledge-sync.sh", "line": 25, "end_line": 25 }]
+    },
+    {
+      "id": "graphify", "lane": "know", "col": 3, "type": "backend",
+      "label": "graphify update", "sublabel": "when graph.json exists", "icon": "cloud",
+      "sources": [{ "path": "scripts/hooks/knowledge-sync.sh", "line": 25, "end_line": 25 }]
+    },
+    {
+      "id": "stop", "lane": "stop", "col": 0, "type": "external",
+      "label": "Stop hook", "sublabel": "a response ended", "icon": "stop",
+      "sources": [{ "path": "scripts/hooks/cost-sync.sh", "line": 2, "end_line": 4 }]
+    },
+    {
+      "id": "parse", "lane": "cost", "col": 1, "type": "backend",
+      "label": "Read transcript", "sublabel": "main + subagents/*.jsonl", "icon": "backend",
+      "sources": [{ "path": "scripts/hooks/cost-sync.sh", "line": 39, "end_line": 65 }]
+    },
+    {
+      "id": "price", "lane": "cost", "col": 2, "type": "backend",
+      "label": "Load prices · iter_turns", "sublabel": "claude-code-cli-cost-tracker", "icon": "backend",
+      "sources": [{ "path": "scripts/hooks/cost-sync.sh", "line": 45, "end_line": 58 }]
+    },
+    {
+      "id": "aggregate", "lane": "cost", "col": 3, "type": "backend",
+      "label": "Sum per-model tokens", "sublabel": "repo totals, recomputed each run", "icon": "backend",
+      "sources": [{ "path": "scripts/hooks/cost-sync.sh", "line": 76, "end_line": 95 }]
+    },
+    {
+      "id": "write", "lane": "cost", "col": 4, "type": "database",
+      "label": "Write .claude/costs.json", "sublabel": "atomic tmp + os.replace", "icon": "database",
+      "sources": [{ "path": "scripts/hooks/cost-sync.sh", "line": 110, "end_line": 148 }]
+    }
+  ],
+  "edges": [
+    { "id": "e1", "from": "edit", "to": "debounce", "label": "PostToolUse fires", "role": "main" },
+    { "id": "e2", "from": "debounce", "to": "codegraph", "label": "has .codegraph/", "role": "branch" },
+    { "id": "e3", "from": "debounce", "to": "graphify", "label": "has graph.json", "role": "branch" },
+    { "id": "e4", "from": "stop", "to": "parse", "label": "Stop fires", "role": "main" },
+    { "id": "e5", "from": "parse", "to": "price", "label": "transcript + subagents", "role": "main" },
+    { "id": "e6", "from": "price", "to": "aggregate", "label": "per-turn tokens", "role": "main" },
+    { "id": "e7", "from": "aggregate", "to": "write", "label": "repo sums", "role": "main" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Knowledge sync (PostToolUse)",
+      "items": [
+        "after any Write/Edit/MultiEdit, the hook refreshes the repo's code knowledge in the background, never blocking the session",
+        "a 2s settle window plus a per-repo flock coalesces a burst of edits into one sync; a sync blocked by a still-running one is picked up by the next edit",
+        "codegraph sync -q runs only when a .codegraph/ index exists; graphify update only when graphify-out/graph.json exists (AST-only, no LLM, 600s cap)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Cost sync (Stop)",
+      "items": [
+        "after every response, cost-sync persists the repo's per-model token sums to <repo>/.claude/costs.json",
+        "the transcript is the source of truth (message.id dedupe, per-turn pricing), so the numbers match cccost models --repo <name> — advisor, subagent and Workflow turns included",
+        "fail-open: no tracker install, no transcript, or any error exits 0 and the session continues"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Boundaries and honesty",
+      "items": [
+        "there is no authentication in this repo: the trust boundary is the settings fragment and the deny list, merged into ~/.claude/settings.json",
+        "there is no transactional outbox: this asynchronous path is the sync hooks — the only background work this repo performs",
+        "costs.json is local-only and gitignored by configure-repo.sh"
+      ]
+    }
+  ]
+}

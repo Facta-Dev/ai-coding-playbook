@@ -1,0 +1,13 @@
+{
+  "api_base_url": "https://api.example.com",
+  "realtime_mode": "auto",
+  "hardware_acceleration": "auto",
+  "updates_enabled": true,
+  "update_channel": "stable",
+  "kill_switch": false,
+  "data_retention_days": 30,
+  "feature_flags": {},
+  "locked_keys": [
+    "api_base_url"
+  ]
+}

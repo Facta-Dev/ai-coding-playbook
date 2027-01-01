@@ -1,0 +1,5 @@
+# Deps for the landings-* scripts (brand asset generation). Unrelated to the
+# frontend build — these are run by hand, from scripts/landing/:
+#   uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
+pillow>=11        # webp/jpg compression + AVIF encode (wheels >= 11 bundle libavif)
+vtracer>=0.6      # raster -> vector <path>, landings-svg.py only

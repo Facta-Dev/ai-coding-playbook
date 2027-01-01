@@ -1,6 +1,6 @@
 # `<app>` — Electron desktop client template
 
-> Companion repo: [beautifulelectron](https://github.com/Facta-Dev/beautifulelectron) — the
+> Companion repo: [beautiful-electron](https://github.com/Facta-Dev/beautiful-electron) — the
 > Agent Skills and linter config for this stack.
 
 A hexagonal, vertically-sliced **Electron 45 / TypeScript** desktop template:
@@ -128,7 +128,7 @@ The `.claude/` layer ships **11 agents** across four divisions (`core`,
 `client`, `security`, `testing`), **21 skills** with 1:1 slash commands
 (`/add-slice`, `/new-ipc-channel`, `/new-policy-key`,
 `/electron-security-check`, `/electron-upgrade`, `/perf-regression`, plus the
-adopted generic set `/plan`, `/spec`, `/review`, `/ship`, `/tdd`, `/learn`),
+adopted generic set `/plan`, `/spec`, `/review`, `/release-prep`, `/tdd`, `/learn`),
 schema-driven linters in `scripts/`, a `PreToolUse` Bash guard and a
 `manifest.json` target matrix for other runtimes.
 

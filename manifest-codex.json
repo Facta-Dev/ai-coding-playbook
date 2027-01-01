@@ -1,0 +1,1782 @@
+{
+  "set": "ai-coding-playbook-codex",
+  "manifestVersion": 1,
+  "updated": "2026-12-28",
+  "alwaysLoad": [
+    "MASTER#3"
+  ],
+  "playbooks": [
+    {
+      "id": "MASTER",
+      "file": "codex/playbooks/PLAYBOOK_MASTER-codex.md",
+      "version": "1.1.0",
+      "layer": "governance",
+      "volatility": "fast",
+      "owner": "architecture",
+      "depends_on": [
+        "URLS",
+        "BACKEND",
+        "SECURITY",
+        "TESTS",
+        "AUDIT",
+        "CLAUDE_CODE"
+      ],
+      "appliesTo": {
+        "paths": [
+          "PLAYBOOK_*.md",
+          ".codex/**",
+          "scripts/**",
+          "kit/**",
+          ".agents/skills/**"
+        ],
+        "keywords": [
+          "playbook",
+          "constitution",
+          "routing",
+          "precedence"
+        ]
+      }
+    },
+    {
+      "id": "MASTER_PART2",
+      "file": "codex/playbooks/PLAYBOOK_MASTER_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "governance",
+      "volatility": "fast",
+      "owner": "architecture",
+      "depends_on": [
+        "MASTER"
+      ],
+      "appliesTo": {
+        "paths": [
+          "PLAYBOOK_*.md",
+          ".codex/**",
+          "scripts/**",
+          "kit/**",
+          ".agents/skills/**"
+        ],
+        "keywords": [
+          "playbook",
+          "constitution",
+          "routing",
+          "precedence"
+        ]
+      }
+    },
+    {
+      "id": "MASTER_PART3",
+      "file": "codex/playbooks/PLAYBOOK_MASTER_PART3-codex.md",
+      "version": "1.1.1",
+      "layer": "governance",
+      "volatility": "fast",
+      "owner": "architecture",
+      "depends_on": [
+        "MASTER"
+      ],
+      "appliesTo": {
+        "paths": [
+          "PLAYBOOK_*.md",
+          ".codex/**",
+          "scripts/**",
+          "kit/**",
+          ".agents/skills/**"
+        ],
+        "keywords": [
+          "playbook",
+          "constitution",
+          "routing",
+          "precedence"
+        ]
+      }
+    },
+    {
+      "id": "INSTALL",
+      "file": "codex/playbooks/PLAYBOOK_INSTALL-codex.md",
+      "version": "1.1.0",
+      "layer": "governance",
+      "volatility": "fast",
+      "owner": "engineering-productivity",
+      "depends_on": [
+        "CLAUDE_CODE",
+        "MASTER"
+      ],
+      "appliesTo": {
+        "paths": [
+          "install/**",
+          "scripts/codex-kit/**",
+          "kit/**"
+        ],
+        "keywords": [
+          "install",
+          "bootstrap",
+          "clone",
+          "kit"
+        ]
+      }
+    },
+    {
+      "id": "URLS",
+      "file": "codex/playbooks/PLAYBOOK_URLS-codex.md",
+      "version": "1.0.0",
+      "layer": "foundation",
+      "volatility": "slow",
+      "owner": "architecture",
+      "depends_on": [],
+      "appliesTo": {
+        "paths": [
+          "**/routes/**",
+          "**/http/**",
+          "specs/**"
+        ],
+        "keywords": [
+          "route",
+          "url",
+          "permission",
+          "error envelope"
+        ]
+      }
+    },
+    {
+      "id": "BACKEND",
+      "file": "codex/playbooks/PLAYBOOK_BACKEND-codex.md",
+      "version": "1.0.0",
+      "layer": "foundation",
+      "volatility": "slow",
+      "owner": "architecture",
+      "depends_on": [
+        "URLS"
+      ],
+      "appliesTo": {
+        "paths": [
+          "**/domain/**",
+          "**/usecase/**",
+          "**/ports/**",
+          "**/migrations/**"
+        ],
+        "keywords": [
+          "slice",
+          "hexagonal",
+          "outbox",
+          "repository",
+          "use case"
+        ]
+      }
+    },
+    {
+      "id": "SECURITY",
+      "file": "codex/playbooks/PLAYBOOK_SECURITY-codex.md",
+      "version": "1.0.0",
+      "layer": "foundation",
+      "volatility": "medium",
+      "owner": "security",
+      "depends_on": [
+        "URLS",
+        "BACKEND"
+      ],
+      "appliesTo": {
+        "paths": [
+          "**/auth/**",
+          "**/security/**",
+          "**/Dockerfile*",
+          "**/*.tf"
+        ],
+        "keywords": [
+          "auth",
+          "token",
+          "secret",
+          "input",
+          "ssrf",
+          "dependency"
+        ]
+      }
+    },
+    {
+      "id": "SECURITY_PART2",
+      "file": "codex/playbooks/PLAYBOOK_SECURITY_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "foundation",
+      "volatility": "medium",
+      "owner": "security",
+      "depends_on": [
+        "SECURITY"
+      ],
+      "appliesTo": {
+        "paths": [
+          "**/auth/**",
+          "**/security/**",
+          "**/Dockerfile*",
+          "**/*.tf"
+        ],
+        "keywords": [
+          "auth",
+          "token",
+          "secret",
+          "input",
+          "ssrf",
+          "dependency"
+        ]
+      }
+    },
+    {
+      "id": "TESTS",
+      "file": "codex/playbooks/PLAYBOOK_TESTS-codex.md",
+      "version": "1.0.0",
+      "layer": "foundation",
+      "volatility": "slow",
+      "owner": "testing",
+      "depends_on": [
+        "BACKEND",
+        "URLS"
+      ],
+      "appliesTo": {
+        "paths": [
+          "tests/**",
+          "test/**",
+          "**/*_test.go",
+          "**/*.test.ts"
+        ],
+        "keywords": [
+          "test",
+          "gate",
+          "evidence",
+          "coverage"
+        ]
+      }
+    },
+    {
+      "id": "AUDIT",
+      "file": "codex/playbooks/PLAYBOOK_AUDIT-codex.md",
+      "version": "1.0.0",
+      "layer": "foundation",
+      "volatility": "medium",
+      "owner": "compliance",
+      "depends_on": [
+        "SECURITY",
+        "TESTS"
+      ],
+      "appliesTo": {
+        "paths": [
+          "docs/compliance/**",
+          "docs/adr/**"
+        ],
+        "keywords": [
+          "soc 2",
+          "iso 27001",
+          "iso 9001",
+          "evidence",
+          "control"
+        ]
+      }
+    },
+    {
+      "id": "AUDIT_PART2",
+      "file": "codex/playbooks/PLAYBOOK_AUDIT_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "foundation",
+      "volatility": "medium",
+      "owner": "compliance",
+      "depends_on": [
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "docs/compliance/**",
+          "docs/adr/**"
+        ],
+        "keywords": [
+          "soc 2",
+          "iso 27001",
+          "iso 9001",
+          "evidence",
+          "control"
+        ]
+      }
+    },
+    {
+      "id": "CLAUDE_CODE",
+      "file": "codex/playbooks/PLAYBOOK_CLAUDE_CODE-codex.md",
+      "version": "1.0.0",
+      "layer": "process",
+      "volatility": "fast",
+      "owner": "engineering-productivity",
+      "depends_on": [
+        "MASTER"
+      ],
+      "appliesTo": {
+        "paths": [
+          ".codex/**",
+          "AGENTS.md",
+          "scripts/**",
+          ".agents/skills/**"
+        ],
+        "keywords": [
+          "codex cli",
+          "agent",
+          "skill",
+          "hook",
+          "multi-session",
+          "sdd",
+          "tdd"
+        ]
+      }
+    },
+    {
+      "id": "CLAUDE_CODE_PART2",
+      "file": "codex/playbooks/PLAYBOOK_CLAUDE_CODE_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "process",
+      "volatility": "fast",
+      "owner": "engineering-productivity",
+      "depends_on": [
+        "CLAUDE_CODE"
+      ],
+      "appliesTo": {
+        "paths": [
+          ".codex/**",
+          "AGENTS.md",
+          "scripts/**",
+          ".agents/skills/**"
+        ],
+        "keywords": [
+          "codex cli",
+          "agent",
+          "skill",
+          "hook",
+          "multi-session",
+          "sdd",
+          "tdd"
+        ]
+      }
+    },
+    {
+      "id": "CLAUDE_CODE_PART3",
+      "file": "codex/playbooks/PLAYBOOK_CLAUDE_CODE_PART3-codex.md",
+      "version": "1.1.0",
+      "layer": "process",
+      "volatility": "fast",
+      "owner": "engineering-productivity",
+      "depends_on": [
+        "CLAUDE_CODE"
+      ],
+      "appliesTo": {
+        "paths": [
+          ".codex/**",
+          "AGENTS.md",
+          "scripts/**",
+          ".agents/skills/**"
+        ],
+        "keywords": [
+          "codex cli",
+          "agent",
+          "skill",
+          "hook",
+          "multi-session",
+          "sdd",
+          "tdd"
+        ]
+      }
+    },
+    {
+      "id": "BLUEPRINT",
+      "file": "codex/playbooks/PLAYBOOK_BLUEPRINT-codex.md",
+      "version": "1.1.0",
+      "layer": "process",
+      "volatility": "fast",
+      "owner": "architecture",
+      "depends_on": [
+        "MASTER",
+        "CLAUDE_CODE"
+      ],
+      "appliesTo": {
+        "paths": [
+          "blueprints/**",
+          "kit/skills/blueprint/**",
+          "kit/agents/blueprint-validator.md",
+          "kit/agents/stack-researcher.md",
+          "kit/templates/blueprint/**",
+          "scripts/codex-kit/blueprint-lint.py"
+        ],
+        "keywords": [
+          "blueprint",
+          "design",
+          "architecture",
+          "task dag",
+          "pin"
+        ]
+      }
+    },
+    {
+      "id": "FRONTEND",
+      "file": "codex/playbooks/PLAYBOOK_FRONTEND-codex.md",
+      "version": "2.0.0",
+      "layer": "client",
+      "volatility": "medium",
+      "owner": "client-platform",
+      "depends_on": [
+        "URLS",
+        "SECURITY",
+        "BACKEND"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/views/**",
+          "src/viewmodels/**",
+          "src/sdk/**",
+          "src/core/**"
+        ],
+        "keywords": [
+          "react",
+          "mvvm",
+          "viewmodel",
+          "sdk",
+          "route"
+        ]
+      }
+    },
+    {
+      "id": "FRONTEND_PART2",
+      "file": "codex/playbooks/PLAYBOOK_FRONTEND_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "medium",
+      "owner": "client-platform",
+      "depends_on": [
+        "FRONTEND"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/views/**",
+          "src/viewmodels/**",
+          "src/sdk/**",
+          "src/core/**"
+        ],
+        "keywords": [
+          "react",
+          "mvvm",
+          "viewmodel",
+          "sdk",
+          "route"
+        ]
+      }
+    },
+    {
+      "id": "UI_UX",
+      "file": "codex/playbooks/PLAYBOOK_UI_UX-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "MASTER",
+        "FRONTEND",
+        "FRONTEND_MOBILE",
+        "DESKTOP_QT",
+        "DESKTOP_ELECTRON",
+        "CHROME_EXTENSION",
+        "URLS",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/components/**",
+          "src/design-system/**",
+          "src/views/**"
+        ],
+        "keywords": [
+          "ui",
+          "ux",
+          "accessibility",
+          "design system"
+        ]
+      }
+    },
+    {
+      "id": "UI_UX_PART2",
+      "file": "codex/playbooks/PLAYBOOK_UI_UX_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/components/**",
+          "src/design-system/**",
+          "src/views/**"
+        ],
+        "keywords": [
+          "ui",
+          "ux",
+          "accessibility",
+          "design system"
+        ]
+      }
+    },
+    {
+      "id": "AUTH_UI_UX",
+      "file": "codex/playbooks/PLAYBOOK_AUTH_UI_UX-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/auth/**"
+        ],
+        "keywords": [
+          "authentication",
+          "login",
+          "recovery"
+        ]
+      }
+    },
+    {
+      "id": "AUTH_UI_UX_PART2",
+      "file": "codex/playbooks/PLAYBOOK_AUTH_UI_UX_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "AUTH_UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/auth/**"
+        ],
+        "keywords": [
+          "authentication",
+          "login",
+          "recovery"
+        ]
+      }
+    },
+    {
+      "id": "USER_AUTH_UI_UX",
+      "file": "codex/playbooks/PLAYBOOK_USER_AUTH_UI_UX-codex.md",
+      "version": "2.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/user/**",
+          "src/**/account/**"
+        ],
+        "keywords": [
+          "user",
+          "account",
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "id": "USER_AUTH_UI_UX_PART2",
+      "file": "codex/playbooks/PLAYBOOK_USER_AUTH_UI_UX_PART2-codex.md",
+      "version": "2.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "USER_AUTH_UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/user/**",
+          "src/**/account/**"
+        ],
+        "keywords": [
+          "user",
+          "account",
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "id": "ADMIN_UI_UX",
+      "file": "codex/playbooks/PLAYBOOK_ADMIN_UI_UX-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "UI_UX",
+        "USER_AUTH_UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/admin/**"
+        ],
+        "keywords": [
+          "administrator",
+          "admin",
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "id": "ADMIN_UI_UX_PART2",
+      "file": "codex/playbooks/PLAYBOOK_ADMIN_UI_UX_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "ADMIN_UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/admin/**"
+        ],
+        "keywords": [
+          "administrator",
+          "admin",
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "id": "ADMIN_UI_UX_PART3",
+      "file": "codex/playbooks/PLAYBOOK_ADMIN_UI_UX_PART3-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "ADMIN_UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/admin/**"
+        ],
+        "keywords": [
+          "administrator",
+          "admin",
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "id": "LANDINGS_UI_UX",
+      "file": "codex/playbooks/PLAYBOOK_LANDINGS_UI_UX-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/landing*/**"
+        ],
+        "keywords": [
+          "landing",
+          "conversion",
+          "hero"
+        ]
+      }
+    },
+    {
+      "id": "FRONTEND_MOBILE",
+      "file": "codex/playbooks/PLAYBOOK_FRONTEND_MOBILE-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "FRONTEND",
+        "URLS",
+        "SECURITY"
+      ],
+      "appliesTo": {
+        "paths": [
+          "app/**",
+          "src/**",
+          "packages/**"
+        ],
+        "keywords": [
+          "expo",
+          "react native",
+          "device tier",
+          "push"
+        ]
+      }
+    },
+    {
+      "id": "FRONTEND_MOBILE_PART2",
+      "file": "codex/playbooks/PLAYBOOK_FRONTEND_MOBILE_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "FRONTEND_MOBILE"
+      ],
+      "appliesTo": {
+        "paths": [
+          "app/**",
+          "src/**",
+          "packages/**"
+        ],
+        "keywords": [
+          "expo",
+          "react native",
+          "device tier",
+          "push"
+        ]
+      }
+    },
+    {
+      "id": "FRONTEND_MOBILE_PART3",
+      "file": "codex/playbooks/PLAYBOOK_FRONTEND_MOBILE_PART3-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "FRONTEND_MOBILE"
+      ],
+      "appliesTo": {
+        "paths": [
+          "app/**",
+          "src/**",
+          "packages/**"
+        ],
+        "keywords": [
+          "expo",
+          "react native",
+          "device tier",
+          "push"
+        ]
+      }
+    },
+    {
+      "id": "MOBILE_ANDROID_KOTLIN",
+      "file": "codex/playbooks/PLAYBOOK_MOBILE_ANDROID_KOTLIN-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "FRONTEND_MOBILE"
+      ],
+      "appliesTo": {
+        "paths": [
+          "android/**",
+          "app/**",
+          "src/**"
+        ],
+        "keywords": [
+          "android",
+          "kotlin",
+          "compose",
+          "gradle"
+        ]
+      }
+    },
+    {
+      "id": "MOBILE_ANDROID_KOTLIN_PART2",
+      "file": "codex/playbooks/PLAYBOOK_MOBILE_ANDROID_KOTLIN_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "MOBILE_ANDROID_KOTLIN"
+      ],
+      "appliesTo": {
+        "paths": [
+          "android/**",
+          "app/**",
+          "src/**"
+        ],
+        "keywords": [
+          "android",
+          "kotlin",
+          "compose",
+          "gradle"
+        ]
+      }
+    },
+    {
+      "id": "MOBILE_ANDROID_KOTLIN_PART3",
+      "file": "codex/playbooks/PLAYBOOK_MOBILE_ANDROID_KOTLIN_PART3-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "MOBILE_ANDROID_KOTLIN"
+      ],
+      "appliesTo": {
+        "paths": [
+          "android/**",
+          "app/**",
+          "src/**"
+        ],
+        "keywords": [
+          "android",
+          "kotlin",
+          "compose",
+          "gradle"
+        ]
+      }
+    },
+    {
+      "id": "MOBILE_IOS_SWIFT",
+      "file": "codex/playbooks/PLAYBOOK_MOBILE_IOS_SWIFT-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "FRONTEND_MOBILE"
+      ],
+      "appliesTo": {
+        "paths": [
+          "ios/**",
+          "Sources/**",
+          "Packages/**"
+        ],
+        "keywords": [
+          "ios",
+          "swift",
+          "swiftui",
+          "storekit"
+        ]
+      }
+    },
+    {
+      "id": "MOBILE_IOS_SWIFT_PART2",
+      "file": "codex/playbooks/PLAYBOOK_MOBILE_IOS_SWIFT_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "MOBILE_IOS_SWIFT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "ios/**",
+          "Sources/**",
+          "Packages/**"
+        ],
+        "keywords": [
+          "ios",
+          "swift",
+          "swiftui",
+          "storekit"
+        ]
+      }
+    },
+    {
+      "id": "MOBILE_IOS_SWIFT_PART3",
+      "file": "codex/playbooks/PLAYBOOK_MOBILE_IOS_SWIFT_PART3-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "MOBILE_IOS_SWIFT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "ios/**",
+          "Sources/**",
+          "Packages/**"
+        ],
+        "keywords": [
+          "ios",
+          "swift",
+          "swiftui",
+          "storekit"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_QT",
+      "file": "codex/playbooks/PLAYBOOK_DESKTOP_QT-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "FRONTEND",
+        "SECURITY"
+      ],
+      "appliesTo": {
+        "paths": [
+          "cmake/**",
+          "src/**",
+          "packages/**"
+        ],
+        "keywords": [
+          "qt",
+          "desktop",
+          "cmake",
+          "signing"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_QT_PART2",
+      "file": "codex/playbooks/PLAYBOOK_DESKTOP_QT_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "DESKTOP_QT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "cmake/**",
+          "src/**",
+          "packages/**"
+        ],
+        "keywords": [
+          "qt",
+          "desktop",
+          "cmake",
+          "signing"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_QT_PART3",
+      "file": "codex/playbooks/PLAYBOOK_DESKTOP_QT_PART3-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "DESKTOP_QT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "cmake/**",
+          "src/**",
+          "packages/**"
+        ],
+        "keywords": [
+          "qt",
+          "desktop",
+          "cmake",
+          "signing"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_ELECTRON",
+      "file": "codex/playbooks/PLAYBOOK_DESKTOP_ELECTRON-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "MASTER",
+        "URLS",
+        "BACKEND",
+        "SECURITY",
+        "TESTS",
+        "AUDIT",
+        "FRONTEND",
+        "DESKTOP_QT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**",
+          "packages/**",
+          "forge.config.ts",
+          "vite.*.config.ts"
+        ],
+        "keywords": [
+          "electron",
+          "desktop",
+          "ipc",
+          "fuses"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_ELECTRON_PART2",
+      "file": "codex/playbooks/PLAYBOOK_DESKTOP_ELECTRON_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "DESKTOP_ELECTRON"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**",
+          "packages/**",
+          "forge.config.ts",
+          "vite.*.config.ts"
+        ],
+        "keywords": [
+          "electron",
+          "desktop",
+          "ipc",
+          "fuses"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_ELECTRON_PART3",
+      "file": "codex/playbooks/PLAYBOOK_DESKTOP_ELECTRON_PART3-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "DESKTOP_ELECTRON"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**",
+          "packages/**",
+          "forge.config.ts",
+          "vite.*.config.ts"
+        ],
+        "keywords": [
+          "electron",
+          "desktop",
+          "ipc",
+          "fuses"
+        ]
+      }
+    },
+    {
+      "id": "CHROME_EXTENSION",
+      "file": "codex/playbooks/PLAYBOOK_CHROME_EXTENSION-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "FRONTEND",
+        "SECURITY"
+      ],
+      "appliesTo": {
+        "paths": [
+          "entrypoints/**",
+          "src/**",
+          "manifest*.json"
+        ],
+        "keywords": [
+          "chrome",
+          "extension",
+          "mv3",
+          "service worker",
+          "permission"
+        ]
+      }
+    },
+    {
+      "id": "CHROME_EXTENSION_PART2",
+      "file": "codex/playbooks/PLAYBOOK_CHROME_EXTENSION_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "CHROME_EXTENSION"
+      ],
+      "appliesTo": {
+        "paths": [
+          "entrypoints/**",
+          "src/**",
+          "manifest*.json"
+        ],
+        "keywords": [
+          "chrome",
+          "extension",
+          "mv3",
+          "service worker",
+          "permission"
+        ]
+      }
+    },
+    {
+      "id": "CLI",
+      "file": "codex/playbooks/PLAYBOOK_CLI-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "URLS",
+        "SECURITY"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**",
+          "tests/**"
+        ],
+        "keywords": [
+          "cli",
+          "tui",
+          "exit code",
+          "stdout",
+          "pty"
+        ]
+      }
+    },
+    {
+      "id": "CLI_PART2",
+      "file": "codex/playbooks/PLAYBOOK_CLI_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "client-platform",
+      "depends_on": [
+        "CLI"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**",
+          "tests/**"
+        ],
+        "keywords": [
+          "cli",
+          "tui",
+          "exit code",
+          "stdout",
+          "pty"
+        ]
+      }
+    },
+    {
+      "id": "GOLANG",
+      "file": "codex/playbooks/PLAYBOOK_GOLANG-codex.md",
+      "version": "1.0.0",
+      "layer": "backend stack",
+      "volatility": "medium",
+      "owner": "backend-platform",
+      "depends_on": [
+        "BACKEND"
+      ],
+      "appliesTo": {
+        "paths": [
+          "cmd/**",
+          "internal/**"
+        ],
+        "keywords": [
+          "go",
+          "chi",
+          "pgx",
+          "sqlc",
+          "river"
+        ]
+      }
+    },
+    {
+      "id": "NODEJS",
+      "file": "codex/playbooks/PLAYBOOK_NODEJS-codex.md",
+      "version": "1.0.0",
+      "layer": "backend stack",
+      "volatility": "medium",
+      "owner": "backend-platform",
+      "depends_on": [
+        "BACKEND"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**"
+        ],
+        "keywords": [
+          "node",
+          "fastify",
+          "kysely",
+          "outbox"
+        ]
+      }
+    },
+    {
+      "id": "PYTHON",
+      "file": "codex/playbooks/PLAYBOOK_PYTHON-codex.md",
+      "version": "1.0.0",
+      "layer": "backend stack",
+      "volatility": "medium",
+      "owner": "backend-platform",
+      "depends_on": [
+        "BACKEND"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**"
+        ],
+        "keywords": [
+          "python",
+          "fastapi",
+          "sqlalchemy",
+          "alembic"
+        ]
+      }
+    },
+    {
+      "id": "RUST",
+      "file": "codex/playbooks/PLAYBOOK_RUST-codex.md",
+      "version": "1.0.0",
+      "layer": "backend stack",
+      "volatility": "medium",
+      "owner": "backend-platform",
+      "depends_on": [
+        "BACKEND"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**"
+        ],
+        "keywords": [
+          "rust",
+          "axum",
+          "sqlx",
+          "clippy"
+        ]
+      }
+    },
+    {
+      "id": "MCP_CODE_MODE_RUST",
+      "file": "codex/playbooks/PLAYBOOK_MCP_CODE_MODE_RUST-codex.md",
+      "version": "1.0.0",
+      "layer": "backend stack",
+      "volatility": "fast",
+      "owner": "backend-platform",
+      "depends_on": [
+        "MASTER",
+        "BACKEND",
+        "URLS",
+        "SECURITY",
+        "TESTS",
+        "AUDIT",
+        "CLAUDE_CODE"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "apps/**",
+          "migrations/**",
+          "specs/**"
+        ],
+        "keywords": [
+          "mcp",
+          "code mode",
+          "tool catalog",
+          "sandbox",
+          "rmcp"
+        ]
+      }
+    },
+    {
+      "id": "MCP_CODE_MODE_RUST_PART2",
+      "file": "codex/playbooks/PLAYBOOK_MCP_CODE_MODE_RUST_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "backend stack",
+      "volatility": "fast",
+      "owner": "backend-platform",
+      "depends_on": [
+        "MCP_CODE_MODE_RUST"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "apps/**",
+          "migrations/**",
+          "specs/**"
+        ],
+        "keywords": [
+          "mcp",
+          "code mode",
+          "tool catalog",
+          "sandbox",
+          "rmcp"
+        ]
+      }
+    },
+    {
+      "id": "DEVOPS_INFRA",
+      "file": "codex/playbooks/PLAYBOOK_DEVOPS_INFRA-codex.md",
+      "version": "1.0.0",
+      "layer": "platform",
+      "volatility": "medium",
+      "owner": "backend-platform",
+      "depends_on": [
+        "MASTER",
+        "BACKEND",
+        "SECURITY",
+        "TESTS",
+        "AUDIT",
+        "CLAUDE_CODE"
+      ],
+      "appliesTo": {
+        "paths": [
+          "infra/**",
+          "**/*.tf",
+          "**/Dockerfile*",
+          "docs/adr/**"
+        ],
+        "keywords": [
+          "infrastructure",
+          "kubernetes",
+          "terraform",
+          "opentofu",
+          "disaster recovery"
+        ]
+      }
+    },
+    {
+      "id": "JAVA_J2EE",
+      "file": "codex/playbooks/PLAYBOOK_JAVA_J2EE-codex.md",
+      "version": "1.0.0",
+      "layer": "backend stack",
+      "volatility": "medium",
+      "owner": "backend-platform",
+      "depends_on": [
+        "BACKEND"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/main/java/**"
+        ],
+        "keywords": [
+          "java",
+          "jakarta ee",
+          "cdi",
+          "jpa",
+          "jax-rs"
+        ]
+      }
+    },
+    {
+      "id": "REA",
+      "file": "codex/playbooks/PLAYBOOK_REA-codex.md",
+      "version": "1.0.0",
+      "layer": "tooling",
+      "volatility": "fast",
+      "owner": "security",
+      "depends_on": [],
+      "appliesTo": {
+        "paths": [
+          ".codex/**",
+          "docs/rea/**",
+          ".agents/skills/**"
+        ],
+        "keywords": [
+          "reverse engineering",
+          "binary",
+          "mcp",
+          "frida"
+        ]
+      }
+    },
+    {
+      "id": "REA_PART2",
+      "file": "codex/playbooks/PLAYBOOK_REA_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "tooling",
+      "volatility": "fast",
+      "owner": "security",
+      "depends_on": [
+        "REA"
+      ],
+      "appliesTo": {
+        "paths": [
+          ".codex/**",
+          "docs/rea/**",
+          ".agents/skills/**"
+        ],
+        "keywords": [
+          "reverse engineering",
+          "binary",
+          "mcp",
+          "frida"
+        ]
+      }
+    },
+    {
+      "id": "CLI_RUST",
+      "file": "codex/playbooks/PLAYBOOK_CLI_RUST-codex.md",
+      "version": "1.2.0",
+      "layer": "client",
+      "volatility": "medium",
+      "owner": "client-platform",
+      "depends_on": [
+        "URLS",
+        "SECURITY"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "rust cli",
+          "tui",
+          "ratatui",
+          "crossterm",
+          "exit code",
+          "stream-json",
+          "pty"
+        ]
+      }
+    },
+    {
+      "id": "CLI_RUST_PART2",
+      "file": "codex/playbooks/PLAYBOOK_CLI_RUST_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "medium",
+      "owner": "client-platform",
+      "depends_on": [
+        "CLI_RUST"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "rust cli",
+          "tui",
+          "ratatui",
+          "crossterm",
+          "exit code",
+          "stream-json",
+          "pty"
+        ]
+      }
+    },
+    {
+      "id": "CLI_RUST_PART3",
+      "file": "codex/playbooks/PLAYBOOK_CLI_RUST_PART3-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "medium",
+      "owner": "client-platform",
+      "depends_on": [
+        "CLI_RUST"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "rust cli",
+          "tui",
+          "ratatui",
+          "crossterm",
+          "exit code",
+          "stream-json",
+          "pty"
+        ]
+      }
+    },
+    {
+      "id": "DEVOPS_FRONTEND",
+      "file": "codex/playbooks/PLAYBOOK_DEVOPS_FRONTEND-codex.md",
+      "version": "1.0.0",
+      "layer": "platform",
+      "volatility": "medium",
+      "owner": "frontend-platform",
+      "depends_on": [
+        "MASTER",
+        "DEVOPS_INFRA",
+        "FRONTEND",
+        "URLS",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "dist/**",
+          "deploy/**",
+          "public/**",
+          "scripts/**",
+          ".github/workflows/**"
+        ],
+        "keywords": [
+          "deploy",
+          "static site",
+          "cdn",
+          "cache",
+          "security headers",
+          "rollback",
+          "version skew"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_GPUI",
+      "file": "codex/playbooks/PLAYBOOK_DESKTOP_GPUI-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "desktop-platform",
+      "depends_on": [
+        "MASTER",
+        "URLS",
+        "BACKEND",
+        "SECURITY",
+        "TESTS",
+        "AUDIT",
+        "FRONTEND",
+        "DESKTOP_ELECTRON",
+        "DESKTOP_QT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "platform/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "gpui",
+          "rust desktop",
+          "gpu",
+          "wayland",
+          "x11",
+          "metal",
+          "windows"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_GPUI_PART2",
+      "file": "codex/playbooks/PLAYBOOK_DESKTOP_GPUI_PART2-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "desktop-platform",
+      "depends_on": [
+        "DESKTOP_GPUI"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "platform/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "gpui",
+          "rust desktop",
+          "gpu",
+          "wayland",
+          "x11",
+          "metal",
+          "windows"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_GPUI_PART3",
+      "file": "codex/playbooks/PLAYBOOK_DESKTOP_GPUI_PART3-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "desktop-platform",
+      "depends_on": [
+        "DESKTOP_GPUI"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "platform/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "gpui",
+          "rust desktop",
+          "gpu",
+          "wayland",
+          "x11",
+          "metal",
+          "windows"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_GPUI_PART4",
+      "file": "codex/playbooks/PLAYBOOK_DESKTOP_GPUI_PART4-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "desktop-platform",
+      "depends_on": [
+        "DESKTOP_GPUI"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "platform/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "gpui",
+          "rust desktop",
+          "gpu",
+          "wayland",
+          "x11",
+          "metal",
+          "windows"
+        ]
+      }
+    },
+    {
+      "id": "DEVOPS_CLI",
+      "file": "codex/playbooks/PLAYBOOK_DEVOPS_CLI-codex.md",
+      "version": "1.0.0",
+      "layer": "platform",
+      "volatility": "medium",
+      "owner": "cli-platform",
+      "depends_on": [
+        "MASTER",
+        "DEVOPS_INFRA",
+        "CLI",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          ".github/workflows/**",
+          "scripts/**",
+          "dist/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "npm",
+          "github releases",
+          "homebrew",
+          "winget",
+          "apt",
+          "docker",
+          "update channels"
+        ]
+      }
+    },
+    {
+      "id": "DEVOPS_MOBILE",
+      "file": "codex/playbooks/PLAYBOOK_DEVOPS_MOBILE-codex.md",
+      "version": "1.0.0",
+      "layer": "platform",
+      "volatility": "medium",
+      "owner": "mobile-platform",
+      "depends_on": [
+        "MASTER",
+        "DEVOPS_INFRA",
+        "FRONTEND_MOBILE",
+        "MOBILE_ANDROID_KOTLIN",
+        "MOBILE_IOS_SWIFT",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          ".github/workflows/**",
+          "fastlane/**",
+          "android/**",
+          "ios/**"
+        ],
+        "keywords": [
+          "app store",
+          "play store",
+          "signing",
+          "staged rollout",
+          "ota"
+        ]
+      }
+    },
+    {
+      "id": "DEVOPS_CHROME_EXTENSION",
+      "file": "codex/playbooks/PLAYBOOK_DEVOPS_CHROME_EXTENSION-codex.md",
+      "version": "1.0.0",
+      "layer": "platform",
+      "volatility": "medium",
+      "owner": "extension-platform",
+      "depends_on": [
+        "MASTER",
+        "DEVOPS_INFRA",
+        "CHROME_EXTENSION",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          ".github/workflows/**",
+          "extension/**"
+        ],
+        "keywords": [
+          "chrome web store",
+          "addons",
+          "store review",
+          "browser release"
+        ]
+      }
+    },
+    {
+      "id": "UI_UX_DESKTOP",
+      "file": "codex/playbooks/PLAYBOOK_UI_UX_DESKTOP-codex.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "medium",
+      "owner": "design-system + desktop + accessibility",
+      "depends_on": [
+        "MASTER",
+        "UI_UX",
+        "DESKTOP_QT",
+        "DESKTOP_ELECTRON",
+        "URLS",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "desktop/**",
+          "desktop-electron/**",
+          "desktop-gpui/**"
+        ],
+        "keywords": [
+          "desktop ui",
+          "design system",
+          "qt widgets",
+          "electron ui",
+          "accessibility"
+        ]
+      }
+    }
+  ]
+}

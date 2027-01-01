@@ -1,7 +1,7 @@
 # `<app>` — React Native + Expo mobile skeleton
 
 > Companion repo:
-> [beautifulreactnative](https://github.com/Facta-Dev/beautifulreactnative) —
+> [beautiful-react-native](https://github.com/Facta-Dev/beautiful-react-native) —
 > the Agent Skills and linter config for this stack.
 
 A mobile app template: Expo SDK 58 + React Native 0.88 + TypeScript 6 in a

@@ -1,7 +1,7 @@
 # `<app>` — native Android skeleton
 
 > Companion repo:
-> [beautifulandroid](https://github.com/Facta-Dev/beautifulandroid) — the Agent
+> [beautiful-android](https://github.com/Facta-Dev/beautiful-android) — the Agent
 > Skills and linter config for this stack.
 
 A native Android template: Kotlin 2.4 + Jetpack Compose, Gradle 9.6 with AGP
@@ -84,7 +84,7 @@ secrets), `PLAYBOOK_FRONTEND.md` (the cross-client UI contract),
 The `.claude/` layer ships 11 agents across four divisions (`core`, `client`,
 `security`, `testing`), 19 skills with 1:1 slash commands (`/add-slice`,
 `/add-module`, `/add-route`, `/add-port`, `/review`, `/spec`, `/plan`,
-`/learn`, `/ship`), schema-driven linters in `scripts/`, a `PreToolUse` Bash
+`/learn`, `/release-prep`), schema-driven linters in `scripts/`, a `PreToolUse` Bash
 guard, and a `manifest.json` target matrix for installing the kit into other
 agent runtimes.
 

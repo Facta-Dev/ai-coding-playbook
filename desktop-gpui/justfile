@@ -1,0 +1,76 @@
+# justfile — local + CI task runner. `just ci` mirrors the CI gate.
+# ponytail: `just` must be installed (cargo install just).
+#
+# ponytail: the gate uses plain `cargo test`, NOT `cargo nextest`, so it
+# matches the stated acceptance commands exactly. nextest stays optional —
+# install it locally if you want it, but the gate must not require it.
+#
+# CRITICAL (ADR-0002): the DEFAULT gate must NOT pass `--all-features`.
+# `cargo tree --workspace --all-features` DOES pull gpui into the graph,
+# which needs the platform dev libs (libxkbcommon-x11-dev, ...) and adds
+# ~7 minutes to every run. A single stray `--all-features` here silently
+# re-breaks the headless gate. The `ui` feature lives in its own recipes.
+
+# Run the full gate: fmt-check + lint + check + test + test-contracts.
+ci: fmt-check lint check test test-contracts
+
+# The workspace AND the standalone evals package. `evals/` is its own
+# workspace (an empty [workspace] table), so `cargo fmt --all` and
+# `cargo clippy --workspace` skip it entirely — without the second command
+# the evals source is never formatted or linted by the gate, and it drifts
+# from the kit's own rustfmt/clippy config.
+fmt-check:
+    cargo fmt --all -- --check
+    cargo fmt --manifest-path evals/Cargo.toml -- --check
+
+lint:
+    cargo clippy --workspace --all-targets -- -D warnings
+    cargo clippy --manifest-path evals/Cargo.toml --all-targets -- -D warnings
+
+check:
+    cargo check --workspace --all-targets
+
+test:
+    cargo test --workspace
+
+# Native contract evals for the .claude layer (skills/commands/agents).
+# Standalone package (NOT a workspace member), zero external deps — runs
+# offline. Mirrors the valid+invalid fixture pair + regex-match-on-failure
+# pattern in the stack's native runner.
+test-contracts:
+    cargo test --manifest-path evals/Cargo.toml
+
+# Build docs (lints doc tests too).
+doc:
+    cargo doc --workspace --no-deps
+
+# The release profile: thin LTO + stripped symbols.
+build-release:
+    cargo build --release --workspace
+
+# The three-OS release artifact + the per-target smoke binary.
+smoke:
+    cargo run --quiet --bin smoke
+
+# ---------------------------------------------------------------------------
+# The UI GATE — opt-in. Needs the platform dev libs and a GPU-capable
+# machine; it is NOT part of `just ci` and never runs on a headless runner.
+# See scripts/verify-ui.sh for the prerequisite check.
+# ---------------------------------------------------------------------------
+ui-build:
+    cargo build --workspace --features ui
+
+ui-test:
+    cargo test --workspace --features ui
+
+ui-gate:
+    bash scripts/verify-ui.sh
+
+# Supply-chain side gate (optional).
+audit:
+    cargo deny check advisories bans licenses
+    cargo audit
+
+# Stage a throwaway renamed copy and run every gate on it.
+verify:
+    bash scripts/verify-template.sh

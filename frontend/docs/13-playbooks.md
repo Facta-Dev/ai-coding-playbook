@@ -60,7 +60,7 @@ that the port is wrong.
 2. `npm install`, then `npm run format` (the substitution re-aligns the
    markdown tables).
 3. `make ci` - the gates must be green before you change anything.
-4. Replace the lead detail slice with your own; keep the layering.
+4. Replace the leads list slice with your own; keep the layering.
 5. `npm run verify` proves the template itself is still sound.
 
 **Gate**: `make ci` and `npm run verify`.

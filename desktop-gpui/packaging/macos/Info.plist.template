@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Info.plist.template — the macOS bundle metadata.
+
+  The deep-link URL scheme here MUST equal the scheme the parser expects
+  (crates/contracts/src/routes.rs takes the scheme as an argument, and the
+  packaging registers it). A mismatch means the deep link silently never
+  fires — that is the whole reason the two are named from the same string.
+
+  The tokens below are substituted by the release job, not by rename.sh:
+  the XML escaping of the product placeholder would not survive a plain
+  text pass, and the version changes on every release anyway.
+
+    __APP__        the product token (the renamed [[bin]] name)
+    __SCOPE__      the org scope
+    __BUNDLE_ID__  the reverse-DNS bundle id
+    __VERSION__    the workspace version
+-->
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>__APP__</string>
+    <key>CFBundleDisplayName</key>
+    <string>__APP__</string>
+    <key>CFBundleIdentifier</key>
+    <string>__BUNDLE_ID__</string>
+    <key>CFBundleExecutable</key>
+    <string>__APP__</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>__VERSION__</string>
+    <key>CFBundleVersion</key>
+    <string>__VERSION__</string>
+
+    <!-- The deep-link scheme. It must match the parser's expectation. -->
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>__APP__ Deep Link</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>__APP__</string>
+            </array>
+        </dict>
+    </array>
+
+    <!-- The minimum macOS version the app supports. -->
+    <key>LSMinimumSystemVersion</key>
+    <string>13.0</string>
+
+    <!-- The app is a regular GUI app; it does not run from the dock
+         before it is launched and it does not steal focus. -->
+    <key>LSUIElement</key>
+    <false/>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+
+    <!-- The permissions the app actually needs. An extra one is a review
+         finding, and the review is the reason this list is here. -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <false/>
+    </dict>
+
+    <key>NSHumanReadableCopyright</key>
+    <string>__SCOPE__</string>
+</dict>
+</plist>

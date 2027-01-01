@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "ai-coding-playbook — knowledge-sync sequence",
+    "quality_profile": "showcase",
+    "output": "sync-sequence.sequence.html",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/ai-coding-playbook.git",
+      "provider": "github",
+      "revision": "dc25de14db5ba1601ba0bf9410e7eba3c22d9f40"
+    }
+  },
+  "participants": [
+    { "id": "agent", "type": "backend", "label": "Claude Code session", "sublabel": "writes · edits", "sources": [{ "path": "scripts/hooks/knowledge-sync.sh", "line": 2, "end_line": 4 }] },
+    { "id": "hook", "type": "backend", "label": "knowledge-sync.sh", "sublabel": "PostToolUse hook", "sources": [{ "path": "scripts/hooks/knowledge-sync.sh", "line": 16, "end_line": 27 }] },
+    { "id": "git", "type": "backend", "label": "git", "sublabel": "resolve repo root", "sources": [{ "path": "scripts/hooks/knowledge-sync.sh", "line": 20, "end_line": 22 }] },
+    { "id": "codegraph", "type": "external", "label": "codegraph sync", "sublabel": "incremental · only if .codegraph/", "sources": [{ "path": "scripts/hooks/knowledge-sync.sh", "line": 24, "end_line": 26 }] },
+    { "id": "graphify", "type": "external", "label": "graphify update", "sublabel": "AST-only · only if graph.json", "sources": [{ "path": "scripts/hooks/knowledge-sync.sh", "line": 24, "end_line": 26 }] }
+  ],
+  "messages": [
+    { "id": "m1", "from": "agent", "to": "hook", "y": 170, "label": "Write|Edit|MultiEdit|NotebookEdit -> {cwd}", "variant": "emphasis" },
+    { "id": "m2", "from": "hook", "to": "git", "y": 206, "label": "rev-parse --show-toplevel" },
+    { "id": "m3", "from": "git", "to": "hook", "y": 242, "label": "repo root (or exit 0 if not a git work tree)", "variant": "return" },
+    { "id": "m4", "from": "hook", "to": "codegraph", "y": 278, "label": "codegraph sync -q <root> · 120s cap", "variant": "dashed" },
+    { "id": "m5", "from": "hook", "to": "graphify", "y": 314, "label": "graphify update <root> · 600s cap", "variant": "dashed" },
+    { "id": "m6", "from": "hook", "to": "agent", "y": 350, "label": "exit 0 - the sync never blocks the session", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "agent", "from": 164, "to": 356, "type": "backend" },
+    { "participant": "hook", "from": 200, "to": 356, "type": "backend" },
+    { "participant": "git", "from": 200, "to": 248, "type": "backend" },
+    { "participant": "codegraph", "from": 272, "to": 284, "type": "external" },
+    { "participant": "graphify", "from": 308, "to": 320, "type": "external" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Never blocks the session",
+      "items": [
+        "the sync runs in a background subshell (nohup + flock) and the hook exits 0 immediately, so an edit never waits on an index",
+        "the matcher is Write|Edit|MultiEdit|NotebookEdit, wired into .claude/settings.json by configure-repo.sh",
+        "the hook reads {cwd} from stdin and resolves the git work-tree root before doing anything"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Eventual consistency per repo",
+      "items": [
+        "a 2s debounce coalesces a burst of edits into one sync; per-repo flock files mean one sync per repo at a time",
+        "a sync blocked by a still-running previous one is picked up by the next edit, not retried in a loop",
+        "each index is conditional: codegraph sync runs only when a .codegraph/ index exists, graphify update only when graphify-out/graph.json exists"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Cost is recorded, not guessed",
+      "items": [
+        "at Stop, cost-sync.sh bills the transcript (claude-code-cli-cost-tracker core) into .claude/costs.json",
+        "per-model input/output/cache/total tokens and USD, advisor, subagent and Workflow turns included",
+        "both hooks are fail-open: any error exits 0 and the session continues"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # `<app>` — Qt 6 desktop client template
 
-> Companion repo: [beautifulqt](https://github.com/Facta-Dev/beautifulqt) — the
+> Companion repo: [beautiful-qt](https://github.com/Facta-Dev/beautiful-qt) — the
 > Agent Skills and linter config for this stack.
 
 A hexagonal, vertically-sliced **Qt 6 / C++20** desktop template: Qt Widgets
@@ -97,7 +97,7 @@ Seven contracts ship next to this file:
 The `.claude/` layer ships **11 agents** across four divisions (`core`,
 `client`, `security`, `testing`), **19 skills** with 1:1 slash commands
 (`/add-slice`, `/add-view`, `/add-linux-packaging`, `/platform-port`, `/plan`,
-`/spec`, `/review`, `/ship`, `/learn`), schema-driven linters in `scripts/`, a
+`/spec`, `/review`, `/release-prep`, `/learn`), schema-driven linters in `scripts/`, a
 `PreToolUse` Bash guard and a `manifest.json` target matrix for other runtimes.
 
 ```sh

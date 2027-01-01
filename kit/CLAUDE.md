@@ -5,17 +5,21 @@ specs, commit messages, agent and skill definitions, documentation. Non-English
 text appears only in user-facing localization. State this once in each repo's
 `CLAUDE.md`. The repo-level `CLAUDE.md` carries the project-specific commands.
 
-## Model tiers (Ollama)
+## Model tiers (provider overlays)
 
-Aliases resolve through `ANTHROPIC_DEFAULT_*` (settings.json): `opus` =
-escalation (`deepseek-v4-pro:cloud`), `sonnet` = workhorse
-(`glm-5.3-flash:cloud`), `haiku` = cheap digging (`minimax-m3.1-flash:cloud`).
-A bare `claude` must stay on `sonnet`.
+Tier aliases resolve through the active provider overlay. `claude-ollama` uses
+`~/.claude/providers/ollama.json`: `opus` = escalation
+(`deepseek-v4-pro:cloud`), `sonnet` = workhorse (`glm-5.3-flash:cloud`),
+`haiku` = cheap digging (`minimax-m3.1-flash:cloud`). `claude-anthropic` uses
+the native Claude aliases; a bare `claude` follows the settings default. A
+bare `claude` must stay on `sonnet`. The router routes every class to the
+open-source Ollama tiers — do not escalate to the `opus` tier for routine,
+review or debugging work (owner rule 2026-12-15).
 
-- Escalate with `/model opus` for design work or after the same solution failed
-  twice; return to `sonnet` when done.
+- Stay on `sonnet`; the `opus` tier is a manual, exceptional one-off (never
+  routing, review or debugging).
 - Pass `model` explicitly to subagents: haiku for search and mechanical work,
-  sonnet for implementation, opus for architecture and deep review.
+  sonnet for everything else — architecture and deep review included.
 
 ## Delegation and cost
 
@@ -35,6 +39,14 @@ A bare `claude` must stay on `sonnet`.
 - Durable lessons go to `~/.claude/lessons/`; kit changes go to
   `~/.claude/proposals/` and need human approval.
 - Never store secrets, tokens, or credentials in memory, docs, or settings.
+
+## Changelog
+
+Every change to this repository ships a dated entry in its `CHANGELOG.md` in
+the same change, once its work is finished (Keep a Changelog format, newest
+first; create the file on the first change). `README.md` links the changelog
+and carries a short synthesis of what the latest change did and what it is
+for.
 
 ## Multi-session etiquette
 

@@ -52,20 +52,30 @@ done
 
 # repo|marketplace|comma-separated plugins (verified against marketplace.json)
 PACKS=(
-  "beautifulpython|beautiful-python|beautiful-python"
-  "beautifulrust|beautiful-rust|beautiful-rust"
-  "beautifulgo|beautiful-go|beautiful-go"
-  "beautifulnodejs|beautiful-nodejs|beautiful-nodejs"
+  "beautiful-python|beautiful-python|beautiful-python"
+  "beautiful-rust|beautiful-rust|beautiful-rust"
+  "beautiful-go|beautiful-go|beautiful-go"
+  "beautiful-nodejs|beautiful-nodejs|beautiful-nodejs"
   "beautiful-j2ee|beautiful-j2ee|beautiful-j2ee"
-  "beautifulextension|beautiful-extension|beautiful-extension"
-  "beautifulqt|beautiful-qt|beautiful-qt"
-  "beautifulelectron|beautiful-electron|beautiful-electron"
-  "beautifulreactnative|beautiful-reactnative|beautiful-reactnative"
-  "beautifulandroid|beautiful-android|beautiful-android"
-  "beautifulios|beautiful-ios|beautiful-ios"
-  "beautifulreact|beautiful-react|beautiful-react"
-  "beautifulcli|beautiful-cli|beautiful-cli"
+  "beautiful-extension|beautiful-extension|beautiful-extension"
+  "beautiful-qt|beautiful-qt|beautiful-qt"
+  "beautiful-electron|beautiful-electron|beautiful-electron"
+  "beautiful-react-native|beautiful-reactnative|beautiful-reactnative"
+  "beautiful-android|beautiful-android|beautiful-android"
+  "beautiful-ios|beautiful-ios|beautiful-ios"
+  "beautiful-react|beautiful-react|beautiful-react"
+  "beautiful-cli|beautiful-cli|beautiful-cli"
+  "beautiful-mcp|beautiful-mcp|beautiful-mcp"
+  "beautiful-devops|beautiful-devops|beautiful-devops"
+  "beautiful-cli-rust|beautiful-cli-rust|beautiful-cli-rust"
+  "beautiful-devops-frontend|beautiful-devops-frontend|beautiful-devops-frontend"
+  "beautiful-devops-cli|beautiful-devops-cli|beautiful-devops-cli"
+  "beautiful-devops-mobile|beautiful-devops-mobile|beautiful-devops-mobile"
+  "beautiful-devops-extension|beautiful-devops-extension|beautiful-devops-extension"
+  "beautiful-desktop-gpui|beautiful-desktop-gpui|beautiful-desktop-gpui"
   "skills|mattpocock|mattpocock-skills"
+  "marketingskills|marketingskills|marketing-skills"
+  "frontend-slides|frontend-slides|frontend-slides"
   "claude-skill|motionsites|motionsites-web-builder"
   "garden-skills|garden-skills|presentation-skills,web-design-skills,knowledge-base-skills,image-generation-skills,motion-showreel-skills,beautiful-article-skills"
   "ui-ux-pro-max-skill|ui-ux-pro-max-skill|ui-ux-pro-max"
@@ -94,7 +104,15 @@ for row in rows:
             bad = 1
 
 # Reverse drift: a cloned inventory repo shipping a marketplace manifest must
-# have a row. `ponytail` is the documented exception (baseline enables it).
+# have a row. Documented exceptions: `ponytail` is enabled by the baseline;
+# `repomix` and `codebase-memory-mcp` are tool clones (MCP servers + commands),
+# not skills packs; the scenario media collection is installed on demand and
+# ships 23 plugins; `open-code-review` is the `ocr` CLI tool clone (installed
+# by install-ai-tools.sh --only=ocr), not a skills pack; `archify` and
+# `the-architect` are reference clones installed on demand (archify as a
+# user-scope skill, the-architect via its own two plugin commands) — cloned
+# for study, not machine defaults.
+UNPACKED = {"ponytail", "repomix", "codebase-memory-mcp", "skills-images-video-audio-3d", "open-code-review", "archify", "the-architect"}
 listed = {row.split("|")[0] for row in rows}
 inventory_repos = set()
 try:
@@ -107,7 +125,7 @@ except OSError:
     pass
 for repo in sorted(inventory_repos):
     path = os.path.join(root, repo, ".claude-plugin", "marketplace.json")
-    if not os.path.isfile(path) or repo in listed or repo == "ponytail":
+    if not os.path.isfile(path) or repo in listed or repo in UNPACKED:
         continue
     print(f"FAIL {repo}: marketplace.json present but no PACKS row")
     bad = missing = 1
@@ -137,7 +155,7 @@ for row in "${PACKS[@]}"; do
   if [[ "$REMOTE" -eq 1 ]]; then src="$ORG/$repo"; fi
   if [[ "$REMOTE" -eq 0 && -d "$DIR/$repo/.claude-plugin" ]]; then src="$DIR/$repo"; fi
   # The marketplace name comes from the repo's marketplace.json, not the repo
-  # name (skills -> mattpocock, beautifulgo -> beautiful-go). Add the source
+  # name (skills -> mattpocock, beautiful-go -> beautiful-go). Add the source
   # once per row; the registration, not the install call, owns the source.
   if ! grep -qxE "$market" <<<"$MARKETS"; then
     add=(claude plugin marketplace add "$src")

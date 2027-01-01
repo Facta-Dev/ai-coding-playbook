@@ -1,0 +1,25 @@
+# winget/manifest.yaml — the WinGet package manifest.
+#
+# The manifest points at the versioned URL and the SHA-256 of the MSI.
+# Both are substituted by the release job:
+#
+#   __APP__        the product token
+#   __VERSION__    the workspace version
+#   __SHA256__     the SHA-256 of the published MSI
+#
+# The InstallerSha256 is NOT optional: a WinGet manifest without it
+# installs an unverified binary, and the channel exists to verify.
+#
+# The deep-link scheme is registered by the MSI (packaging/windows/wix/
+# Product.wxs) and must equal the scheme the application parses.
+PackageIdentifier: __SCOPE__.__APP__
+PackageVersion: __VERSION__
+InstallerType: msi
+UpgradeBehavior: install
+ReleaseDate: __RELEASE_DATE__
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/__SCOPE__/__APP__/releases/download/v__VERSION__/__APP__-__VERSION__-x64.msi
+    InstallerSha256: __SHA256__
+ManifestType: installer
+ManifestVersion: 1.6.0

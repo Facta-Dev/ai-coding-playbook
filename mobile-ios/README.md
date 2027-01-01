@@ -1,6 +1,6 @@
 # `<app>` — native iOS skeleton
 
-> Companion repo: [beautifulios](https://github.com/Facta-Dev/beautifulios) —
+> Companion repo: [beautiful-ios](https://github.com/Facta-Dev/beautiful-ios) —
 > the Agent Skills and linter config for this stack.
 
 A native iOS template: Swift 6 with strict concurrency, SwiftUI, iOS 18, an
@@ -91,7 +91,7 @@ SDD + TDD loop, governance).
 The `.claude/` layer ships 11 agents across four divisions (`core`, `client`,
 `security`, `testing`), 19 skills with 1:1 slash commands (`/add-slice`,
 `/add-package`, `/add-route`, `/add-port`, `/review`, `/spec`, `/plan`,
-`/learn`, `/ship`), schema-driven linters in `scripts/`, a `PreToolUse` Bash
+`/learn`, `/release-prep`), schema-driven linters in `scripts/`, a `PreToolUse` Bash
 guard, and a `manifest.json` target matrix for installing the kit into other
 agent runtimes.
 

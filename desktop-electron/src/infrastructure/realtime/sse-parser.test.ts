@@ -87,9 +87,9 @@ describe("SseParser", () => {
   });
 
   it("decodes a multibyte character whose bytes arrive at a chunk boundary", () => {
-    const bytes = utf8("data: 中\n\n");
+    const bytes = utf8("data: €\n\n");
     const { events } = parse([bytes.slice(0, 9), bytes.slice(9)]);
-    expect(events).toEqual([{ data: "中" }]);
+    expect(events).toEqual([{ data: "€" }]);
   });
 
   it("ignores unknown fields", () => {

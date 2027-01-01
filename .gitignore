@@ -5,4 +5,19 @@ CLAUDE.local.md
 .claude/logs/
 __pycache__/
 .claude/costs.json
+.claude/.costs.json.*
+.codex/costs-codex.json
+.codex/.costs-codex.*
+.codex/backups/
+.codex/tmp/
 graphify-out/
+.codegraph/
+ /.playwright-mcp/
+ /console-errors.log
+ /mega-*.png
+ /products-*.png
+ /product-*.png
+ /services-*.png
+ /services-page-snap.yml
+ /products-index*.png
+ /services-mega_panel.png

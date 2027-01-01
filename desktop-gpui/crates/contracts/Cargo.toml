@@ -1,0 +1,30 @@
+# contracts — the versioned public surface of the <app> desktop app.
+#
+# Depends inward on nothing: no internal crate, no gpui, no HTTP, no fs, no
+# OS crate. It owns the shapes that cross a boundary — the error taxonomy,
+# the permission catalog, the route grammar and the deep-link parser, the
+# realtime envelope, the managed-policy model and the update manifest.
+# A change to any of these is a breaking contract change
+# (PLAYBOOK_DESKTOP_GPUI.md sections 7.1 and 10.1).
+[package]
+name         = "contracts"
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+authors      = { workspace = true }
+repository   = { workspace = true }
+description  = "Versioned contracts for the <app> GPUI desktop app."
+publish      = false
+
+[lints]
+workspace = true
+
+[dependencies]
+serde      = { workspace = true }
+serde_json = { workspace = true }
+thiserror  = { workspace = true }
+# The deep-link parser parses untrusted input from another process. A
+# hand-rolled URI parser is how allowlists get bypassed, so the parser is
+# a vetted crate. `url` is portable: no OS, no network, no fs.
+url         = { workspace = true }

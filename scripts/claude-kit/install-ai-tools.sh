@@ -11,6 +11,8 @@
 #   codegraph            MCP code graph (codegraph_explore)
 #   claudectx            context/token audit CLI
 #   codebase-memory      local code-memory MCP (overlaps CodeGraph; plugin route)
+#   ocr                  Open Code Review: deterministic file/rule selection + agent review
+#   cost-sync            Stop hook: per-session token/cost accounting into .claude/costs.json
 #
 # Order matters: `graphify install` rewrites ~/.claude/CLAUDE.md and drops
 # blocks it does not own, so Graphify runs before CodeGraph and only while its
@@ -18,9 +20,10 @@
 #
 # Usage:
 #   bash scripts/claude-kit/install-ai-tools.sh [--only=LIST] [--dry-run]
+#     --binaries-only  install shared CLI tools without any harness integration
 #     --only=    comma list of rtk,graphify,understand-anything,codegraph,
-#                claudectx,codebase-memory
-#                (default: all six)
+#                claudectx,codebase-memory,knowledge-sync,cost-sync,ocr
+#                (default: all of them)
 #     --dry-run  print the commands, change nothing
 #
 # Exit 0 = installed/verified, 1 = an install or the settings merge failed.
@@ -30,8 +33,9 @@ set -euo pipefail
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 SETTINGS="$CLAUDE_DIR/settings.json"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ONLY="rtk,graphify,understand-anything,codegraph,claudectx,codebase-memory,knowledge-sync"
+ONLY="rtk,graphify,understand-anything,codegraph,claudectx,codebase-memory,knowledge-sync,cost-sync,ocr"
 DRY_RUN=0
+BINARIES_ONLY=0
 FAILED=0
 
 while [[ $# -gt 0 ]]; do
@@ -39,6 +43,7 @@ while [[ $# -gt 0 ]]; do
     --only=*)   ONLY="${1#--only=}"; shift;;
     --only)     ONLY="${2:-}"; shift 2;;
     --dry-run)  DRY_RUN=1; shift;;
+    --binaries-only) BINARIES_ONLY=1; shift;;
     -h|--help)  sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
     *) echo "install-ai-tools: unknown arg '$1'" >&2; exit 1;;
   esac
@@ -144,19 +149,30 @@ install_rtk() {
     case "$(uname -m)" in x86_64) arch=x86_64 ;; aarch64|arm64) arch=aarch64 ;; esac
     if [[ "$(uname -s)" == "Linux" && -n "$arch" ]] && ! command -v rtk >/dev/null 2>&1; then
       if command -v gh >/dev/null 2>&1; then
-        local rel tag tmp
+        local rel tag tmp_dir tmp
         rel=$(gh api repos/rtk-ai/rtk/releases/latest --jq .tag_name 2>/dev/null || true)
         tag="${rel:-v1.2.1}"
-        tmp="$(mktemp -d)/rtk.tar.gz"
-        if gh release download "$tag" --repo rtk-ai/rtk \
-             --pattern "rtk-${arch}-unknown-linux-musl.tar.gz" \
-             --dir "$(dirname "$tmp")" >/dev/null 2>&1 \
-           && tar -xzf "$(dirname "$tmp")/rtk-${arch}-unknown-linux-musl.tar.gz" \
-                -C "$(dirname "$tmp")" rtk 2>/dev/null; then
-          install -m 755 "$(dirname "$tmp")/rtk" "$HOME/.local/bin/rtk"
-          say "rtk $(rtk --version 2>/dev/null | awk '{print $2}') installed from rtk-ai/rtk release (linux musl)"
+        tmp_dir="$(mktemp -d)"
+        tmp="$tmp_dir/rtk.tar.gz"
+        # --dry-run must not install: the preview prints the commands and the
+        # temp dir is cleaned in every path (2026-12-18: a preview run left
+        # rtk 1.4.0 installed for real).
+        if [[ "$DRY_RUN" -eq 1 ]]; then
+          rm -rf "$tmp_dir"
+          echo "+ gh release download $tag --repo rtk-ai/rtk --pattern rtk-${arch}-unknown-linux-musl.tar.gz --dir <tmp>"
+          echo "+ tar -xzf <tmp>/rtk-${arch}-unknown-linux-musl.tar.gz -C <tmp> rtk"
+          echo "+ install -m 755 <tmp>/rtk $HOME/.local/bin/rtk"
         else
-          warn "could not download rtk linux binary — falling back to the npm wrapper"
+          if gh release download "$tag" --repo rtk-ai/rtk \
+               --pattern "rtk-${arch}-unknown-linux-musl.tar.gz" \
+               --dir "$tmp_dir" >/dev/null 2>&1 \
+             && tar -xzf "$tmp" -C "$tmp_dir" rtk 2>/dev/null; then
+            install -m 755 "$tmp_dir/rtk" "$HOME/.local/bin/rtk"
+            say "rtk $(rtk --version 2>/dev/null | awk '{print $2}') installed from rtk-ai/rtk release (linux musl)"
+          else
+            warn "could not download rtk linux binary — falling back to the npm wrapper"
+          fi
+          rm -rf "$tmp_dir"
         fi
       fi
     fi
@@ -183,6 +199,7 @@ install_rtk() {
     fi
   fi
 
+  if [[ "$BINARIES_ONLY" -eq 1 ]]; then return; fi
   if grep -q '"rtk hook claude"' "$SETTINGS" 2>/dev/null; then
     say "rtk hook configured"
     return
@@ -194,6 +211,24 @@ install_rtk() {
     echo "+ merge the rtk hook into $SETTINGS"
   else
     merge_rtk_hook
+  fi
+}
+
+graphify_has_sql() {
+  # The shim's shebang names the interpreter that owns the tool, so the check
+  # works for pipx and `uv tool install` alike.
+  local py
+  py="$(head -1 "$(command -v graphify)" 2>/dev/null | sed 's/^#!//' | awk '{print $1}')"
+  [ -n "$py" ] && [ -x "$py" ] && "$py" -c 'import tree_sitter_sql' 2>/dev/null
+}
+
+repair_graphify_sql() {
+  if command -v pipx >/dev/null 2>&1 && pipx list 2>/dev/null | grep -q 'graphifyy'; then
+    run pipx install --force "graphifyy[sql]"
+  elif command -v uv >/dev/null 2>&1 && uv tool list 2>/dev/null | grep -q '^graphifyy'; then
+    run uv tool install --force "graphifyy[sql]"
+  else
+    warn 'graphify lacks the SQL grammar and its installer is unknown; reinstall it with the sql extra (pipx or uv tool)'
   fi
 }
 
@@ -209,12 +244,19 @@ install_graphify() {
         return
       fi
     fi
-    run pipx install graphifyy
+    # The SQL grammar is an extra: without it every .sql file contributes
+    # nothing to the graph (tree_sitter_sql missing).
+    run pipx install "graphifyy[sql]"
   fi
   if ! command -v graphify >/dev/null 2>&1; then
     warn "graphify not on PATH — run: pipx ensurepath, then open a new shell"
     return
   fi
+  if ! graphify_has_sql; then
+    repair_graphify_sql
+    graphify_has_sql || warn 'graphify still lacks the SQL grammar (SQL files index as empty otherwise)'
+  fi
+  if [[ "$BINARIES_ONLY" -eq 1 ]]; then return; fi
   if [[ -f "$CLAUDE_DIR/skills/graphify/SKILL.md" ]]; then
     say "graphify skill registered"
   else
@@ -254,40 +296,124 @@ install_claudectx() {
     || warn "claudectx not on PATH after install — check the npm global prefix"
 }
 
+install_ocr() {
+  # `ocr`: deterministic file/rule selection (`ocr delegate`, LLM-free) plus
+  # the agent review pipeline. Native review resolves its endpoint from the
+  # Claude Code env (ANTHROPIC_BASE_URL/ANTHROPIC_AUTH_TOKEN) plus `--model`,
+  # so it runs against the Ollama endpoint with no config file.
+  if command -v ocr >/dev/null 2>&1; then
+    local version
+    # `ocr` is a generic name (Tesseract wrappers use it too): verify identity.
+    # `|| true` keeps a foreign binary that rejects --version from aborting
+    # the script under errexit/pipefail.
+    version="$(ocr --version 2>&1 | head -1 || true)"
+    [[ -n "$version" ]] || version="unrecognized --version output"
+    if [[ "$version" == open-code-review* ]]; then
+      say "ocr on PATH: $version"
+      return
+    fi
+    warn "a different 'ocr' is on PATH ($version) — move it aside so Open Code Review wins"
+    FAILED=1
+    return
+  fi
+  # Source of truth is the Facta-Dev fork. Build it when a clone is present:
+  # OCR_SRC, or the working-set layout beside this repo.
+  local src candidate
+  for candidate in "${OCR_SRC:-}" "$ROOT_DIR/../work/open-code-review" "$HOME/work/open-code-review"; do
+    [[ -n "$candidate" && -f "$candidate/cmd/opencodereview/main.go" ]] && { src="$candidate"; break; }
+  done
+  if [[ -n "${src:-}" ]] && command -v go >/dev/null 2>&1; then
+    run make -C "$src" build
+    if [[ "$DRY_RUN" -eq 1 ]]; then
+      echo "+ install -m 755 $src/dist/opencodereview \$HOME/.local/bin/ocr"
+      return
+    fi
+    if [[ -x "$src/dist/opencodereview" ]]; then
+      mkdir -p "$HOME/.local/bin"
+      install -m 755 "$src/dist/opencodereview" "$HOME/.local/bin/ocr"
+      if command -v ocr >/dev/null 2>&1; then
+        say "ocr built from $src and installed to ~/.local/bin/ocr"
+      else
+        warn "ocr installed to ~/.local/bin but not on PATH — add ~/.local/bin to PATH"
+        FAILED=1
+      fi
+      return
+    fi
+    warn "ocr: build produced no binary at $src/dist/opencodereview"
+    FAILED=1
+    return
+  fi
+  if [[ -n "${src:-}" ]]; then
+    warn "ocr: $src needs Go — falling back to npm"
+  fi
+  # Fallback: the fork mirrors upstream 1:1, so the upstream npm package ships
+  # the same CLI. Prefer a clone so the installed binary matches the source.
+  if ! command -v npm >/dev/null 2>&1; then
+    warn "ocr: no buildable clone and no npm — clone Facta-Dev/open-code-review and install Go or Node"
+    return
+  fi
+  run npm install -g @alibaba-group/open-code-review
+  [[ "$DRY_RUN" -eq 1 ]] && return
+  # package.json declares {"bin":{"ocr":"bin/ocr.js"}}; verify, don't assume.
+  if command -v ocr >/dev/null 2>&1; then
+    say "ocr installed via npm"
+  else
+    warn "ocr not on PATH after install — check the npm global prefix"
+    FAILED=1
+  fi
+}
+
 install_codebase_memory() {
   # Overlaps CodeGraph (both build a code graph). Native release + one
   # mcpServers entry only: the plugin route clones the vendor's ~380 MB repo
   # (the marketplace clone times out on a first install), and the vendor's own
   # `install` wires hooks and instructions beyond the MCP server.
   if ! command -v codebase-memory-mcp >/dev/null 2>&1; then
+    # Pinned: 0.13.0's -portable Linux builds are static (no glibc floor), so a
+    # fresh Ubuntu 24.04 (glibc 2.39) boots them — the rolling non-portable
+    # assets stopped at glibc 2.43 and silently failed to start. "latest" is
+    # out: the version-echo below discarded stderr, so a dead binary printed
+    # an empty version and the bootstrap stayed green.
+    local cbm_version="0.13.0"
     local asset
     case "$(uname -s)-$(uname -m)" in
-      Linux-x86_64)  asset=codebase-memory-mcp-linux-amd64.tar.gz ;;
-      Linux-aarch64) asset=codebase-memory-mcp-linux-arm64.tar.gz ;;
-      Darwin-x86_64) asset=codebase-memory-mcp-darwin-amd64.tar.gz ;;
-      Darwin-arm64)  asset=codebase-memory-mcp-darwin-arm64.tar.gz ;;
+      Linux-x86_64)  asset="codebase-memory-mcp-linux-amd64-portable.tar.gz" ;;
+      Linux-aarch64) asset="codebase-memory-mcp-linux-arm64-portable.tar.gz" ;;
+      Darwin-x86_64) asset="codebase-memory-mcp-darwin-amd64.tar.gz" ;;
+      Darwin-arm64)  asset="codebase-memory-mcp-darwin-arm64.tar.gz" ;;
       *) warn "codebase-memory: no prebuilt release for $(uname -s)-$(uname -m)"; return;;
     esac
     if [[ "$DRY_RUN" -eq 1 ]]; then
-      echo "+ curl -fsSL https://github.com/DeusData/codebase-memory-mcp/releases/latest/download/$asset | tar -xz -C \$HOME/.local/bin codebase-memory-mcp"
+      echo "+ curl -fsSL https://github.com/DeusData/codebase-memory-mcp/releases/download/v$cbm_version/$asset | tar -xz -C \$HOME/.local/bin codebase-memory-mcp"
+      echo "+ codebase-memory-mcp --version   # must answer, or the step fails"
+      if [[ "$BINARIES_ONLY" -eq 1 ]]; then return; fi
       echo "+ merge mcpServers.codebase-memory-mcp (env CBM_STARTUP_TIMEOUT_MS=90000) into \$HOME/.claude.json"
       echo "+ set env.MCP_TIMEOUT=180000 in \$HOME/.claude/settings.json when absent"
       return
     fi
-    local tmp; tmp="$(mktemp -d)"
+    local tmp_dir; tmp_dir="$(mktemp -d)"
     if curl -fsSL --max-time 600 \
-         "https://github.com/DeusData/codebase-memory-mcp/releases/latest/download/$asset" \
-         -o "$tmp/$asset" \
-       && tar -xzf "$tmp/$asset" -C "$tmp" codebase-memory-mcp; then
+         "https://github.com/DeusData/codebase-memory-mcp/releases/download/v$cbm_version/$asset" \
+         -o "$tmp_dir/$asset" \
+       && tar -xzf "$tmp_dir/$asset" -C "$tmp_dir" codebase-memory-mcp; then
       mkdir -p "$HOME/.local/bin"
-      install -m 755 "$tmp/codebase-memory-mcp" "$HOME/.local/bin/codebase-memory-mcp"
-      say "codebase-memory-mcp $(codebase-memory-mcp --version 2>/dev/null | awk '{print $2}') installed"
+      install -m 755 "$tmp_dir/codebase-memory-mcp" "$HOME/.local/bin/codebase-memory-mcp"
+      rm -rf "$tmp_dir"
+      local shown; shown="$(codebase-memory-mcp --version 2>/dev/null || true)"
+      if [[ -n "$shown" ]]; then
+        say "codebase-memory-mcp $shown installed"
+      else
+        warn "codebase-memory-mcp installed but does not answer --version — the MCP will not connect; failing the step"
+        FAILED=1
+      fi
     else
-      warn "codebase-memory: release download failed"
+      rm -rf "$tmp_dir"
+      warn "codebase-memory: release download failed (v$cbm_version $asset)"
       FAILED=1
       return
     fi
   fi
+  if [[ "$BINARIES_ONLY" -eq 1 ]]; then return; fi
   local binpath
   binpath="$(command -v codebase-memory-mcp 2>/dev/null || true)"
   [[ -n "$binpath" ]] || binpath="$HOME/.local/bin/codebase-memory-mcp"
@@ -390,17 +516,20 @@ install_codegraph() {
       if curl -fsSL --max-time 60 \
            https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh \
            -o "$tmp" && sh "$tmp"; then
-        :
+        rm -f "$tmp"
       else
+        rm -f "$tmp"
+        warn "codegraph: installer script download failed"
         FAILED=1
+        return
       fi
-      rm -f "$tmp"
     fi
   fi
   if ! command -v codegraph >/dev/null 2>&1; then
     [[ "$DRY_RUN" -eq 1 ]] || warn "codegraph not on PATH — add ~/.local/bin and re-run"
     return
   fi
+  if [[ "$BINARIES_ONLY" -eq 1 ]]; then return; fi
   if python3 -c "import json,sys; d=json.load(open('$HOME/.claude.json')); sys.exit(0 if 'codegraph' in d.get('mcpServers',{}) else 1)" 2>/dev/null; then
     say "codegraph MCP wired"
   else
@@ -431,14 +560,15 @@ install_codegraph() {
   fi
 }
 
-merge_knowledge_sync_hook() {
-  # Append the knowledge-sync PostToolUse hook; idempotent on the exact
-  # command string. The hook script must exist before this runs — kit_check
-  # flags settings hook commands that point at a missing file.
-  python3 - "$SETTINGS" <<'PY' || FAILED=1
+merge_hook() {
+  # merge_hook <event> <matcher> <command> <script> <label>
+  # Append a hook to settings.json; idempotent on the exact command string.
+  # The hook script must exist before this runs — kit_check flags settings
+  # hook commands that point at a missing file.
+  local event="$1" matcher="$2" cmd="$3" script="$4" label="$5"
+  python3 - "$SETTINGS" "$event" "$matcher" "$cmd" "$script" "$label" <<'PY' || FAILED=1
 import json, os, shutil, sys, datetime, time
-path = sys.argv[1]
-cmd = "bash " + os.path.expanduser("~/.claude/hooks/knowledge-sync.sh")
+path, event, matcher, cmd, script, label = sys.argv[1:7]
 try:
     with open(path) as fh:
         target = json.load(fh)
@@ -447,30 +577,32 @@ except FileNotFoundError:
 except (OSError, ValueError) as exc:
     sys.exit("install-ai-tools: ERROR — invalid settings.json: %s" % exc)
 
-groups = target.setdefault("hooks", {}).setdefault("PostToolUse", [])
+groups = target.setdefault("hooks", {}).setdefault(event, [])
 if any(entry.get("command") == cmd
        for group in groups if isinstance(group, dict)
        for entry in group.get("hooks", []) if isinstance(entry, dict)):
-    print("install-ai-tools: knowledge-sync hook already configured")
+    print("install-ai-tools: %s hook already configured" % label)
     sys.exit(0)
 
-if not os.path.exists(os.path.expanduser("~/.claude/hooks/knowledge-sync.sh")):
-    sys.exit("install-ai-tools: ERROR — ~/.claude/hooks/knowledge-sync.sh missing; "
-             "install the hook script before merging settings")
+if not os.path.exists(os.path.expanduser(script)):
+    sys.exit("install-ai-tools: ERROR — %s missing; install the hook script "
+             "before merging settings" % script)
 
-groups.append({"matcher": "Write|Edit|MultiEdit|NotebookEdit",
-               "hooks": [{"type": "command", "command": cmd}]})
+group = {"hooks": [{"type": "command", "command": cmd}]}
+if matcher:
+    group["matcher"] = matcher
+groups.append(group)
 if os.path.exists(path):
     stamp = datetime.datetime.now(datetime.UTC).strftime("%Y%m%d-%H%M%SZ")
     backup = os.path.join(os.path.expanduser("~/.claude"), "backups",
-                          "settings-pre-knowledge-sync-%d.json" % int(time.time()))
+                          "settings-pre-%s-%d.json" % (label, int(time.time())))
     os.makedirs(os.path.dirname(backup), exist_ok=True)
     shutil.copy2(path, backup)
     os.chmod(backup, 0o600)
 with open(path, "w") as fh:
     json.dump(target, fh, indent=2)
     fh.write("\n")
-print("install-ai-tools: merged the knowledge-sync hook into %s" % path)
+print("install-ai-tools: merged the %s hook into %s" % (label, path))
 PY
   [[ -f "$SETTINGS" ]] && chmod 600 "$SETTINGS" 2>/dev/null || true
 }
@@ -522,13 +654,14 @@ PY
 
 # install_knowledge_sync — memory-first rule + post-edit codegraph/graphify sync hook.
 install_knowledge_sync() {
-  mkdir -p "$CLAUDE_DIR/rules" "$CLAUDE_DIR/hooks"
   if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "+ mkdir -p $CLAUDE_DIR/rules $CLAUDE_DIR/hooks"
     echo "+ cp -f $ROOT_DIR/kit/rules/memory-ops.md $CLAUDE_DIR/rules/"
     echo "+ cp -f $ROOT_DIR/scripts/hooks/knowledge-sync.sh $CLAUDE_DIR/hooks/"
     echo "+ merge the knowledge-sync hook into $SETTINGS"
     return
   fi
+  mkdir -p "$CLAUDE_DIR/rules" "$CLAUDE_DIR/hooks"
   if [[ -f "$ROOT_DIR/kit/rules/memory-ops.md" ]]; then
     cp -f "$ROOT_DIR/kit/rules/memory-ops.md" "$CLAUDE_DIR/rules/memory-ops.md"
     say "install-knowledge-sync: rule installed"
@@ -547,10 +680,48 @@ install_knowledge_sync() {
   if grep -q '"bash .*hooks/knowledge-sync.sh"' "$SETTINGS" 2>/dev/null; then
     say "install-knowledge-sync: settings merged (already present)"
   else
-    merge_knowledge_sync_hook
+    merge_hook PostToolUse "Write|Edit|MultiEdit|NotebookEdit" \
+      "bash $CLAUDE_DIR/hooks/knowledge-sync.sh" "$CLAUDE_DIR/hooks/knowledge-sync.sh" knowledge-sync
     say "install-knowledge-sync: settings merged"
   fi
 }
+
+# install_cost_sync — Stop hook that bills each session's transcript into the
+# repo's .claude/costs.json. Repo wiring is configure-repo.sh; this installs
+# the user-scope copy and the Stop entry so the accounting is always on.
+install_cost_sync() {
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "+ mkdir -p $CLAUDE_DIR/hooks"
+    echo "+ cp -f $ROOT_DIR/scripts/hooks/cost-sync.sh $CLAUDE_DIR/hooks/"
+    echo "+ merge the cost-sync Stop hook into $SETTINGS"
+    return
+  fi
+  mkdir -p "$CLAUDE_DIR/hooks"
+  if [[ -f "$ROOT_DIR/scripts/hooks/cost-sync.sh" ]]; then
+    cp -f "$ROOT_DIR/scripts/hooks/cost-sync.sh" "$CLAUDE_DIR/hooks/cost-sync.sh"
+    chmod +x "$CLAUDE_DIR/hooks/cost-sync.sh"
+    say "install-cost-sync: hook installed"
+  else
+    warn "install-cost-sync: scripts/hooks/cost-sync.sh missing — hook not installed"
+    FAILED=1
+    return
+  fi
+  if grep -q '"bash .*hooks/cost-sync.sh"' "$SETTINGS" 2>/dev/null; then
+    say "install-cost-sync: settings merged (already present)"
+  else
+    merge_hook Stop "" "bash $CLAUDE_DIR/hooks/cost-sync.sh" "$CLAUDE_DIR/hooks/cost-sync.sh" cost-sync
+    say "install-cost-sync: settings merged"
+  fi
+}
+
+if [[ "$BINARIES_ONLY" -eq 1 ]]; then
+  want rtk             && install_rtk
+  want graphify        && install_graphify
+  want codegraph       && install_codegraph
+  want codebase-memory && install_codebase_memory
+  want ocr             && install_ocr
+  exit "$FAILED"
+fi
 
 want rtk                 && { install_rtk; ensure_rg_shim; }
 want graphify            && install_graphify
@@ -558,6 +729,8 @@ want understand-anything && install_understand_anything
 want codegraph           && install_codegraph
 want claudectx           && install_claudectx
 want codebase-memory     && install_codebase_memory
+want ocr                 && install_ocr
 want knowledge-sync      && install_knowledge_sync
+want cost-sync           && install_cost_sync
 
 exit "$FAILED"

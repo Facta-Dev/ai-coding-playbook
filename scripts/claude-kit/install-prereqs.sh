@@ -8,7 +8,8 @@
 # verified. `claude` installs through npm once npm exists.
 #
 # Usage:
-#   bash scripts/claude-kit/install-prereqs.sh [--dry-run]
+#   bash scripts/claude-kit/install-prereqs.sh [--dry-run] [--codex]
+#     --codex   use the Codex CLI package and its Python requirements
 #     --dry-run  print the install commands, change nothing
 #
 # Exit 0 = every required tool is present (or was installed), 1 = one is still
@@ -18,10 +19,13 @@ set -euo pipefail
 
 DRY_RUN=0
 FAILED=0
+CLI=claude
+PACKAGE=@anthropic-ai/claude-code
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run) DRY_RUN=1; shift;;
+    --codex) CLI=codex; PACKAGE=@openai/codex; shift;;
     -h|--help) sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
     *) echo "install-prereqs: unknown arg '$1'" >&2; exit 1;;
   esac
@@ -71,6 +75,10 @@ if have python3; then
   PY_OK="$(python3 -c 'import sys; print(1 if sys.version_info >= (3, 9) else 0)')"
   [[ "$PY_OK" == "1" ]] || { warn "python3 >= 3.9 is required"; FAILED=1; }
   PY_G="$(python3 -c 'import sys; print(1 if sys.version_info >= (3, 11) else 0)')"
+  if [[ "$CLI" == codex && "$PY_G" != 1 ]]; then
+    warn "Python 3.11+ is required by the Codex kit"
+    FAILED=1
+  fi
   [[ "$PY_G" == "1" ]] || warn "graphify needs Python 3.11.5–3.14; this python3 is older"
 fi
 
@@ -91,18 +99,23 @@ else
   fi
 fi
 
-# --- claude -------------------------------------------------------------------
-if have claude; then
-  say "claude $(claude --version 2>/dev/null | awk '{print $1}')"
-elif have npm; then
-  run npm install -g @anthropic-ai/claude-code
+# --- requested CLI ------------------------------------------------------------
+if have "$CLI"; then
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "+ $CLI --version"
+  else
+    say "$CLI $("$CLI" --version 2>/dev/null | head -1)"
+  fi
+elif have npm || [[ "$DRY_RUN" -eq 1 ]]; then
+  run npm install -g "$PACKAGE"
 else
-  warn "claude missing and npm unavailable — install Claude Code first"
+  warn "$CLI missing and npm unavailable — install the CLI first"
   FAILED=1
 fi
 
 # --- required tools must exist after this step --------------------------------
-for tool in git python3 claude; do
+for tool in git python3 "$CLI"; do
+  [[ "$DRY_RUN" -eq 1 ]] && continue
   if ! have "$tool"; then
     warn "$tool is still missing"
     FAILED=1

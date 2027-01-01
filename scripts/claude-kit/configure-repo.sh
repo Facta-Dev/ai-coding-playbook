@@ -8,16 +8,22 @@
 # prints the diff it would apply.
 #
 # Usage:
-#   bash scripts/claude-kit/configure-repo.sh <repo-path> [--kit=NAME]
-#        [--provider=ollama|anthropic|auto] [--check] [--dry-run]
+#   bash scripts/claude-kit/configure-repo.sh <repo-path>
+#        [--provider=ollama|anthropic|both] [--check] [--dry-run] [--no-index]
 #     <repo-path   repository root (must be a git work tree)
-#     --kit=NAME   also install that stack kit: golang|nodejs|python|rust|java|
-#                  extension|desktop|desktop-electron|frontend-mobile|
-#                  mobile-android|mobile-ios|frontend|cli
-#     --provider=P routing block variant: ollama|anthropic (required; the
+#     --provider=P routing block variant: ollama|anthropic|both (required; the
 #                  provider is never auto-detected)
 #     --check      verify the repo, write nothing; exit 1 on drift
 #     --dry-run    print the diff it would apply, write nothing
+#     --no-index   do not build the initial .codegraph/ and graphify-out/
+#                  indexes (the knowledge-sync hook only updates existing ones)
+#
+# Stack kits are templates, not installers: the kit's .claude plane carries
+# <app>/<APP>/<scope> placeholders and template-specific architecture paths,
+# so copying it into an existing repo would replace that repo's architecture
+# with the template's. To create an app, copy <kit>/ and run its
+# scripts/rename.sh <slug> <scope>; an existing repo gets this wiring plus the
+# Beautiful skill pack. `--kit` is therefore rejected with that split.
 #
 # Both `--flag=value` and `--flag value` are accepted.
 #
@@ -51,6 +57,7 @@ KIT=""
 PROVIDER=""
 CHECK=0
 DRY_RUN=0
+INDEX=1
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -60,6 +67,7 @@ while [[ $# -gt 0 ]]; do
     --provider)   PROVIDER="${2:-}"; shift 2;;
     --check)   CHECK=1; shift;;
     --dry-run) DRY_RUN=1; shift;;
+    --no-index) INDEX=0; shift;;
     -h|--help) sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
     -*)        echo "configure-repo: unknown arg '$1'" >&2; exit 1;;
     *)         REPO="$1"; shift;;
@@ -69,10 +77,22 @@ done
 say() { echo "configure-repo: $*"; }
 die() { echo "configure-repo: ERROR — $*" >&2; exit 1; }
 
+# bounded <seconds> <cmd...>: GNU timeout when present, plain run otherwise.
+bounded() {
+  local secs="$1"; shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$secs" "$@"
+  else
+    "$@"
+  fi
+}
+
 [[ -n "$REPO" ]] || die "repo path required"
 [[ -d "$REPO" ]] || die "no such directory: $REPO"
-if [[ -n "$KIT" && ! -d "$ROOT_DIR/$KIT" ]]; then
-  die "unknown kit '$KIT' (golang|nodejs|python|rust|java|extension|desktop|desktop-electron|frontend-mobile|mobile-android|mobile-ios|frontend|cli)"
+if [[ -n "$KIT" ]]; then
+  die "--kit is not an installer: a stack kit is a runnable template skeleton whose .claude plane carries <app>/<APP>/<scope> placeholders.
+  new app:       cp -R $ROOT_DIR/$KIT <new-repo> && bash <new-repo>/scripts/rename.sh <slug> <org-scope>
+  existing repo: rerun without --kit, then bash scripts/claude-kit/install-skill-packs.sh --only=beautiful-<type> (packs are registered at user scope)"
 fi
 
 # The repo root is the git work tree root, not the path as typed.
@@ -89,10 +109,10 @@ BACKUP_DIR="$DOTCLAUDE/backups/configure-$(date -u +%Y-%m-%d)"
 
 # Routing block variant: the caller chooses, never a probe.
 case "$PROVIDER" in
-  ollama|anthropic) ;;
-  "") die "--provider is required: choose ollama or anthropic (no auto-detection)";;
-  auto) die "--provider=auto is not supported; choose ollama or anthropic";;
-  *) die "unknown provider '$PROVIDER' (ollama|anthropic)";;
+  ollama|anthropic|both) ;;
+  "") die "--provider is required: choose ollama, anthropic or both (no auto-detection)";;
+  auto) die "--provider=auto is not supported; choose ollama, anthropic or both";;
+  *) die "unknown provider '$PROVIDER' (ollama|anthropic|both)";;
 esac
 MARKER="<!-- model-routing:$PROVIDER -->"
 # A repo already carrying either variant counts as configured.
@@ -127,9 +147,14 @@ GITIGNORE_ENTRIES=(
   '.claude/backups/'
   '.claude/logs/'
   '.claude/costs.json'
+  '.claude/.costs.json.*'
+  '.codegraph/'
+  'graphify-out/'
 )
 
-DOTCLAUDE_README="$(cat <<'EOF'
+# bash 3.2 (macOS) misparses quotes inside a heredoc nested in "$( ... )";
+# a plain `read -d ''` assignment avoids the bug.
+IFS= read -r -d '' DOTCLAUDE_README <<'EOF' || true
 # .claude — this repo's Claude Code kit
 
 The playbooks live in the playbook repo, not here. Read them there; do not
@@ -144,14 +169,14 @@ restate or import them into this file.
 Runbook: [CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/CLAUDE_CODE_ROUTING_MODELS_OLLAMA.md)
 — model tiers, the routing block, `~/.claude/settings.json`.
 
-Repo-local kit files live next to this file: `agents/`, `skills/`, `commands/`,
-`rules/`, `settings.json`. Verify the wiring with:
+`configure-repo.sh` writes `settings.json`, `rules/memory-ops.md` and the Stop
+hooks in `scripts/hooks/`; the repo's own `agents/`, `skills/` and `commands/`
+live here too. Verify the wiring with:
 
 ```bash
 bash ~/ai-coding-playbook/scripts/claude-kit/configure-repo.sh <repo> --check
 ```
 EOF
-)"
 
 TOUCHED=()
 SKIPPED=()
@@ -168,21 +193,7 @@ trap 'rm -rf "$WORK"' EXIT
 # Every planned write lands in $WORK first. The plan is identical in apply,
 # --dry-run and --check mode; only the last step differs.
 
-# 1. the language kit installer (run before the merge: the kit installer skips
-#    destinations that already exist, so a settings.json written earlier would
-#    keep the kit's hook settings from landing).
-KIT_INSTALLER=""
-if [[ -n "$KIT" ]]; then
-  if [[ -f "$ROOT_DIR/$KIT/scripts/install-claude-runtime.sh" ]]; then
-    KIT_INSTALLER="$ROOT_DIR/$KIT/scripts/install-claude-runtime.sh"
-  elif [[ -f "$REPO/scripts/install-claude-runtime.sh" ]]; then
-    KIT_INSTALLER="$REPO/scripts/install-claude-runtime.sh"
-  else
-    die "kit script not found: $ROOT_DIR/$KIT/scripts/install-claude-runtime.sh"
-  fi
-fi
-
-# 2. CLAUDE.md: the routing block, only when the marker is absent.
+# 1. CLAUDE.md: the routing block, only when the marker is absent.
 PLAN_CLAUDE_MD=""
 if [[ -f "$CLAUDE_MD" ]] && grep -qF "$MARKER_ANY" "$CLAUDE_MD"; then
   PLAN_CLAUDE_MD="skip"
@@ -196,7 +207,7 @@ else
   PLAN_CLAUDE_MD="$WORK/claude.md"
 fi
 
-# 3. .claude/README.md: only when absent.
+# 2. .claude/README.md: only when absent.
 PLAN_DOTREADME=""
 if [[ -f "$DOTCLAUDE/README.md" ]]; then
   PLAN_DOTREADME="skip"
@@ -205,7 +216,7 @@ else
   PLAN_DOTREADME="$WORK/dotclaude-readme.md"
 fi
 
-# 3b. MEMORY.md: seed the repo's durable memory when absent. User-owned once
+# 3. MEMORY.md: seed the repo's durable memory when absent. User-owned once
 #     created — never overwritten, so a premise written by hand stays intact.
 PLAN_MEMORY=""
 if [[ -f "$MEMORY_MD" ]]; then
@@ -241,7 +252,7 @@ fi
 #    is appended only when its exact command string is absent (idempotent).
 #    $1 = file to merge into (defaults to the repo's settings.json).
 merge_deny() {
-  python3 - "${1:-$SETTINGS}" "$WORK/settings.json" "$(printf '%s\n' "${DENY_RULES[@]}")" "$SYNC_HOOK_CMD" "$RTK_HOOK_CMD" "$COST_HOOK_CMD" <<'PY'
+  python3 - "${1:-$SETTINGS}" "$WORK/settings.json" "$(printf '%s\n' "${DENY_RULES[@]}")" "$SYNC_HOOK_CMD" "$RTK_HOOK_CMD" "$COST_HOOK_CMD" "$HOME/.claude/settings.json" <<'PY'
 import json, sys
 from collections import OrderedDict
 
@@ -250,6 +261,37 @@ rules = sys.argv[3].split("\n")  # deny rules travel as ONE newline-joined arg
 hook_cmd = sys.argv[4]
 rtk_cmd = sys.argv[5]
 cost_cmd = sys.argv[6]
+user_settings_path = sys.argv[7] if len(sys.argv) > 7 else ""
+
+# Cross-scope dedup (P1-7): when the USER scope already wires a hook, the
+# repo copy is a duplicate process on every event. A command is covered when
+# it matches exactly, or when the user scope runs a script with the same
+# basename (the repo command uses $CLAUDE_PROJECT_DIR; the user one is
+# absolute — same script, two scopes).
+_user_commands = set()
+try:
+    with open(user_settings_path) as fh:
+        _us = json.load(fh, object_pairs_hook=OrderedDict)
+    for _arr in (_us.get("hooks") or {}).values():
+        for _entry in _arr or []:
+            for _h in _entry.get("hooks", []) if isinstance(_entry, dict) else []:
+                _c = _h.get("command")
+                if _c:
+                    _user_commands.add(_c)
+except (OSError, ValueError):
+    pass
+
+
+def _covered(cmd):
+    if not cmd:
+        return False
+    if cmd in _user_commands:
+        return True
+    import re as _re
+    m = _re.search(r"([\w.-]+\.sh)", cmd)
+    if not m:
+        return False
+    return any(m.group(1) in u for u in _user_commands)
 
 try:
     with open(target) as fh:
@@ -291,7 +333,7 @@ if hook_cmd:
         if isinstance(entry, dict)
         for hook in entry.get("hooks", [])
     )
-    if not present:
+    if not present and not _covered(hook_cmd):
         post.append(
             OrderedDict(
                 [
@@ -318,7 +360,7 @@ if hook_cmd or cost_cmd:
         if isinstance(entry, dict) and entry.get("hooks")
     }
     for command in (hook_cmd, cost_cmd):
-        if command and command not in present:
+        if command and command not in present and not _covered(command):
             stop.append(OrderedDict([("hooks", [OrderedDict([("type", "command"),
                                                              ("command", command)])])]))
             changed = True
@@ -341,7 +383,7 @@ if rtk_cmd:
         if isinstance(entry, dict)
         for hook in entry.get("hooks", [])
     )
-    if not present:
+    if not present and not _covered(rtk_cmd):
         pre.append(
             OrderedDict(
                 [
@@ -364,19 +406,8 @@ print("changed" if changed else "unchanged")
 PY
 }
 
-# The kit installer writes .claude/settings.json (hooks) and skips existing
-# destinations, so in apply mode the merge must be planned AFTER the kit ran.
-# In --check/--dry-run the kit does not run, so the merge is planned against
-# the file the kit would write (its own settings.json) when the repo has none.
-KIT_SETTINGS=""
-[[ -n "$KIT_INSTALLER" ]] && KIT_SETTINGS="$(cd "$(dirname "$KIT_INSTALLER")/.." && pwd)/.claude/settings.json"
-
 plan_settings() {
-  local source="$SETTINGS"
-  if [[ ! -f "$source" && -n "$KIT_SETTINGS" && -f "$KIT_SETTINGS" ]]; then
-    source="$KIT_SETTINGS"
-  fi
-  MERGE_STATUS="$(merge_deny "$source")" || die "settings.json is not valid JSON"
+  MERGE_STATUS="$(merge_deny "$SETTINGS")" || die "settings.json is not valid JSON"
 }
 
 # 5. .gitignore entries, one per line, each only when missing.
@@ -410,44 +441,6 @@ print_diff() {
 }
 
 # --- apply -------------------------------------------------------------------
-# The kit runs first: it writes .claude/settings.json (hooks) and skips
-# existing destinations, so the deny merge must see the kit's file.
-if [[ "$CHECK" -eq 0 && "$DRY_RUN" -eq 0 && -n "$KIT_INSTALLER" ]]; then
-  # ponytail: the kit installer resolves "claude-project" from the manifest
-  # with a broken awk lookup and falls back to .claude-project/, so a duplicate
-  # tree is written next to .claude/. We drop only that duplicate, and only
-  # when this run created it. Upgrade path: fix runtime_dir() in
-  # <kit>/scripts/install-claude-runtime.sh and delete this cleanup.
-  had_project_dir=0
-  [[ -d "$REPO/.claude-project" ]] && had_project_dir=1
-  bash "$KIT_INSTALLER" --targets=claude,claude-project --dest="$REPO" >/dev/null
-  if [[ "$had_project_dir" -eq 0 && -d "$REPO/.claude-project" ]]; then
-    rm -rf "$REPO/.claude-project"
-    say "dropped the duplicate .claude-project/ (kit installer manifest bug)"
-    # Keep provenance honest: drop the state entries that pointed at the
-    # directory we just removed.
-    if [[ -f "$REPO/.claude/install-state.json" ]] && command -v python3 >/dev/null 2>&1; then
-      python3 - "$REPO/.claude/install-state.json" <<'PY'
-import json, sys
-path = sys.argv[1]
-try:
-    with open(path) as fh:
-        state = json.load(fh)
-    ops = state.get("operations", [])
-    kept = [op for op in ops if ".claude-project/" not in str(op.get("destination", ""))]
-    if len(kept) != len(ops):
-        state["operations"] = kept
-        with open(path, "w") as fh:
-            json.dump(state, fh, indent=2)
-            fh.write("\n")
-except (OSError, ValueError):
-    pass
-PY
-    fi
-  fi
-  note_touched "$KIT kit ($KIT_INSTALLER)"
-fi
-
 plan_settings
 
 # --- --check: verify, write nothing -----------------------------------------
@@ -495,8 +488,15 @@ if [[ "$CHECK" -eq 1 ]]; then
   else
     note_drift ".gitignore entries missing"
   fi
-  if [[ -n "$KIT" && ! -d "$DOTCLAUDE/agents" ]]; then
-    note_drift "$KIT kit not installed (.claude/agents missing)"
+  if [[ -d "$REPO/.codegraph" ]]; then
+    say "ok   .codegraph index"
+  else
+    say "warn .codegraph index missing (run without --check to build it)"
+  fi
+  if [[ -f "$REPO/graphify-out/graph.json" ]]; then
+    say "ok   graphify index"
+  else
+    say "warn graphify index missing (run without --check to build it)"
   fi
   if [[ ${#DRIFT[@]} -eq 0 ]]; then
     say "done — no drift"
@@ -509,7 +509,6 @@ fi
 
 # --- --dry-run: print the diff, write nothing -------------------------------
 if [[ "$DRY_RUN" -eq 1 ]]; then
-  [[ -n "$KIT_INSTALLER" ]] && say "would run bash $KIT_INSTALLER --targets=claude,claude-project --dest=$REPO"
   [[ "$PLAN_CLAUDE_MD" != "skip" ]] && print_diff "CLAUDE.md" "$CLAUDE_MD" "$PLAN_CLAUDE_MD"
   [[ "$PLAN_DOTREADME" != "skip" ]] && print_diff ".claude/README.md" "$DOTCLAUDE/README.md" "$PLAN_DOTREADME"
   [[ "$PLAN_MEMORY" != "skip" ]] && print_diff "MEMORY.md" "$MEMORY_MD" "$PLAN_MEMORY"
@@ -599,6 +598,38 @@ if [[ -f "$GITIGNORE" ]] && diff -q "$GITIGNORE" "$WORK/gitignore" >/dev/null; t
 else
   cp "$WORK/gitignore" "$GITIGNORE"
   note_touched ".gitignore"
+fi
+
+# --- initial indexes ---------------------------------------------------------
+# The knowledge-sync hook only updates an index that already exists, so a fresh
+# repo would never get one. Build both here once; --no-index skips the wait.
+if [[ "$INDEX" -eq 1 ]]; then
+  if [[ -d "$REPO/.codegraph" ]]; then
+    say "ok   .codegraph index"
+  elif command -v codegraph >/dev/null 2>&1; then
+    say "building the CodeGraph index (first run; usually under a minute)"
+    if bounded 900 codegraph init "$REPO" >/dev/null 2>&1; then
+      note_touched ".codegraph/ (index)"
+    else
+      say "warn codegraph init failed; run: codegraph init $REPO"
+    fi
+  else
+    say "warn codegraph not installed; .codegraph index not built"
+  fi
+  if [[ -f "$REPO/graphify-out/graph.json" ]]; then
+    say "ok   graphify index"
+  elif command -v graphify >/dev/null 2>&1; then
+    say "building the Graphify index (first run; can take 10+ minutes)"
+    if bounded 1800 graphify update "$REPO" >/dev/null 2>&1; then
+      note_touched "graphify-out/ (index)"
+    else
+      say "warn graphify update failed; run: graphify update $REPO"
+    fi
+  else
+    say "warn graphify not installed; graphify-out index not built"
+  fi
+else
+  say "skip index build (--no-index)"
 fi
 
 # --- summary -----------------------------------------------------------------

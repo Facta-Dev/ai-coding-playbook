@@ -49,7 +49,10 @@ The rules that carry the whole file:
 4. **Spec before code, test before implementation.** Artifacts and test runs are
    the evidence, not chat history.
 5. **One work unit, one worktree, one owner.** Parallel sessions never edit the
-   same files at once.
+   same files at once. The SDD branch cadence (§4.12 of MASTER_PART2): the
+   worktree lives under `.claude/worktrees/<feature>/`; every SDD step ends
+   committed and pushed to the feature branch; consolidation into `dev` and
+   `main` happens only through PRs.
 6. **Coordination state lives outside the working tree** and is shared by all
    worktrees.
 7. **Everything learned is captured, triaged and promoted deliberately** up a
@@ -112,7 +115,7 @@ acceptance checklist).
 | 21 | Managed settings / managed CLAUDE.md (organizations) | Optional (org level) | 14.5 |
 | 22 | Output styles, status line | Optional | 6.7 |
 | 23 | `kit/CLAUDE.md` — user-scope instructions (installed at `~/.claude/CLAUDE.md`) | Required (user scope) | 20 |
-| 24 | `kit/settings.fragment.json` + `kit/settings.ollama.json` — base fragment (default model + deny list) merged everywhere; Ollama-only fragment (tier env + endpoint) merged when Ollama is the provider — into `~/.claude/settings.json` | Required (user scope) | 20 |
+| 24 | `kit/settings.fragment.json` + `kit/providers/ollama.json` + `kit/providers/anthropic.json` — base fragment (default model + deny list) merged everywhere; the provider overlays are selected per session by the `claude-ollama` / `claude-anthropic` launchers, and the Ollama overlay is also merged into `~/.claude/settings.json` when Ollama is the install default | Required (user scope) | 20 |
 
 ---
 

@@ -1,0 +1,13 @@
+dist/
+node_modules/
+coverage/
+pnpm-lock.yaml
+
+# The frozen eval fixtures are test data: they keep their exact bytes so the
+# leak detector keeps working.
+/evals/fixtures/
+
+# The repository docs and the Claude Code kit are not template sources.
+/PLAYBOOK_*.md
+/.claude/
+/deploy/aws/*.tf

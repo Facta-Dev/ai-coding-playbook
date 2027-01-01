@@ -13,6 +13,8 @@ always-on instruction set stays inside the harness budget.
 - `PLAYBOOK_CLI.md` — the stack contract for this kit.
   - `PLAYBOOK_CLI_PART2.md` — part of `PLAYBOOK_CLI.md`.
 - `PLAYBOOK_FRONTEND.md` — the shared architecture contract.
+  - `PLAYBOOK_FRONTEND_PART2.md` — part of `PLAYBOOK_FRONTEND.md`.
+- `PLAYBOOK_BLUEPRINT.md` — the pre-code design contract.
 - `PLAYBOOK_SECURITY.md` — shared contract.
   - `PLAYBOOK_SECURITY_PART2.md` — part of `PLAYBOOK_SECURITY.md`.
 - `PLAYBOOK_TESTS.md` — shared contract.
@@ -29,7 +31,7 @@ change it in the same PR, then re-copy it into the kit.
 ## Cross-repo relationship (1:n)
 
 This kit is part of the **1** (`ai-coding-playbook`); its Beautiful
-counterpart is [`beautifulcli`](https://github.com/Facta-Dev/beautifulcli),
+counterpart is [`beautiful-cli`](https://github.com/Facta-Dev/beautiful-cli),
 one of the **n** implementations of the same contract.
 
 - **1 → n**: a contract change in this kit's playbooks requires an impact

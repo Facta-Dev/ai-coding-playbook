@@ -19,25 +19,25 @@ ROOT = Path(__file__).resolve().parents[2]
 
 KITS: dict[str, dict[str, object]] = {
     "golang": {
-        "implementation": "beautifulgo",
+        "implementation": "beautiful-go",
         "paths": ["cmd/**", "internal/**", "migrations/**", "specs/**"],
         "arch": "PLAYBOOK_BACKEND.md",
         "stack": "PLAYBOOK_GOLANG.md",
     },
     "rust": {
-        "implementation": "beautifulrust",
+        "implementation": "beautiful-rust",
         "paths": ["crates/**", "migrations/**", "specs/**"],
         "arch": "PLAYBOOK_BACKEND.md",
         "stack": "PLAYBOOK_RUST.md",
     },
     "nodejs": {
-        "implementation": "beautifulnodejs",
+        "implementation": "beautiful-nodejs",
         "paths": ["src/**", "migrations/**", "specs/**"],
         "arch": "PLAYBOOK_BACKEND.md",
         "stack": "PLAYBOOK_NODEJS.md",
     },
     "python": {
-        "implementation": "beautifulpython",
+        "implementation": "beautiful-python",
         "paths": ["src/**", "migrations/**", "specs/**"],
         "arch": "PLAYBOOK_BACKEND.md",
         "stack": "PLAYBOOK_PYTHON.md",
@@ -49,52 +49,70 @@ KITS: dict[str, dict[str, object]] = {
         "stack": "PLAYBOOK_JAVA_J2EE.md",
     },
     "extension": {
-        "implementation": "beautifulextension",
+        "implementation": "beautiful-extension",
         "paths": ["entrypoints/**", "src/**", "packages/**", "managed-schema.json"],
         "arch": "PLAYBOOK_FRONTEND.md",
         "stack": "PLAYBOOK_CHROME_EXTENSION.md",
     },
     "desktop": {
-        "implementation": "beautifulqt",
+        "implementation": "beautiful-qt",
         "paths": ["src/**", "packages/**", "cmake/**"],
         "arch": "PLAYBOOK_FRONTEND.md",
         "stack": "PLAYBOOK_DESKTOP_QT.md",
     },
     "desktop-electron": {
-        "implementation": "beautifulelectron",
+        "implementation": "beautiful-electron",
         "paths": ["src/**", "packages/**", "vite.*.config.ts", "forge.config.ts"],
         "arch": "PLAYBOOK_FRONTEND.md",
         "stack": "PLAYBOOK_DESKTOP_ELECTRON.md",
     },
     "frontend-mobile": {
-        "implementation": "beautifulreactnative",
+        "implementation": "beautiful-react-native",
         "paths": ["app/**", "src/**", "packages/**"],
         "arch": "PLAYBOOK_FRONTEND.md",
         "stack": "PLAYBOOK_FRONTEND_MOBILE.md",
     },
     "mobile-android": {
-        "implementation": "beautifulandroid",
+        "implementation": "beautiful-android",
         "paths": ["app/**", "src/**"],
         "arch": "PLAYBOOK_FRONTEND.md",
         "stack": "PLAYBOOK_MOBILE_ANDROID_KOTLIN.md",
     },
     "mobile-ios": {
-        "implementation": "beautifulios",
+        "implementation": "beautiful-ios",
         "paths": ["Sources/**", "Tests/**", "Packages/**"],
         "arch": "PLAYBOOK_FRONTEND.md",
         "stack": "PLAYBOOK_MOBILE_IOS_SWIFT.md",
     },
     "frontend": {
-        "implementation": "beautifulreact",
+        "implementation": "beautiful-react",
         "paths": ["src/**", "tests/**"],
         "arch": "PLAYBOOK_FRONTEND.md",
         "stack": None,
     },
     "cli": {
-        "implementation": "beautifulcli",
+        "implementation": "beautiful-cli",
         "paths": ["src/**", "tests/**"],
         "arch": "PLAYBOOK_FRONTEND.md",
         "stack": "PLAYBOOK_CLI.md",
+    },
+    "cli-rust": {
+        "implementation": "beautiful-cli-rust",
+        "paths": ["crates/**", "contracts/**", "tests/**", "packaging/**"],
+        "arch": "PLAYBOOK_BACKEND.md",
+        "stack": "PLAYBOOK_CLI_RUST.md",
+    },
+    "devops-frontend": {
+        "implementation": "beautiful-devops-frontend",
+        "paths": ["src/**", "public/**", "deploy/**", "scripts/**", "tests/**"],
+        "arch": "PLAYBOOK_FRONTEND.md",
+        "stack": "PLAYBOOK_DEVOPS_FRONTEND.md",
+    },
+    "desktop-gpui": {
+        "implementation": "beautiful-desktop-gpui",
+        "paths": ["crates/**", "platform/**", "contracts/**", "tests/**", "packaging/**"],
+        "arch": "PLAYBOOK_FRONTEND.md",
+        "stack": "PLAYBOOK_DESKTOP_GPUI.md",
     },
 }
 
@@ -130,6 +148,7 @@ def render(kit: str, spec: dict[str, object]) -> str:
     if stack:
         files.append((str(stack), "the stack contract for this kit."))
     files.append((arch, "the shared architecture contract."))
+    files.append(("PLAYBOOK_BLUEPRINT.md", "the pre-code design contract."))
     files.extend((name, "shared contract.") for name in SHARED)
 
     seen: set[str] = set()

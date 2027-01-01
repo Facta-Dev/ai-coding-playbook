@@ -1,0 +1,26 @@
+# platform — the OS adapters behind common traits.
+#
+# Owns: traits.rs (PlatformPaths, PlatformShell, PlatformNotifications,
+# PlatformTray) plus the macos/, linux/ and windows/ submodules.
+#
+# `#[cfg(target_os = ...)]` is confined to THIS crate (core invariant
+# #9): nothing else in the tree branches on the operating system, so the
+# portable crates stay portable and the default gate runs on any runner.
+[package]
+name         = "platform"
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+authors      = { workspace = true }
+repository   = { workspace = true }
+description  = "OS adapters for the <app> GPUI desktop app."
+publish      = false
+
+[lints]
+workspace = true
+
+[dependencies]
+contracts = { workspace = true }
+serde     = { workspace = true }
+thiserror  = { workspace = true }

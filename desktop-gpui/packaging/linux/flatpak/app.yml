@@ -1,0 +1,40 @@
+# flatpak/app.yml — the Flatpak manifest.
+#
+# The sandbox IS the permission list, and the list is reviewed. Every
+# permission here is a capability the app needs:
+#
+#   --socket=wayland,x11    the display the app draws on
+#   --share=network         the HTTPS backend
+#   --filesystem=xdg-data   the app's own data directory
+#
+# The tokens are substituted by the release job:
+#   __APP__        the product token
+#   __VERSION__    the workspace version
+
+app-id: __APP__
+runtime: org.freedesktop.Platform
+runtime-version: '23.08'
+sdk: org.freedesktop.Sdk
+command: __APP__
+
+finish-args:
+  - --socket=wayland
+  - --socket=x11
+  - --share=network
+  - --filesystem=xdg-data
+  # The app is a GPUI client: it needs the GL/Vulkan runtime the host
+  # provides, but it does NOT need a device node or a portal beyond the
+  # default one.
+  - --device=dri
+
+modules:
+  - name: __APP__
+    buildsystem: simple
+    build-commands:
+      - cargo build --release --locked
+      - install -Dm755 target/release/__APP__ /app/bin/__APP__
+      - install -Dm644 packaging/linux/deb/app.desktop /app/share/applications/__APP__.desktop
+      - install -Dm644 packaging/linux/deb/__APP__.svg /app/share/icons/hicolor/scalable/apps/__APP__.svg
+    sources:
+      - type: dir
+        path: .

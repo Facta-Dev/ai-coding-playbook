@@ -1,0 +1,124 @@
+# Workspace root for the <app> GPUI desktop template.
+#
+# ponytail: crate names are LITERAL (contracts, core, viewmodels, services,
+# platform, ui_kit, gpui_app), not `<app>-*`. Cargo rejects `<` and `>` in
+# package names, so a placeholder workspace would not even parse. The product
+# token stays a rename.sh TEXT substitution plus one [[bin]] name rewrite —
+# see scripts/rename.sh.
+#
+# Dependency direction (the layer wall, PLAYBOOK_DESKTOP_GPUI.md section 5.1):
+#   contracts <- core <- viewmodels <- services
+#                        ^                     ^
+#                        |                     +-- platform (OS adapters)
+#                        +-- ui_kit (GPUI widgets, optional `ui` feature)
+#   gpui_app (the binary) sits on top of all of them.
+#
+# THE FEATURE GATE (ADR-0002): the default tree must contain NO gpui at all.
+# `cargo tree --workspace --all-features` DOES pull gpui into the graph — one
+# stray `--all-features` in a justfile recipe or a CI step silently re-breaks
+# the headless gate and adds ~7 minutes of build time. The default gate
+# therefore NEVER passes `--all-features`; the `ui` feature lives in its own
+# recipes and its own CI job.
+[workspace]
+resolver = "3"
+members = [
+    "crates/contracts",
+    "crates/core",
+    "crates/viewmodels",
+    "crates/services",
+    "crates/platform",
+    "crates/ui_kit",
+    "crates/gpui_app",
+]
+
+[workspace.package]
+version      = "0.1.0"
+edition      = "2024"
+rust-version = "1.93"
+license      = "MIT"
+authors      = ["Eng <eng@example.com>"]
+repository   = "https://github.com/acme/<app>"
+
+# One source of truth for versions. Members write `dep = { workspace = true }`.
+[workspace.dependencies]
+# Internal crates: declared by path so members write `viewmodels = { workspace = true }`.
+"contracts"  = { path = "crates/contracts" }
+"core"       = { path = "crates/core" }
+"viewmodels" = { path = "crates/viewmodels" }
+"services"   = { path = "crates/services" }
+"platform"   = { path = "crates/platform" }
+"ui_kit"     = { path = "crates/ui_kit" }
+
+# gpui is pinned to an EXACT version: it is pre-1.0 and its API breaks
+# between releases (PLAYBOOK_DESKTOP_GPUI.md section 1.1).
+#
+# ponytail: this entry is NOT optional. Cargo REJECTS an optional workspace
+# dependency ("error: gpui is optional, but workspace dependencies cannot be
+# optional"). The `optional = true` lives in the member crate
+# (crates/ui_kit/Cargo.toml), which is what actually keeps gpui out of the
+# default feature graph.
+gpui = { version = "=0.2.2", default-features = false, features = ["font-kit", "wayland", "test-support"] }
+
+# Async runtime
+tokio = { version = "1", features = ["rt", "macros", "sync", "time", "signal"] }
+
+# The cancellation token every background task carries
+# (PLAYBOOK_DESKTOP_GPUI.md section 4.2). Pinned exactly, like the four
+# mandatory lockfile pins (ADR-0001).
+tokio-util = { version = "=0.7.15" }
+
+# Serde / errors / ids
+serde       = { version = "1", features = ["derive"] }
+serde_json  = "1"
+thiserror   = "2"
+
+# URI parsing. The deep-link parser handles untrusted input from another
+# process, so it uses a vetted parser rather than a hand-rolled one. The
+# crate is portable: no OS, no network, no fs.
+url = "2.5"
+
+# The effect crates — the outbound adapters of the services layer. They
+# never pull gpui, so the default gate stays GPU-free.
+#
+# `rustls-tls` keeps the TLS stack in Rust: the default gate then needs
+# no OpenSSL headers on the runner.
+# `rustls-tls-native-roots` uses the OS trust store, which is the right
+# choice for a desktop app and keeps the tree free of a second root
+# certificate bundle.
+reqwest  = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots", "stream"] }
+rusqlite = { version = "0.41", features = ["bundled"] }
+keyring  = { version = "4", default-features = false, features = ["v1"] }
+
+# The updater's signature and digest.
+ed25519-dalek = { version = "3", default-features = false, features = ["fast"] }
+sha2           = { version = "0.10", default-features = false }
+hex            = { version = "0.4", default-features = false, features = ["std"] }
+base64         = { version = "0.22", default-features = false, features = ["std"] }
+rand           = { version = "0.9", default-features = false, features = ["std", "std_rng", "thread_rng"] }
+
+# Release hardening: thin LTO + stripped symbols (no unwinding surface,
+# smaller binary, fails fast).
+[profile.release]
+lto           = "thin"
+strip         = "symbols"
+panic         = "abort"
+codegen-units = 1
+opt-level     = 3
+
+# Strict lint posture, inherited by every crate via `[lints] workspace = true`.
+[workspace.lints.rust]
+unsafe_code                    = "forbid"
+missing_debug_implementations  = "warn"
+unreachable_pub                = "warn"
+
+[workspace.lints.clippy]
+all      = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery  = { level = "warn", priority = -1 }
+# Targeted opt-outs so the strict default stays signal, not noise.
+module_name_repetitions    = "allow"
+missing_errors_doc         = "allow"
+must_use_candidate         = "allow"
+missing_const_for_fn       = "allow"
+similar_names              = "allow"
+too_long_first_doc_paragraph = "allow"

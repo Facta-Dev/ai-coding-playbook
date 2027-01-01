@@ -1,0 +1,51 @@
+# gpui_app — the GPUI desktop binary.
+#
+# The `ui` feature forwards to ui_kit's gate. The main binary carries
+# `required-features = ["ui"]` so the DEFAULT gate never tries to link a
+# GPU binary on a headless runner; the `smoke` binary has NO
+# required-features, so it builds in the default gate too and the
+# three-OS release matrix can prove the shipped artifact starts.
+[package]
+name         = "gpui_app"
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+authors      = { workspace = true }
+repository   = { workspace = true }
+description  = "The <app> GPUI desktop application."
+publish      = false
+
+[lints]
+workspace = true
+
+[features]
+default = []
+# The GPUI application. Forwards to ui_kit's gate.
+ui = ["ui_kit/ui"]
+
+[[bin]]
+# ponytail: rename.sh rewrites this name to the product token.
+name = "gpui_app"
+path = "src/main.rs"
+required-features = ["ui"]
+
+[[bin]]
+# Per-target smoke binary for the CI release matrix: it proves the shipped
+# artifact STARTS on every OS/arch — a binary that boots nowhere is a build
+# log, not a release. No required-features: it must build in the default
+# gate too.
+name = "smoke"
+path = "src/bin/smoke.rs"
+
+[dependencies]
+contracts  = { workspace = true }
+core       = { workspace = true }
+viewmodels = { workspace = true }
+services   = { workspace = true }
+platform   = { workspace = true }
+ui_kit     = { workspace = true }
+serde      = { workspace = true }
+serde_json = { workspace = true }
+tokio      = { workspace = true }
+tokio-util = { workspace = true }

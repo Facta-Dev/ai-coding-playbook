@@ -1,0 +1,11 @@
+{
+  "assets": {
+    "landing-v1": {
+      "webp": "web/landing-v1/bg.webp",
+      "avif": "web/landing-v1/bg.avif",
+      "width": 1920,
+      "height": 1080,
+      "alt": ""
+    }
+  }
+}

@@ -55,12 +55,12 @@ render.
 | MVVM part | In this kit                              | Notes                                        |
 | --------- | ---------------------------------------- | -------------------------------------------- |
 | Model     | `core/` types + the backend              | Pure types; the source of truth is the backend |
-| View      | `views/LeadDetailView.tsx`               | A pure function of the ViewModel state        |
-| ViewModel | `viewmodels/lead-detail-view-model.ts`   | State, commands and their transitions         |
-| Binding   | `views/useLeadDetailViewModel.ts`        | `useSyncExternalStore` over `getState`/`subscribe` |
+| View      | `views/user/LeadsListView.tsx`               | A pure function of the ViewModel state        |
+| ViewModel | `viewmodels/leads-list-view-model.ts`   | State, commands and their transitions         |
+| Binding   | `views/useViewModel.ts`        | `useSyncExternalStore` over `getState`/`subscribe` |
 | Repository| `sdk/`                                   | The API client, injected at the root          |
 
-The ViewModel holds a `LeadDetailStatus` (`loading`, `ready`, `forbidden`,
+The ViewModel holds a `UiStatus` (`loading`, `ready`, `forbidden`,
 `not-found`, `error`), the lead, an `isSaving` flag and an `errorKey`. It
 exposes `getState`, `subscribe`, `load`, `moveToStage` and `openCampaign`.
 The React component only renders that state and calls those commands, so the
@@ -110,4 +110,4 @@ because the ViewModel never touches the browser.
 
 - [Vertical Slicing](04-vertical-slicing.md)
 - [The SDK Request Boundary](07-messaging-and-sender-validation.md)
-- The example feature, file by file: [`src/viewmodels/lead-detail-view-model.ts`](../src/viewmodels/lead-detail-view-model.ts)
+- The example feature, file by file: [`src/viewmodels/leads-list-view-model.ts`](../src/viewmodels/leads-list-view-model.ts)

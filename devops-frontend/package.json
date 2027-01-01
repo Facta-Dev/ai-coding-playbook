@@ -1,0 +1,38 @@
+{
+  "name": "<app>",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "<app> deploy kit - a static SPA artifact plus the build, seal, render and smoke pipeline that ships it.",
+  "packageManager": "pnpm@11.10.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "evals": "node --test evals/contracts.test.mjs",
+    "verify": "bash scripts/verify-template.sh",
+    "seal": "bash scripts/seal-dist.sh",
+    "render-config": "bash scripts/render-config.sh",
+    "smoke": "bash scripts/smoke.sh",
+    "ci": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build"
+  },
+  "dependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^24.19.2",
+    "eslint": "^9.39.5",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript-eslint": "^8.72.2",
+    "vitest": "^5.1.0"
+  }
+}

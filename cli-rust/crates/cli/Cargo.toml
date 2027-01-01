@@ -1,0 +1,37 @@
+# cli — the binary crate: adapters, composition root, mode router.
+#
+# Depends on cli-core (which depends on cli-contracts). It never reaches into
+# cli-core's internals — the public re-exports are the only surface.
+[package]
+name         = "cli"
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+authors      = { workspace = true }
+repository   = { workspace = true }
+description  = "The <app> Rust CLI binary."
+publish      = false
+
+[lints]
+workspace = true
+
+[[bin]]
+# ponytail: rename.sh rewrites this name to the product token.
+name = "cli"
+path = "src/main.rs"
+
+[[bin]]
+# Per-target smoke binary for the CI matrix (Appendix I): it proves the
+# shipped artifact starts on every OS/arch.
+name = "smoke"
+path = "src/bin/smoke.rs"
+
+[dependencies]
+cli-contracts = { workspace = true }
+cli-core      = { workspace = true }
+clap          = { workspace = true }
+serde         = { workspace = true }
+serde_json    = { workspace = true }
+thiserror     = { workspace = true }
+tokio         = { workspace = true }

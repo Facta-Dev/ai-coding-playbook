@@ -25,8 +25,14 @@ argument-hint: [T-00X]
 4. **GREEN** — write the minimum production code that passes. Run the runner
    until green. Do not change the test to make it pass.
 5. **REFACTOR** — clean up with the suite green; re-run after each change.
-6. Mark the task `[x]` and note the run evidence (command + result) next to it.
-7. Set the spec `status: in-progress` on the first cycle if it is `planned`.
+6. **REVIEW GATE** — when `ocr` (Open Code Review) is on `PATH`, run
+   `ocr delegate preview --format json` (LLM-free) and
+   `ocr delegate rule --format json <paths>` on the slice, then review the
+   diff against those rules. Fix every critical/high finding before closing
+   the task; record the commands. If `ocr` is missing, say so in one line and
+   continue.
+7. Mark the task `[x]` and note the run evidence (command + result) next to it.
+8. Set the spec `status: in-progress` on the first cycle if it is `planned`.
 
 ## Rules
 

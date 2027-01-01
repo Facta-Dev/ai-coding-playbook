@@ -127,7 +127,7 @@ tree against `.claude/schemas/`.
 
 Skills: **`/add-handler`**, **`/add-module`** (scaffolding), **`/ownership-author`**
 (ports + adapter wiring), **`/depguard-guard`** (architecture law + INV-T7),
-**`/review`**, **`/spec`**, **`/plan`**, **`/learn`**, **`/ship`** (release PR;
+**`/review`**, **`/spec`**, **`/plan`**, **`/learn`**, **`/release-prep`** (release PR;
 user-invoked only).
 
 ## Playbooks

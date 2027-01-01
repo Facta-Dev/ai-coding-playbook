@@ -123,14 +123,16 @@ Run the five reviewers **in parallel with clean contexts**; vary model tier for 
 | **Chrome extension** | CHROME_EXTENSION → FRONTEND | Permission diff, SW lifecycle tests |
 | **CLI/TUI** | CLI | stdout/stderr + exit-code contract, PTY e2e, 3-OS matrix |
 | **Java backend** | JAVA_J2EE → BACKEND → SECURITY | ArchUnit/Enforcer, Testcontainers, JFR |
+| **MCP server / Code Mode tool surface** | MCP_CODE_MODE_RUST → BACKEND → SECURITY → TESTS | Tool catalog + authz matrix, sandbox limits, plan-hash approvals, token/accuracy benchmark |
 | **Auth/onboarding/forgot password** | FRONTEND_MOBILE §7 (+ platform §7) → SECURITY (Authentication) → URLS | Uniform responses, single-use tokens, MFA/step-up, deletion |
 | **Push notifications** | FRONTEND_MOBILE_PART2 §8 (+ platform §8) → SECURITY | Payload schema, channels, token lifecycle, deep-link allowlist |
 | **Payments/marketplace** | FRONTEND_MOBILE_PART2 §11 → SECURITY → AUDIT (vendors, PCI scope) | Server-authoritative pricing, idempotent checkout |
 | **Avatar/voice/3D** | FRONTEND_MOBILE_PART2 §12–§13 → AUDIT (Privacy) → SECURITY | Consent, retention, AI disclosure, asset budgets |
 | **Game/location** | FRONTEND_MOBILE_PART2 §10 → AUDIT (Privacy) → SECURITY | Server authority, anti-cheat signals, battery budgets |
-| **Infra/CI/CD change** | SECURITY (Infrastructure, Supply chain, Secrets) → AUDIT (Operational controls) → CLAUDE_CODE (control plane) | Human review; signing isolation |
+| **Infra/CI/CD change** | DEVOPS_INFRA → SECURITY (Infrastructure, Supply chain, Secrets) → AUDIT (Operational controls) → CLAUDE_CODE (control plane) | Plan review, human review, signing isolation, DR drill evidence |
 | **Audit/evidence/compliance** | AUDIT → TESTS §10 | Control mapping, evidence retention |
 | **Kit/agents/skills/hooks change** | CLAUDE_CODE → MASTER_PART2 §4–§5 | Registry validation, evals, CODEOWNERS |
+| **Blueprint design** | BLUEPRINT → CLAUDE_CODE (kit) → the stack playbooks and Beautiful repository the design cites | `blueprint-lint` on the bundle, validator PASS, live pin provenance |
 | **Playbook change** | MASTER_PART3 §9 | `playbook-lint`, owner review, changelog |
 
 ---
@@ -265,7 +267,7 @@ The project is one set with two roles:
 - **1** — this repository, `ai-coding-playbook`. It owns the normative
   contract: the master, the platform playbooks, the shared contracts, the
   kits and the reference implementations.
-- **n** — the thirteen `Beautiful*` repositories. Each is one stack-specific
+- **n** — the twenty-one `Beautiful*` repositories. Each is one stack-specific
   implementation: the skills, lints, tests and examples that make the
   contract executable.
 
@@ -302,19 +304,27 @@ courtesies.
 
 | Implementation | Stack | Stack playbook |
 |---|---|---|
-| [`beautifulgo`](https://github.com/Facta-Dev/beautifulgo) | Go | `PLAYBOOK_GOLANG.md` |
-| [`beautifulnodejs`](https://github.com/Facta-Dev/beautifulnodejs) | Node.js + TypeScript | `PLAYBOOK_NODEJS.md` |
-| [`beautifulpython`](https://github.com/Facta-Dev/beautifulpython) | Python | `PLAYBOOK_PYTHON.md` |
-| [`beautifulrust`](https://github.com/Facta-Dev/beautifulrust) | Rust | `PLAYBOOK_RUST.md` |
+| [`beautiful-go`](https://github.com/Facta-Dev/beautiful-go) | Go | `PLAYBOOK_GOLANG.md` |
+| [`beautiful-nodejs`](https://github.com/Facta-Dev/beautiful-nodejs) | Node.js + TypeScript | `PLAYBOOK_NODEJS.md` |
+| [`beautiful-python`](https://github.com/Facta-Dev/beautiful-python) | Python | `PLAYBOOK_PYTHON.md` |
+| [`beautiful-rust`](https://github.com/Facta-Dev/beautiful-rust) | Rust | `PLAYBOOK_RUST.md` |
 | [`beautiful-j2ee`](https://github.com/Facta-Dev/beautiful-j2ee) | Java / Jakarta EE 11 | `PLAYBOOK_JAVA_J2EE.md` |
-| [`beautifulreact`](https://github.com/Facta-Dev/beautifulreact) | React 19 + TypeScript | `PLAYBOOK_FRONTEND.md` |
-| [`beautifulextension`](https://github.com/Facta-Dev/beautifulextension) | Chrome MV3 + TypeScript | `PLAYBOOK_CHROME_EXTENSION.md` |
-| [`beautifulcli`](https://github.com/Facta-Dev/beautifulcli) | TypeScript CLI/TUI | `PLAYBOOK_CLI.md` |
-| [`beautifulreactnative`](https://github.com/Facta-Dev/beautifulreactnative) | React Native + Expo | `PLAYBOOK_FRONTEND_MOBILE.md` |
-| [`beautifulqt`](https://github.com/Facta-Dev/beautifulqt) | Qt 6 + C++20 | `PLAYBOOK_DESKTOP_QT.md` |
-| [`beautifulelectron`](https://github.com/Facta-Dev/beautifulelectron) | Electron 45 + TypeScript | `PLAYBOOK_DESKTOP_ELECTRON.md` |
-| [`beautifulandroid`](https://github.com/Facta-Dev/beautifulandroid) | Kotlin + Jetpack Compose | `PLAYBOOK_MOBILE_ANDROID_KOTLIN.md` |
-| [`beautifulios`](https://github.com/Facta-Dev/beautifulios) | Swift 6 + SwiftUI | `PLAYBOOK_MOBILE_IOS_SWIFT.md` |
+| [`beautiful-react`](https://github.com/Facta-Dev/beautiful-react) | React 19 + TypeScript | `PLAYBOOK_FRONTEND.md` |
+| [`beautiful-extension`](https://github.com/Facta-Dev/beautiful-extension) | Chrome MV3 + TypeScript | `PLAYBOOK_CHROME_EXTENSION.md` |
+| [`beautiful-cli`](https://github.com/Facta-Dev/beautiful-cli) | TypeScript CLI/TUI | `PLAYBOOK_CLI.md` |
+| [`beautiful-cli-rust`](https://github.com/Facta-Dev/beautiful-cli-rust) | Rust CLI/TUI | `PLAYBOOK_CLI_RUST.md` |
+| [`beautiful-desktop-gpui`](https://github.com/Facta-Dev/beautiful-desktop-gpui) | Rust GPUI desktop | `PLAYBOOK_DESKTOP_GPUI.md` |
+| [`beautiful-react-native`](https://github.com/Facta-Dev/beautiful-react-native) | React Native + Expo | `PLAYBOOK_FRONTEND_MOBILE.md` |
+| [`beautiful-qt`](https://github.com/Facta-Dev/beautiful-qt) | Qt 6 + C++20 | `PLAYBOOK_DESKTOP_QT.md` |
+| [`beautiful-electron`](https://github.com/Facta-Dev/beautiful-electron) | Electron 45 + TypeScript | `PLAYBOOK_DESKTOP_ELECTRON.md` |
+| [`beautiful-android`](https://github.com/Facta-Dev/beautiful-android) | Kotlin + Jetpack Compose | `PLAYBOOK_MOBILE_ANDROID_KOTLIN.md` |
+| [`beautiful-ios`](https://github.com/Facta-Dev/beautiful-ios) | Swift 6 + SwiftUI | `PLAYBOOK_MOBILE_IOS_SWIFT.md` |
+| [`beautiful-mcp`](https://github.com/Facta-Dev/beautiful-mcp) | Rust MCP + Code Mode (implementation; no kit) | `PLAYBOOK_MCP_CODE_MODE_RUST.md` |
+| [`beautiful-devops`](https://github.com/Facta-Dev/beautiful-devops) | Platform and infrastructure (implementation; no kit) | `PLAYBOOK_DEVOPS_INFRA.md` |
+| [`beautiful-devops-frontend`](https://github.com/Facta-Dev/beautiful-devops-frontend) | Static frontend deployment | `PLAYBOOK_DEVOPS_FRONTEND.md` |
+| [`beautiful-devops-cli`](https://github.com/Facta-Dev/beautiful-devops-cli) | CLI release channels and updates (no kit) | `PLAYBOOK_DEVOPS_CLI.md` |
+| [`beautiful-devops-mobile`](https://github.com/Facta-Dev/beautiful-devops-mobile) | Mobile delivery: stores, staged rollout, OTA (no kit) | `PLAYBOOK_DEVOPS_MOBILE.md` |
+| [`beautiful-devops-extension`](https://github.com/Facta-Dev/beautiful-devops-extension) | Extension stores and enterprise channels (no kit) | `PLAYBOOK_DEVOPS_CHROME_EXTENSION.md` |
 
 A row without a live repository is a broken link and fails the master
 checklist. A repository that is not in the table is not an implementation.

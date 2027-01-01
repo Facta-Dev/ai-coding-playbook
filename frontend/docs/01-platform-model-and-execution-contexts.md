@@ -85,7 +85,7 @@ The composition root supplies the web adapters and builds the one ViewModel:
 
 ```ts
 const sdk = createSdk({ baseUrl: "", transport: fetchTransport, tokenStore });
-const viewModel = createLeadDetailViewModel({ sdk, leadId, navigator, notifier });
+const viewModel = createLeadsListViewModel({ sdk, leadId, navigator, notifier });
 ```
 
 The ViewModel does not know whether `transport` is the web `fetch`, a native

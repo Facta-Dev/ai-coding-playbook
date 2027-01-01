@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=__APP__
+Comment=A GPUI-accelerated desktop client
+Exec=__APP__ %U
+Icon=__APP__
+Terminal=false
+Categories=Network;Utility;
+MimeType=x-scheme-handler/__APP__;
+StartupWMClass=__APP__

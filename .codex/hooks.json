@@ -1,0 +1,28 @@
+{
+  "description": "Refresh existing CodeGraph and Graphify indexes after edits and at turn completion.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^(apply_patch|Write|Edit)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/scripts/hooks/knowledge-sync.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/scripts/hooks/knowledge-sync.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

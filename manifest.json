@@ -1,7 +1,7 @@
 {
   "set": "ai-coding-playbook",
   "manifestVersion": 1,
-  "updated": "2026-11-22",
+  "updated": "2026-12-28",
   "alwaysLoad": [
     "MASTER#3"
   ],
@@ -89,7 +89,7 @@
     {
       "id": "INSTALL",
       "file": "PLAYBOOK_INSTALL.md",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "layer": "governance",
       "volatility": "fast",
       "owner": "engineering-productivity",
@@ -348,7 +348,7 @@
     {
       "id": "CLAUDE_CODE_PART3",
       "file": "PLAYBOOK_CLAUDE_CODE_PART3.md",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "layer": "process",
       "volatility": "fast",
       "owner": "engineering-productivity",
@@ -374,15 +374,45 @@
       }
     },
     {
+      "id": "BLUEPRINT",
+      "file": "PLAYBOOK_BLUEPRINT.md",
+      "version": "1.1.0",
+      "layer": "process",
+      "volatility": "fast",
+      "owner": "architecture",
+      "depends_on": [
+        "MASTER",
+        "CLAUDE_CODE"
+      ],
+      "appliesTo": {
+        "paths": [
+          "blueprints/**",
+          "kit/skills/blueprint/**",
+          "kit/agents/blueprint-validator.md",
+          "kit/agents/stack-researcher.md",
+          "kit/templates/blueprint/**",
+          "scripts/claude-kit/blueprint-lint.py"
+        ],
+        "keywords": [
+          "blueprint",
+          "design",
+          "architecture",
+          "task dag",
+          "pin"
+        ]
+      }
+    },
+    {
       "id": "FRONTEND",
       "file": "PLAYBOOK_FRONTEND.md",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "layer": "client",
       "volatility": "medium",
       "owner": "client-platform",
       "depends_on": [
         "URLS",
-        "SECURITY"
+        "SECURITY",
+        "BACKEND"
       ],
       "appliesTo": {
         "paths": [
@@ -397,6 +427,260 @@
           "viewmodel",
           "sdk",
           "route"
+        ]
+      }
+    },
+    {
+      "id": "FRONTEND_PART2",
+      "file": "PLAYBOOK_FRONTEND_PART2.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "medium",
+      "owner": "client-platform",
+      "depends_on": [
+        "FRONTEND"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/views/**",
+          "src/viewmodels/**",
+          "src/sdk/**",
+          "src/core/**"
+        ],
+        "keywords": [
+          "react",
+          "mvvm",
+          "viewmodel",
+          "sdk",
+          "route"
+        ]
+      }
+    },
+    {
+      "id": "UI_UX",
+      "file": "PLAYBOOK_UI_UX.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "MASTER",
+        "FRONTEND",
+        "FRONTEND_MOBILE",
+        "DESKTOP_QT",
+        "DESKTOP_ELECTRON",
+        "CHROME_EXTENSION",
+        "URLS",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/components/**",
+          "src/design-system/**",
+          "src/views/**"
+        ],
+        "keywords": [
+          "ui",
+          "ux",
+          "accessibility",
+          "design system"
+        ]
+      }
+    },
+    {
+      "id": "UI_UX_PART2",
+      "file": "PLAYBOOK_UI_UX_PART2.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/components/**",
+          "src/design-system/**",
+          "src/views/**"
+        ],
+        "keywords": [
+          "ui",
+          "ux",
+          "accessibility",
+          "design system"
+        ]
+      }
+    },
+    {
+      "id": "AUTH_UI_UX",
+      "file": "PLAYBOOK_AUTH_UI_UX.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/auth/**"
+        ],
+        "keywords": [
+          "authentication",
+          "login",
+          "recovery"
+        ]
+      }
+    },
+    {
+      "id": "AUTH_UI_UX_PART2",
+      "file": "PLAYBOOK_AUTH_UI_UX_PART2.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "AUTH_UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/auth/**"
+        ],
+        "keywords": [
+          "authentication",
+          "login",
+          "recovery"
+        ]
+      }
+    },
+    {
+      "id": "USER_AUTH_UI_UX",
+      "file": "PLAYBOOK_USER_AUTH_UI_UX.md",
+      "version": "2.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/user/**",
+          "src/**/account/**"
+        ],
+        "keywords": [
+          "user",
+          "account",
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "id": "USER_AUTH_UI_UX_PART2",
+      "file": "PLAYBOOK_USER_AUTH_UI_UX_PART2.md",
+      "version": "2.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "USER_AUTH_UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/user/**",
+          "src/**/account/**"
+        ],
+        "keywords": [
+          "user",
+          "account",
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "id": "ADMIN_UI_UX",
+      "file": "PLAYBOOK_ADMIN_UI_UX.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "UI_UX",
+        "USER_AUTH_UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/admin/**"
+        ],
+        "keywords": [
+          "administrator",
+          "admin",
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "id": "ADMIN_UI_UX_PART2",
+      "file": "PLAYBOOK_ADMIN_UI_UX_PART2.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "ADMIN_UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/admin/**"
+        ],
+        "keywords": [
+          "administrator",
+          "admin",
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "id": "ADMIN_UI_UX_PART3",
+      "file": "PLAYBOOK_ADMIN_UI_UX_PART3.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "ADMIN_UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/admin/**"
+        ],
+        "keywords": [
+          "administrator",
+          "admin",
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "id": "LANDINGS_UI_UX",
+      "file": "PLAYBOOK_LANDINGS_UI_UX.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "design-system + frontend + accessibility",
+      "depends_on": [
+        "UI_UX"
+      ],
+      "appliesTo": {
+        "paths": [
+          "src/**/landing*/**"
+        ],
+        "keywords": [
+          "landing",
+          "conversion",
+          "hero"
         ]
       }
     },
@@ -699,8 +983,14 @@
       "volatility": "fast",
       "owner": "client-platform",
       "depends_on": [
+        "MASTER",
+        "URLS",
+        "BACKEND",
+        "SECURITY",
+        "TESTS",
+        "AUDIT",
         "FRONTEND",
-        "SECURITY"
+        "DESKTOP_QT"
       ],
       "appliesTo": {
         "paths": [
@@ -958,6 +1248,95 @@
       }
     },
     {
+      "id": "MCP_CODE_MODE_RUST",
+      "file": "PLAYBOOK_MCP_CODE_MODE_RUST.md",
+      "version": "1.0.0",
+      "layer": "backend stack",
+      "volatility": "fast",
+      "owner": "backend-platform",
+      "depends_on": [
+        "MASTER",
+        "BACKEND",
+        "URLS",
+        "SECURITY",
+        "TESTS",
+        "AUDIT",
+        "CLAUDE_CODE"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "apps/**",
+          "migrations/**",
+          "specs/**"
+        ],
+        "keywords": [
+          "mcp",
+          "code mode",
+          "tool catalog",
+          "sandbox",
+          "rmcp"
+        ]
+      }
+    },
+    {
+      "id": "MCP_CODE_MODE_RUST_PART2",
+      "file": "PLAYBOOK_MCP_CODE_MODE_RUST_PART2.md",
+      "version": "1.0.0",
+      "layer": "backend stack",
+      "volatility": "fast",
+      "owner": "backend-platform",
+      "depends_on": [
+        "MCP_CODE_MODE_RUST"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "apps/**",
+          "migrations/**",
+          "specs/**"
+        ],
+        "keywords": [
+          "mcp",
+          "code mode",
+          "tool catalog",
+          "sandbox",
+          "rmcp"
+        ]
+      }
+    },
+    {
+      "id": "DEVOPS_INFRA",
+      "file": "PLAYBOOK_DEVOPS_INFRA.md",
+      "version": "1.0.0",
+      "layer": "platform",
+      "volatility": "medium",
+      "owner": "backend-platform",
+      "depends_on": [
+        "MASTER",
+        "BACKEND",
+        "SECURITY",
+        "TESTS",
+        "AUDIT",
+        "CLAUDE_CODE"
+      ],
+      "appliesTo": {
+        "paths": [
+          "infra/**",
+          "**/*.tf",
+          "**/Dockerfile*",
+          "docs/adr/**"
+        ],
+        "keywords": [
+          "infrastructure",
+          "kubernetes",
+          "terraform",
+          "opentofu",
+          "disaster recovery"
+        ]
+      }
+    },
+    {
       "id": "JAVA_J2EE",
       "file": "PLAYBOOK_JAVA_J2EE.md",
       "version": "1.0.0",
@@ -1021,6 +1400,376 @@
           "binary",
           "mcp",
           "frida"
+        ]
+      }
+    },
+    {
+      "id": "CLI_RUST",
+      "file": "PLAYBOOK_CLI_RUST.md",
+      "version": "1.2.0",
+      "layer": "client",
+      "volatility": "medium",
+      "owner": "client-platform",
+      "depends_on": [
+        "URLS",
+        "SECURITY"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "rust cli",
+          "tui",
+          "ratatui",
+          "crossterm",
+          "exit code",
+          "stream-json",
+          "pty"
+        ]
+      }
+    },
+    {
+      "id": "CLI_RUST_PART2",
+      "file": "PLAYBOOK_CLI_RUST_PART2.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "medium",
+      "owner": "client-platform",
+      "depends_on": [
+        "CLI_RUST"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "rust cli",
+          "tui",
+          "ratatui",
+          "crossterm",
+          "exit code",
+          "stream-json",
+          "pty"
+        ]
+      }
+    },
+    {
+      "id": "CLI_RUST_PART3",
+      "file": "PLAYBOOK_CLI_RUST_PART3.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "medium",
+      "owner": "client-platform",
+      "depends_on": [
+        "CLI_RUST"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "rust cli",
+          "tui",
+          "ratatui",
+          "crossterm",
+          "exit code",
+          "stream-json",
+          "pty"
+        ]
+      }
+    },
+    {
+      "id": "DEVOPS_FRONTEND",
+      "file": "PLAYBOOK_DEVOPS_FRONTEND.md",
+      "version": "1.0.0",
+      "layer": "platform",
+      "volatility": "medium",
+      "owner": "frontend-platform",
+      "depends_on": [
+        "MASTER",
+        "DEVOPS_INFRA",
+        "FRONTEND",
+        "URLS",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "dist/**",
+          "deploy/**",
+          "public/**",
+          "scripts/**",
+          ".github/workflows/**"
+        ],
+        "keywords": [
+          "deploy",
+          "static site",
+          "cdn",
+          "cache",
+          "security headers",
+          "rollback",
+          "version skew"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_GPUI",
+      "file": "PLAYBOOK_DESKTOP_GPUI.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "desktop-platform",
+      "depends_on": [
+        "MASTER",
+        "URLS",
+        "BACKEND",
+        "SECURITY",
+        "TESTS",
+        "AUDIT",
+        "FRONTEND",
+        "DESKTOP_ELECTRON",
+        "DESKTOP_QT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "platform/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "gpui",
+          "rust desktop",
+          "gpu",
+          "wayland",
+          "x11",
+          "metal",
+          "windows"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_GPUI_PART2",
+      "file": "PLAYBOOK_DESKTOP_GPUI_PART2.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "desktop-platform",
+      "depends_on": [
+        "DESKTOP_GPUI"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "platform/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "gpui",
+          "rust desktop",
+          "gpu",
+          "wayland",
+          "x11",
+          "metal",
+          "windows"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_GPUI_PART3",
+      "file": "PLAYBOOK_DESKTOP_GPUI_PART3.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "desktop-platform",
+      "depends_on": [
+        "DESKTOP_GPUI"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "platform/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "gpui",
+          "rust desktop",
+          "gpu",
+          "wayland",
+          "x11",
+          "metal",
+          "windows"
+        ]
+      }
+    },
+    {
+      "id": "DESKTOP_GPUI_PART4",
+      "file": "PLAYBOOK_DESKTOP_GPUI_PART4.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "fast",
+      "owner": "desktop-platform",
+      "depends_on": [
+        "DESKTOP_GPUI"
+      ],
+      "appliesTo": {
+        "paths": [
+          "crates/**",
+          "platform/**",
+          "contracts/**",
+          "tests/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "gpui",
+          "rust desktop",
+          "gpu",
+          "wayland",
+          "x11",
+          "metal",
+          "windows"
+        ]
+      }
+    },
+    {
+      "id": "DEVOPS_CLI",
+      "file": "PLAYBOOK_DEVOPS_CLI.md",
+      "version": "1.0.0",
+      "layer": "platform",
+      "volatility": "medium",
+      "owner": "cli-platform",
+      "depends_on": [
+        "MASTER",
+        "DEVOPS_INFRA",
+        "CLI",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          ".github/workflows/**",
+          "scripts/**",
+          "dist/**",
+          "packaging/**"
+        ],
+        "keywords": [
+          "npm",
+          "github releases",
+          "homebrew",
+          "winget",
+          "apt",
+          "docker",
+          "update channels"
+        ]
+      }
+    },
+    {
+      "id": "DEVOPS_MOBILE",
+      "file": "PLAYBOOK_DEVOPS_MOBILE.md",
+      "version": "1.0.0",
+      "layer": "platform",
+      "volatility": "medium",
+      "owner": "mobile-platform",
+      "depends_on": [
+        "MASTER",
+        "DEVOPS_INFRA",
+        "FRONTEND_MOBILE",
+        "MOBILE_ANDROID_KOTLIN",
+        "MOBILE_IOS_SWIFT",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          ".github/workflows/**",
+          "fastlane/**",
+          "android/**",
+          "ios/**"
+        ],
+        "keywords": [
+          "app store",
+          "play store",
+          "signing",
+          "staged rollout",
+          "ota"
+        ]
+      }
+    },
+    {
+      "id": "DEVOPS_CHROME_EXTENSION",
+      "file": "PLAYBOOK_DEVOPS_CHROME_EXTENSION.md",
+      "version": "1.0.0",
+      "layer": "platform",
+      "volatility": "medium",
+      "owner": "extension-platform",
+      "depends_on": [
+        "MASTER",
+        "DEVOPS_INFRA",
+        "CHROME_EXTENSION",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          ".github/workflows/**",
+          "extension/**"
+        ],
+        "keywords": [
+          "chrome web store",
+          "addons",
+          "store review",
+          "browser release"
+        ]
+      }
+    },
+    {
+      "id": "UI_UX_DESKTOP",
+      "file": "PLAYBOOK_UI_UX_DESKTOP.md",
+      "version": "1.0.0",
+      "layer": "client",
+      "volatility": "medium",
+      "owner": "design-system + desktop + accessibility",
+      "depends_on": [
+        "MASTER",
+        "UI_UX",
+        "DESKTOP_QT",
+        "DESKTOP_ELECTRON",
+        "URLS",
+        "SECURITY",
+        "TESTS",
+        "AUDIT"
+      ],
+      "appliesTo": {
+        "paths": [
+          "desktop/**",
+          "desktop-electron/**",
+          "desktop-gpui/**"
+        ],
+        "keywords": [
+          "desktop ui",
+          "design system",
+          "qt widgets",
+          "electron ui",
+          "accessibility"
         ]
       }
     }

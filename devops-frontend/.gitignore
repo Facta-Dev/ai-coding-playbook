@@ -1,0 +1,12 @@
+# <app>. Local state only - pnpm-lock.yaml IS committed (this kit uses pnpm
+# with a frozen lockfile): scripts/verify-template.sh installs from the
+# committed lockfile on the staged copy and never regenerates it.
+node_modules/
+dist/
+.source-maps/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

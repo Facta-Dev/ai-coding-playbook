@@ -1,0 +1,25 @@
+# core — the pure domain layer.
+#
+# Depends on contracts only. No gpui, no HTTP, no SQL, no OS crate: the
+# architecture test in crates/contracts/tests/architecture.rs asserts that
+# none of those leak in. This is the crate the default gate proves most
+# heavily — it is portable, so it builds and tests on a headless box.
+[package]
+name         = "core"
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+authors      = { workspace = true }
+repository   = { workspace = true }
+description  = "Pure domain layer for the <app> GPUI desktop app."
+publish      = false
+
+[lints]
+workspace = true
+
+[dependencies]
+contracts  = { workspace = true }
+serde      = { workspace = true }
+serde_json = { workspace = true }
+thiserror  = { workspace = true }

@@ -206,7 +206,33 @@ Faster generation moves pressure to verification. Bound the shared queue, not on
 * **Stop on abnormality for real** (jidoka): an alert without a pause is not a stop; a recurring defect becomes an upstream control (test, hook, rule) and is checked for recurrence.
 * Thresholds are **calibrated from your queue data**, not copied; per-feature WIP limits come from SDD (`tasks.md`).
 
-### 4.12 Observability and evaluation of agent work
+### 4.12 The SDD branch and worktree cadence
+
+Every feature runs the SDD cycle — **planning → executing → checking →
+done** — as TDD slices on its branch, and the branch lives in a git
+worktree the repo creates under  (one work
+unit, one worktree, one owner; coordination state is git-common, shared by
+every worktree). The cadence per step:
+
+1. **Per SDD step**: land the slice with its failing-proof evidence, then
+   `git commit` and `git push origin <feature-branch>` — every step ends
+   pushed, never batched at the end.
+2. **Feature consolidation → `dev`**: when the cycle reaches *done*
+   (spec verified: AC→test traceability green, gates green), open a **PR
+   from the feature branch into `dev`** — a PR, always; review before
+   merge, never a direct push.
+3. **Tested consolidation → `main`**: when the merged feature holds the
+   tested state (the full local gate green on `dev`, the ledger and
+   CHANGELOG updated), open a **PR from `dev` into `main`** — again with
+   review. `main` therefore carries only gate-green, consolidated feature
+   states; no direct pushes, never a mid-feature state.
+
+`main` and `dev` are long-lived; feature branches and their worktrees are
+ephemeral (removed at the consolidation PR). Repos without a host PR flow
+apply the same shape with review-requested merges and the recorded
+approver in the evidence bundle.
+
+### 4.13 Observability and evaluation of agent work
 
 | Layer | Minimum evidence |
 |---|---|
@@ -221,14 +247,14 @@ Faster generation moves pressure to verification. Bound the shared queue, not on
 * **Held-out task set** per slice for kit/graph changes (A/B before/after: acceptance rate, rework, tokens per accepted change, escaped defects).
 * Core metrics: cost per accepted change, tokens per successful outcome, first-pass acceptance, rework rate, escaped defects, review queue age, hook violations by kind, stop-gate blocks and escapes, reviewer overturn rate, lessons promoted, time spec→merge.
 
-### 4.13 Cost and capacity
+### 4.14 Cost and capacity
 
 * Budget per task (turns, time, money) enforced by a controller; per-agent `model`/`effort`; mapping/search on small models.
 * Cap parallelism: concurrent sessions (start with 2–3), concurrent subagents, spawn depth; prefer one well-specified subagent over many speculative ones.
 * Avoid paying twice for context: scoped rules, skills on demand, subagent summaries, no repeated whole-file reads in the main thread.
 * Track **cost per accepted change**, not just spend; review monthly with the metrics in 4.12.
 
-### 4.14 Security of AI-assisted development
+### 4.15 Security of AI-assisted development
 
 | Threat | Control |
 |---|---|

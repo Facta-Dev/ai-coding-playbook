@@ -1,0 +1,66 @@
+# Build artifacts
+/target
+**/target/
+**/*.rs.bk
+*.pdb
+
+# Env — never commit a real .env (only .env.example with placeholders).
+# The .env lives on disk per environment (dev/CI/prod); it is gitignored.
+.env
+.env.local
+.env.*.local
+
+# Credentials / secrets — never version control.
+credentials/
+*.key
+*.pem
+
+# Lockfile policy: this kit COMMITS Cargo.lock (ADR-0001). The gpui
+# dependency graph only resolves with four pinned transitive versions
+# (libc 0.2.189, mio 1.1.0, tokio 1.44.0, tokio-util 0.7.15) — a fresh
+# resolve picks versions that do not compile (libc >= 0.2.190 dropped
+# libc::ENOATTR, which xattr 0.2.3 still references). The committed lockfile
+# is the single source of truth for the reproducible build. The evals
+# package is a separate workspace and stays unlocked.
+evals/Cargo.lock
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Coverage
+lcov.info
+tarpaulin-report.html
+*.profraw
+
+# Local data
+data/
+*.dump
+
+# Release artifacts
+dist/
+*.tar.gz
+
+# Backups (may contain secrets) — never version control.
+*.bak
+.env.bak
+
+# Local Claude Code state (the kit ships the .claude/ layer itself, not the
+# per-machine runtime state).
+.claude/settings.local.json
+.claude/backups/
+.claude/costs.json
+.claude/learnings.jsonl
+
+# Local index caches
+.codegraph/
+.ruff_cache/

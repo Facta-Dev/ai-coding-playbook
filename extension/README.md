@@ -1,7 +1,7 @@
 # `<app>` — Chrome extension skeleton
 
 > Companion repo:
-> [beautifulextension](https://github.com/Facta-Dev/beautifulextension) — the
+> [beautiful-extension](https://github.com/Facta-Dev/beautiful-extension) — the
 > Agent Skills and linter config for this stack.
 
 A Manifest V3 Chrome extension template: TypeScript + React 19 side panel, a
@@ -102,7 +102,7 @@ and `PLAYBOOK_CLAUDE_CODE.md` (the kit, SDD + TDD loop, governance).
 The `.claude/` layer ships 11 agents across four divisions (`core`, `client`,
 `security`, `testing`), 19 skills with 1:1 slash commands (`/add-slice`,
 `/add-message`, `/permission-change`, `/storage-migration`, `/review`,
-`/spec`, `/plan`, `/learn`, `/ship`), schema-driven linters in `scripts/`, a
+`/spec`, `/plan`, `/learn`, `/release-prep`), schema-driven linters in `scripts/`, a
 `PreToolUse` Bash guard, and a `manifest.json` target matrix for installing
 the kit into other agent runtimes.
 

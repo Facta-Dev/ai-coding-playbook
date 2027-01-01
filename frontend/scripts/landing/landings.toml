@@ -1,0 +1,99 @@
+# Landing art manifest for this frontend. Read by scripts/landing/landings-gen.py.
+#
+# Brand lives in the [brand] block below — name, color ramp, and the prompt
+# palette prose. The generation scripts read it through _landings.py; no color
+# or product copy is hardcoded in any script. Change this one file to re-skin.
+#
+# The anchor is generated FIRST with --no-ref (it inherits from nothing); every
+# other background and card pins --ref to it. landings-gen.py refuses to run
+# without that anchor on disk (on purpose: keeps the style from being averaged).
+anchor = "landing-v1"
+
+# ── Brand: replace these values with your product. ──────────────────────────
+# "name" is interpolated into every prompt header; the color keys feed the
+# COLORS map the scripts consume. palette / palette_bg / exclude_warm are the
+# injected prompt prose (the palette is injected, never named in a scene
+# description). Stones/materials are COLOR TOKENS ONLY: generated art uses the
+# colors as light, haze and glow — it never depicts literal gemstones.
+[brand]
+name = "Acme"
+# Colors. Keep them #RRGGBB.
+base = "#0F172A"        # dark canvas / page background
+dark = "#1E293B"        # surface-1, cards/modals
+panel = "#1E293B"       # surface-2
+elevated = "#334155"    # borders/dividers
+brand = "#14B8A6"       # PRIMARY signal (wordmark, light, accents)
+brand_text = "#2DD4BF"  # AA-legible brand tint on the dark base
+brand_deep = "#134E4A"  # deep end of the brand ramp
+accent = "#D97706"      # warm accent — small glints only, never the scene light
+muted = "#64748B"       # secondary text
+white = "#F8FAFC"       # on-ink over dark
+light = "#F8FAFC"       # light-mode canvas
+warning = "#D97706"     # the accent doubles as the warning family
+# Brand marks (relative to the frontend/ root). gen-brand-icons.py needs the
+# isotype; og-share-images.py uses the logotype when present.
+isotype = "assets/isotype.png"
+logotype = "public/assets/landings/brand/logotype.png"
+
+# Palette block for the image prompts (bg + images). Calm dark-tech on a deep
+# base: the brand color is the DOMINANT light crossing a dark field; the accent
+# only a faint warm seam. Key-art (cards): a brand-color light-object on the
+# dark base with generous negative space (never accent-dominant).
+palette = """
+Acme brand palette: deep slate base (#0F172A / #1E293B) with a calm matte grain and
+soft atmospheric shadow; teal as the DOMINANT color, ramping #134E4A -> #14B8A6 ->
+#2DD4BF as a soft luminous glow of signal light crossing the dark slate field (never
+flat cyan, never neon); amber (#D97706 ramping #B45309 -> #D97706 -> #F59E0B) used
+sparingly as small glints only. Materials: slate glass, brushed metal, light itself as
+the signal. Calm dark-tech art, teal-dominant on slate with one warm counterpoint,
+never gold-dominant, never neon.
+"""
+
+# Backgrounds (bands/hero): restrained, calm texture, no saturated accents. A
+# background is texture, not subject: slate + teal haze + one faint amber seam.
+palette_bg = """
+Acme brand palette: deep slate base (#0F172A -> #1E293B), teal light haze ramping
+#134E4A -> #14B8A6 -> #2DD4BF as the dominant color, faint amber midtones as a warm
+seam, occasional graphite; calm dark-tech texture, soft luminous glow, atmospheric, no
+saturated accent colors beyond one faint warm amber seam.
+"""
+
+# Exclusion: states the positive first (teal-dominant), then bans the off-brand
+# drift and demotes amber to a small glint.
+exclude_warm = """
+keep it calm and teal-dominant -- teal light (#14B8A6 ramping from #134E4A) crossing
+deep slate (#0F172A) is the main color and the scene light; amber (#D97706) appears
+only as a small faint warm glint or seam, never as the scene light or the overall
+color wash; no gold-dominant wash, no neon, no flat cyan, no purple-mauve, no pastel,
+no muddy navy
+"""
+
+# ── Pages. One [pages.<page>] block per surface. ────────────────────────────
+# Band = TEXTURE not subject (~18-28% behind a scrim 0.72-0.82): calm ATMOSPHERE.
+# Every motif distinct (landings-gen.py aborts on duplicate prompts).
+# Band keys mirror the FINAL section set of the page; wiring passes the band
+# folder name to <Section image="<page>-<band>-v1">.
+
+[pages.landing]
+prefix = "landing"
+hero = "landing-v1"
+hero_prompt = """
+A calm field of deep slate glass with a slow drift of teal light haze emerging from
+the darkness like a beacon, a single thin warm amber seam glinting deep within the
+field, calm atmospheric depth, cinematic vignette, premium and imposing; calm dark-tech
+texture, full bleed, runs off all four edges, no subject in sharp focus, no text, no
+logos.
+"""
+
+[pages.landing.bands]
+steps = "a sequence of four quiet pools of teal light stepped across a deep slate field and connected by one thin flowing thread of signal light, calm directional motion, a faint warm amber glint at the last pool, atmospheric depth, full bleed, runs off all four edges, no panel, no screen, no rectangle, no border"
+features = "a quiet constellation of small distinct auras of teal light loosely arranged across a deep slate field, each aura its own size and softness, scattered like tools bench-laid, calm and orderly, atmospheric depth, full bleed, runs off all four edges, no panel, no screen, no rectangle, no border"
+faq = "an almost empty calm field of deep slate haze with one faint teal glow drifting off-center and a single small lit dot, smooth atmospheric depth, calm and quiet, full bleed, runs off all four edges, no panel, no screen, no rectangle, no border, no text, no letters, no typography, no watermark"
+cta = "a soft teal glow rising gently along the lower edge of deep slate haze with one faint warm amber seam at the horizon, calm and inviting, atmospheric depth, full bleed, runs off all four edges, no panel, no screen, no rectangle, no border"
+
+# Pipeline-stage key-art. The name MUST carry -vN (not auto-versioned). One
+# concept per stage, a minimal teal light-object on deep slate with generous
+# negative space, generated with --no-ref (they do not pin to the hero anchor).
+[pages.landing.cards]
+ingest-v1 = "many small scattered points of teal light drifting in from the edges of a deep slate field toward the center, wild and unsorted, generous negative space, minimal and elegant, cinematic, full bleed, no frame, no screen, no border, no busy circuitry, no clutter, no text"
+classify-v1 = "the same scattered points of teal light resolving into two distinct calm clusters, one bright and gathered one dim and drifting apart, deep slate field, generous negative space, minimal and elegant, cinematic, full bleed, no frame, no screen, no border, no busy circuitry, no clutter, no text"

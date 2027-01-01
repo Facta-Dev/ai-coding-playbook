@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Entitlements.plist — the hardened-runtime entitlement set.
+
+  The rule is the minimal required set: every entitlement is a capability
+  the app needs, and an extra one is a review finding. If a capability is
+  not in this list, the app does not have it — adding one is a change to
+  this file and to the review that signs off on it.
+
+  The app is a plain desktop client: it talks to an HTTPS backend over
+  the network, it writes to its own container, and it asks the OS for the
+  user's keychain entry. It does not use the camera, the microphone, the
+  address book or AppleScript, so none of those appear here.
+-->
+<plist version="1.0">
+<dict>
+    <!-- The app is sandboxed with the hardened runtime. -->
+    <key>com.apple.security.app-sandbox</key>
+    <true/>
+
+    <!-- Outbound HTTPS to the backend. The API host is the one the
+         managed policy pins (api_base_url); the entitlement allows the
+         capability, the policy narrows it. -->
+    <key>com.apple.security.network.client</key>
+    <true/>
+
+    <!-- The app reads the user's keychain entry for the session token.
+         This is the "files.user-selected.read-only" of the keychain
+         access group, not a broad file entitlement. -->
+    <key>com.apple.security.files.user-selected.read-only</key>
+    <true/>
+
+    <!-- The app prints and shows dialogs. -->
+    <key>com.apple.security.print</key>
+    <true/>
+</dict>
+</plist>

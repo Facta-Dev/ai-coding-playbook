@@ -20,6 +20,9 @@
 #        |- --provider=anthropic   -> ANTHROPIC path (Anthropic login or gateway)
 #        |    settings env: none (no endpoint pinning); the `model: sonnet`
 #        |    default still applies; native `--advisor` available (runbook §7)
+#        |- --provider=both        -> DUAL path (subscription + Ollama on one
+#        |    machine): neutral settings, both provider overlays and the
+#        |    `claude-anthropic` / `claude-ollama` launchers
 #        |
 #   SCOPE?
 #        |- prereqs         install-prereqs.sh (git, curl, python3, node/npm, claude)
@@ -38,10 +41,10 @@
 # downstream is identical shell work (zero model tokens).
 #
 # Usage:
-#   bash scripts/claude-kit/bootstrap.sh --provider=ollama|anthropic [other flags]
+#   bash scripts/claude-kit/bootstrap.sh --provider=ollama|anthropic|both [other flags]
 #        [--group=selected|core|tools|reference|all]
 #        [--dir=DIR] [--dry-run]
-#     --provider=   required: ollama or anthropic (no auto-detection)
+#     --provider=   required: ollama, anthropic or both (no auto-detection)
 #     --group=      clone-repos group (default: selected)
 #     --dir=        working-set root (default: ~/work)
 #     --dry-run     print the plan, run nothing
@@ -78,15 +81,15 @@ done
 # settings env (Ollama tier aliases + endpoint vs. base fragment only), so a
 # machine must say which one it is before anything is installed.
 case "$PROVIDER" in
-  ollama|anthropic) ;;
+  ollama|anthropic|both) ;;
   "")
-    echo "bootstrap: ERROR — choose --provider=ollama or --provider=anthropic explicitly; there is no auto-detection." >&2
+    echo "bootstrap: ERROR — choose --provider=ollama, --provider=anthropic or --provider=both explicitly; there is no auto-detection." >&2
     exit 1;;
   auto)
-    echo "bootstrap: ERROR — --provider=auto is not supported; pick ollama or anthropic explicitly." >&2
+    echo "bootstrap: ERROR — --provider=auto is not supported; pick ollama, anthropic or both explicitly." >&2
     exit 1;;
   *)
-    echo "bootstrap: ERROR — unknown provider '$PROVIDER' (ollama|anthropic)" >&2
+    echo "bootstrap: ERROR — unknown provider '$PROVIDER' (ollama|anthropic|both)" >&2
     exit 1;;
 esac
 
@@ -149,6 +152,7 @@ PROVIDER_FINAL="$PROVIDER"
 case "$PROVIDER_FINAL" in
   ollama)    say "provider: ollama (tier env + endpoint will be merged)";;
   anthropic) say "provider: anthropic (base settings only, no endpoint pinning)";;
+  both)      say "provider: both (neutral settings, two overlays, two launchers)";;
 esac
 
 # --- 4. the install chain ----------------------------------------------------------
@@ -175,29 +179,21 @@ run "$SCRIPT_DIR/configure-repo.sh" "$PLAYBOOK_ROOT" --provider="$PROVIDER_FINAL
 
 # --- 4.5 wire every cloned working-set repo --------------------------------------
 # The rules are not optional extras: every repo that uses the playbook gets the
-# same wiring (memory-ops rule + knowledge-sync/rtk hooks + kit files). Product
-# repos resolve their language kit; skill packs get the generic wiring.
-declare -A KIT_MAP=(
-  [beautifulpython]=python [beautifulrust]=rust [beautifulgo]=golang
-  [beautifulnodejs]=nodejs [beautiful-j2ee]=java
-  [beautifulelectron]=desktop-electron [beautifulextension]=extension
-  [beautifulqt]=desktop [beautifulreactnative]=frontend-mobile
-  [beautifulandroid]=mobile-android [beautifulios]=mobile-ios
-  [beautifulreact]=frontend [beautifulcli]=cli
-)
+# same wiring (memory-ops rule + knowledge-sync/rtk/cost hooks + Beautiful pack).
+# Stack kits are TEMPLATES (configure-repo rejects --kit): cloning a kit over an
+# existing repo would replace its architecture; app creation = copy <kit>/ and
+# run its scripts/rename.sh instead.
 for repopath in "$DIR"/*/; do
   repo="${repopath%/}"
   [[ -d "$repo/.git" ]] || continue
-  base="$(basename "$repo")"
-  kitarg=""
-  [[ -n "${KIT_MAP[$base]:-}" ]] && kitarg="--kit=${KIT_MAP[$base]}"
-  run "$SCRIPT_DIR/configure-repo.sh" "$repo" $kitarg --provider="$PROVIDER_FINAL" $DRYFLAG
+  run "$SCRIPT_DIR/configure-repo.sh" "$repo" --provider="$PROVIDER_FINAL" $DRYFLAG
 done
 
 # --- 5. next steps (not automated: per-repo judgment) ------------------------------
 say ""
 say "done — path taken: $OS -> $PROVIDER_FINAL -> user kit + kit_check + baseline plugins + clone($GROUP) + skill packs + cost tracker + ai tools + playbook self-config"
 say "next steps (manual or per-repo):"
-echo "  1. wire repos:    bash $SCRIPT_DIR/configure-repo.sh ~/work/<repo> --kit=<golang|nodejs|python|rust|java|extension|desktop|desktop-electron|frontend-mobile|mobile-android|mobile-ios|frontend|cli>"
+echo "  1. new app:       cp -R <playbook>/<kit> ~/work/<repo> && bash ~/work/<repo>/scripts/rename.sh <slug> <org-scope>"
+echo "     existing repo: bash $SCRIPT_DIR/configure-repo.sh ~/work/<repo> --provider=$PROVIDER_FINAL"
 echo "  2. verify:        python3 $SCRIPT_DIR/kit_check.py; claude -p probes per the routing runbook §9"
 echo "  3. in-session:    /context and /doctor"
